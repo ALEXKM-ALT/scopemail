@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Weekly dependency audit: the hashed lockfile is only as good as the last time someone
+  # looked. A failing run is the reminder; fix with `make lock` (see docs/enterprise-slo.md).
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+env:
+  DJANGO_SETTINGS_MODULE: backend.config.settings.testing
+  DJANGO_SECRET_KEY: ci-only-insecure-key
+  DB_NAME: ci_ifinmail
+  DB_USER: ci_ifinmail
+  DB_PASSWORD: ci_ifinmail
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements/testing.txt
+          pip install pip-audit
+
+      - name: Django system checks (deploy mode)
+        run: python manage.py check --deploy
+
+      - name: Test suite (coverage gate in pyproject.toml)
+        run: python -m pytest -q --cov=backend --cov-report=term
+
+      - name: Dependency vulnerability audit
+        # Fails the build on any known CVE in the locked production set.
+        run: python -m pip_audit -r requirements/prod.lock --disable-pip
+
+      - name: Type check (API layer, strict — configuration in pyproject.toml)
+        run: mypy
+
+      - name: Lint (blocking — see docs/enterprise-slo.md)
+        run: |
+          ruff check backend/
+          ruff format --check backend/
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Validate compose config
+        run: |
+          cat > provisioning/.env <<'EOF'
+          DOMAIN=example.com
+          MAIL_DOMAIN=example.com
+          MAIL_HOSTNAME=mail.example.com
+          ADMIN_EMAIL=admin@example.com
+          POSTGRES_ADMIN_PASSWORD=ci-placeholder
+          APP_DB_PASSWORD=ci-placeholder
+          DOVECOT_DB_PASSWORD=ci-placeholder
+          POSTFIX_DB_PASSWORD=ci-placeholder
+          SECRET_KEY=ci-placeholder
+          REDIS_PASSWORD=ci-placeholder
+          DJANGO_ALLOWED_HOSTS=example.com
+          DJANGO_SUPERUSER_PASSWORD=ci-placeholder
+          EOF
+          docker compose --env-file provisioning/.env -f provisioning/docker/docker-compose.yml config --quiet
+          rm -f provisioning/.env
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v3
+
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install shellcheck
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+
+      - name: Lint shell scripts
+        run: |
+          shellcheck -S warning provisioning/scripts/*.sh provisioning/docker/*/entrypoint.sh provisioning/docker/*/*.sh

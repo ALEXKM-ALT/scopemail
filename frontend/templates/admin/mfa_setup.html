@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% blocktrans trimmed with name=brand.name %}Two-factor setup — {{ name }}{% endblocktrans %}{% endblock %}
+
+{% block body_layout %}
+<main class="ifinmail-login">
+
+  <div class="ifinmail-login-card">
+    {% include "includes/card_brand.html" %}
+
+    <h1 class="ifinmail-login-card__title">{% trans 'Two-factor authentication' %}</h1>
+
+    {% if stage == 'start' %}
+
+      {% if notice %}<div class="ifinmail-login-notice" role="status">{{ notice }}</div>{% endif %}
+      {% if error %}<div class="ifinmail-login-error" role="alert">{{ error }}</div>{% endif %}
+
+      <p class="ifinmail-login-card__subtitle">
+        {% if status.enabled %}
+          {% trans 'An authenticator is active on this login. Replacing it needs a fresh scan; turning it off needs a current code.' %}
+        {% else %}
+          {% trans 'Add an authenticator app as a second step after your password.' %}
+        {% endif %}
+      </p>
+
+      <form method="post" action="" class="ifinmail-login-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="start">
+        <button type="submit" class="ifinmail-btn ifinmail-btn--primary ifinmail-btn--full ifinmail-login-form__submit">{% if status.enabled %}{% trans 'Replace authenticator' %}{% else %}{% trans 'Begin setup' %}{% endif %}</button>
+      </form>
+      <p class="ifinmail-login-card__subtitle">{% if status.passkeys %}{% blocktrans trimmed count n=status.passkeys %}{{ n }} passkey is set up.{% plural %}{{ n }} passkeys are set up.{% endblocktrans %} {% endif %}<a href="{% url 'accounts:passkeys' %}">{% trans 'Manage passkeys' %}</a> {% trans 'Passkeys sign you in instead of your email and password (fingerprint, face or a security key); they are not a second step.' %}</p>
+
+      {% if status.enforced and not status.enabled %}
+      <p class="ifinmail-setup-hint">{% trans 'Your administrator requires two-factor sign-in. Set it up to continue.' %}</p>
+      {% elif not status.enabled %}
+      <form method="post" action="{% url 'accounts:mfa_setup' %}" class="ifinmail-login-form ifinmail-mfa-snooze">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="snooze">
+        <button type="submit" class="ifinmail-btn ifinmail-btn--ghost ifinmail-btn--full">{% trans 'Remind me in a week' %}</button>
+        <p class="ifinmail-setup-hint">{% trans 'Two-factor sign-in is optional but recommended. You can set it up any time under Settings → Security.' %}</p>
+      </form>
+      {% endif %}
+
+      {% if status.enabled %}
+      <form method="post" action="" class="ifinmail-login-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="regenerate">
+        <button type="submit" class="ifinmail-btn ifinmail-btn--outline ifinmail-btn--full">{% trans 'New recovery codes' %}</button>
+      </form>
+      <p class="ifinmail-login-card__subtitle">{% blocktrans trimmed with remaining=status.recovery_remaining %}{{ remaining }} unused recovery codes remain.{% endblocktrans %}</p>
+
+      {% if not status.enforced %}
+      <form method="post" action="" class="ifinmail-login-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="disable">
+        <div class="ifinmail-login-form__group">
+          <label class="ifinmail-login-form__label" for="id_disable_code">{% trans 'Turn off two-factor' %}</label>
+          <input type="text" name="code" id="id_disable_code" class="ifinmail-login-form__input" required minlength="6" maxlength="32" inputmode="numeric" autocomplete="one-time-code" placeholder="{% trans 'current code' %}">
+        </div>
+        <button type="submit" class="ifinmail-btn ifinmail-btn--outline ifinmail-btn--full" data-confirm="{% trans 'Turn off two-factor? Your password alone will protect this login.' %}">{% trans 'Confirm with this code' %}</button>
+      </form>
+      {% endif %}
+      {% endif %}
+
+    {% elif stage == 'confirm' %}
+
+      {% if secret %}
+      <p class="ifinmail-login-card__subtitle">{% trans 'Scan this QR code with your authenticator app, or add the key manually. Then enter the 6-digit code.' %}</p>
+      {% if qr %}
+      <div class="ifinmail-mfa-qr-wrap">
+        <img class="ifinmail-mfa-qr" src="{{ qr }}" width="208" height="208" alt="{% trans 'QR code for authenticator setup' %}">
+      </div>
+      {% endif %}
+      <div class="ifinmail-mfa-field">
+        <span class="ifinmail-overline">{% trans 'Setup key' %}</span>
+        <div class="ifinmail-mfa-embed">
+          <div class="ifinmail-codebox ifinmail-mfa-code" id="mfa-secret">{{ secret }}</div>
+          <button type="button" class="ifinmail-mfa-embed__copy" data-action="copy-field" data-copy-from="mfa-secret" data-label-copy="{% trans 'Copy' %}" data-label-done="{% trans 'Copied' %}" aria-label="{% trans 'Copy setup key' %}">{% trans 'Copy' %}</button>
+        </div>
+      </div>
+      <details class="ifinmail-mfa-field ifinmail-mfa-more">
+        <summary class="ifinmail-overline">{% trans 'Manual entry URI' %}</summary>
+        <div class="ifinmail-mfa-embed">
+          <div class="ifinmail-codebox ifinmail-mfa-code" id="mfa-uri">{{ uri }}</div>
+          <button type="button" class="ifinmail-mfa-embed__copy" data-action="copy-field" data-copy-from="mfa-uri" data-label-copy="{% trans 'Copy' %}" data-label-done="{% trans 'Copied' %}" aria-label="{% trans 'Copy manual entry URI' %}">{% trans 'Copy' %}</button>
+        </div>
+      </details>
+      {% endif %}
+
+      {% if error %}
+        <div class="ifinmail-login-error">{{ error }}</div>
+      {% endif %}
+
+      {% if secret %}
+      <form method="post" action="" class="ifinmail-login-form ifinmail-mfa-confirm">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="confirm">
+        <div class="ifinmail-login-form__group">
+          <label class="ifinmail-login-form__label" for="id_code">{% trans '6-digit code' %}</label>
+          <input type="text" name="code" id="id_code" class="ifinmail-login-form__input" required minlength="6" maxlength="32" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">
+        </div>
+        <button type="submit" class="ifinmail-btn ifinmail-btn--primary ifinmail-btn--full ifinmail-login-form__submit">{% trans 'Verify & activate' %}</button>
+      </form>
+      {% if not status.enabled and not status.enforced %}
+      <form method="post" action="{% url 'accounts:mfa_setup' %}" class="ifinmail-login-form ifinmail-mfa-snooze">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="snooze">
+        <button type="submit" class="ifinmail-btn ifinmail-btn--ghost ifinmail-btn--full">{% trans 'Remind me in a week' %}</button>
+        <p class="ifinmail-setup-hint">{% trans 'Two-factor sign-in is optional but recommended. You can set it up any time under Settings → Security.' %}</p>
+      </form>
+      {% endif %}
+      {% else %}
+      <form method="post" action="" class="ifinmail-login-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="start">
+        <button type="submit" class="ifinmail-btn ifinmail-btn--primary ifinmail-btn--full ifinmail-login-form__submit">{% trans 'Start again' %}</button>
+      </form>
+      {% endif %}
+
+    {% else %}
+
+      <p class="ifinmail-login-card__subtitle">{% trans 'Authenticator active. Store these one-time recovery codes somewhere safe — each works once if you lose your device.' %}</p>
+      {% for code in recovery_codes %}
+      <div class="ifinmail-codebox">{{ code }}</div>
+      {% endfor %}
+      <a href="{% url 'accounts:dashboard' %}" class="ifinmail-btn ifinmail-btn--primary ifinmail-btn--full ifinmail-login-form__submit">{% trans 'Done' %}</a>
+
+    {% endif %}
+  </div>
+
+  <p class="ifinmail-login-card__register">
+    <a href="{% url 'accounts:dashboard' %}">{% trans 'Back to console' %}</a>
+  </p>
+
+</main>
+{% endblock %}

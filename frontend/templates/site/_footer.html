@@ -1,0 +1,27 @@
+{% load i18n %}
+<footer class="ifinmail-site-footer">
+    <div class="ifinmail-site-wrap">
+        <div class="ifinmail-site-footer__grid">
+            <div>
+                <a class="ifinmail-site-brand" href="{{ site.home_url }}">
+                    {% include "includes/brand_mark.html" with mark_class="ifinmail-site-brand__logo" size="28" %}
+                    {% include "includes/brand_name.html" %}
+                </a>
+                <p class="ifinmail-site-footer__about">{{ site.tagline }}</p>
+            </div>
+            {% for column in site.footer_columns %}
+            <nav aria-label="{{ column.title }}">
+                <h2>{{ column.title }}</h2>
+                <ul>
+                    {% for link in column.links %}<li><a href="{{ link.url }}"{% if link.external %} rel="noopener"{% endif %}>{{ link.label }}</a></li>
+                    {% endfor %}
+                </ul>
+            </nav>
+            {% endfor %}
+        </div>
+        <div class="ifinmail-site-footer__base">
+            <p>&copy; {% now 'Y' %} {{ brand.name }}</p>
+            {% if site.footer_note %}<p>{{ site.footer_note }}</p>{% elif site.powered_by %}<p>{% blocktrans with name=brand.name %}Powered by {{ name }}, a self-hosted mail platform.{% endblocktrans %}</p>{% endif %}
+        </div>
+    </div>
+</footer>

@@ -1,0 +1,126 @@
+{% extends "admin/settings_base.html" %}
+{% load i18n %}{% load static %}
+
+{% block title %}{% blocktrans trimmed with name=brand.name %}Branding & Identity — {{ name }}{% endblocktrans %}{% endblock %}
+
+{% block settings_content %}
+<section class="ifinmail-admin-content">
+    <div class="ifinmail-admin-page">
+        <div class="ifinmail-page-header">
+            <div>
+                <h1 class="ifinmail-page-title">{% trans 'Branding & Identity' %}</h1>
+                <p class="ifinmail-page-subtitle">{% trans 'Customize the visual identity of your mail server suite. These settings will propagate across administrative interfaces, user-facing webmail clients, and automated email communications.' %}</p>
+            </div>
+        </div>
+
+        <div class="ifinmail-admin-grid">
+            <article class="ifinmail-panel ifinmail-span-7">
+                <h2 class="ifinmail-panel-title">{% trans 'Logo Management' %}</h2>
+                <div class="ifinmail-admin-grid ifinmail-section-gap">
+                    <div class="ifinmail-span-6">
+                        <span class="ifinmail-overline">{% trans 'Primary Logo' %}</span>
+                        <label class="ifinmail-dropzone" for="logo-file">
+                            {% if current_logo_url %}
+                            <img class="ifinmail-logo-preview" src="{{ current_logo_url }}" alt="{% trans 'Current logo' %}">
+                            {% elif brand.uses_default_mark %}
+                            {% include "includes/brand_house.html" with mark_class="ifinmail-logo-preview" size="48" %}
+                            <strong class="ifinmail-wordmark ifinmail-wordmark--static">{% include "includes/brand_name.html" %}</strong>
+                            {% else %}
+                            <strong class="ifinmail-wordmark ifinmail-wordmark--static">{{ brand.name }}</strong>
+                            {% endif %}
+                            <span>{% trans 'Click to upload a logo' %}</span>
+                            <span class="ifinmail-text--muted">{% trans 'SVG, PNG, JPG (max 400x120px)' %}</span>
+                        </label>
+                        <input class="ifinmail-sr-only" type="file" id="logo-file" name="logo" accept=".png,.svg,.jpg,.jpeg,.webp">
+                        <p class="ifinmail-file-note"><strong>{% trans 'Current:' %}</strong> {% if brand.uses_default_mark and not current_logo_url %}{% trans 'Default house mark' %}{% else %}{{ current_logo_filename|default:'—' }}{% endif %}</p>
+                    </div>
+                    <div class="ifinmail-span-6">
+                        <span class="ifinmail-overline">{% trans 'Favicon' %}</span>
+                        <label class="ifinmail-dropzone ifinmail-dropzone--compact" for="favicon-file">
+                            {% if favicon_url %}
+                            <img class="ifinmail-file-row__preview" src="{{ favicon_url }}" alt="{% trans 'Favicon preview' %}" width="32" height="32">
+                            {% else %}
+                            <svg class="ifinmail-icon ifinmail-icon--lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                            {% endif %}
+                            <span>{% trans 'Click to upload a favicon' %}</span>
+                            <span class="ifinmail-text--muted">{% trans 'ICO or PNG (16–64px)' %}</span>
+                        </label>
+                        <input class="ifinmail-sr-only" type="file" id="favicon-file" name="favicon" accept=".ico,.png,.svg">
+                    </div>
+                </div>
+            </article>
+
+            <section class="ifinmail-panel ifinmail-span-5">
+                <h2 class="ifinmail-panel-title">{% trans 'Typography' %}</h2>
+                <div class="ifinmail-form-group">
+                    <label class="ifinmail-label" for="heading-font">{% trans 'Headings Font' %}</label>
+                    <select id="heading-font" class="ifinmail-input">
+                        {% for value, label in web_fonts %}
+                        <option value="{{ value }}"{% if heading_font == value %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="ifinmail-form-group">
+                    <label class="ifinmail-label" for="body-font">{% trans 'Body Text Font' %}</label>
+                    <select id="body-font" class="ifinmail-input">
+                        {% for value, label in web_fonts %}
+                        <option value="{{ value }}"{% if body_font == value %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="ifinmail-codebox ifinmail-type-preview">
+                    <h3>{% trans 'Bold Heading' %}</h3>
+                    <strong>{% trans 'Medium Subheader' %}</strong>
+                    <p>{% trans 'Regular paragraph text with technical details.' %}</p>
+                </div>
+            </section>
+
+            <article class="ifinmail-panel ifinmail-span-12">
+                <h2 class="ifinmail-panel-title">{% trans 'Color Palette' %}</h2>
+                <div class="ifinmail-admin-grid ifinmail-section-gap">
+                    <div class="ifinmail-span-4">
+                        <span class="ifinmail-overline" id="primary-color-label">{% trans 'Primary Color' %}</span>
+                        <div class="ifinmail-color-field">
+                            <input type="color" id="primary-color-picker" value="{{ primary_color }}" aria-labelledby="primary-color-label">
+                            <input type="text" id="primary-color-input" value="{{ primary_color }}" aria-labelledby="primary-color-label" maxlength="7" spellcheck="false">
+                        </div>
+                    </div>
+                    <div class="ifinmail-span-4">
+                        <span class="ifinmail-overline" id="secondary-color-label">{% trans 'Secondary Color' %}</span>
+                        <div class="ifinmail-color-field">
+                            <input type="color" id="secondary-color-picker" value="{{ secondary_color }}" aria-labelledby="secondary-color-label">
+                            <input type="text" id="secondary-color-input" value="{{ secondary_color }}" aria-labelledby="secondary-color-label" maxlength="7" spellcheck="false">
+                        </div>
+                    </div>
+                    <div class="ifinmail-span-4">
+                        <span class="ifinmail-overline" id="accent-color-label">{% trans 'Accent/Tertiary' %}</span>
+                        <div class="ifinmail-color-field">
+                            <input type="color" id="accent-color-picker" value="{{ accent_color }}" aria-labelledby="accent-color-label">
+                            <input type="text" id="accent-color-input" value="{{ accent_color }}" aria-labelledby="accent-color-label" maxlength="7" spellcheck="false">
+                        </div>
+                    </div>
+                </div>
+                <div class="ifinmail-codebox ifinmail-live-preview">
+                    <span class="ifinmail-overline">{% trans 'Live Preview' %}</span>
+                    <div class="ifinmail-preview-row">
+                        <button class="ifinmail-btn ifinmail-btn--primary" id="preview-primary-btn" type="button">{% trans 'Primary Action' %}</button>
+                        <button class="ifinmail-btn" type="button">{% trans 'Secondary Action' %}</button>
+                        <a class="ifinmail-link-strong" id="preview-link" href="#">{% trans 'Sample Hyperlink' %}</a>
+                        <span class="ifinmail-badge ifinmail-badge--success" id="preview-accent-badge">{% trans 'Accent Badge' %}</span>
+                    </div>
+                </div>
+            </article>
+
+            <div class="ifinmail-span-12 ifinmail-page-actions">
+                <button class="ifinmail-btn ifinmail-btn--primary" type="button" data-action="save-branding" data-url="{% url 'accounts:branding_save' %}">{% trans 'Save Branding' %}</button>
+                <button class="ifinmail-btn ifinmail-btn--outline" type="button" data-action="reset-branding" data-url="{% url 'accounts:branding_reset' %}">{% trans 'Reset' %}</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/ifinmail-branding.js' %}"></script>
+{% endblock %}

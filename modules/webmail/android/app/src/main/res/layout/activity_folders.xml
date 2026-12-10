@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Screen 14: Folders -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/ifm_bg">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/ifm_surface"
+        app:navigationIcon="@drawable/ic_back"
+        app:title="Folders"
+        app:titleTextColor="@color/ifm_text_primary"/>
+
+    <!-- rows built from item_folder.xml -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvFolders"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/ifm_surface"
+        xmlns:tools="http://schemas.android.com/tools"
+        tools:listitem="@layout/item_folder"/>
+
+    <TextView
+        android:id="@+id/tvCreateFolder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/ifm_surface"
+        android:padding="16dp"
+        android:text="+  Create new folder"
+        android:textColor="@color/ifm_primary"
+        android:textSize="15sp"/>
+
+</LinearLayout>

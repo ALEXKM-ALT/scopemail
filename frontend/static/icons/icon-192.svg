@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="ScopeMail">
+  <defs>
+    <linearGradient id="scope-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#1448C0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#scope-bg)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round">
+    <path d="M175 80H80v95"/>
+    <path d="M849 80h95v95"/>
+    <path d="M80 849v95h95"/>
+    <path d="M944 849v95h-95"/>
+  </g>
+  <rect x="196" y="314" width="632" height="396" rx="46" fill="#FFFFFF"/>
+  <path d="M260 360l252 208 252-208" fill="none" stroke="#1448C0" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

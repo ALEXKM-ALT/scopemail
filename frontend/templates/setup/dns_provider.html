@@ -1,0 +1,78 @@
+{% extends "setup/base.html" %}
+{% load i18n %}
+
+{% block title %}{% blocktrans trimmed with name=brand.name %}DNS Setup — {{ name }}{% endblocktrans %}{% endblock %}
+
+{% block content %}
+<div class="ifinmail-setup-wizard">
+  <div class="ifinmail-setup-progress">
+    <div class="ifinmail-setup-step ifinmail-setup-step--done">{% trans '1. Domain' %}</div>
+    <div class="ifinmail-setup-step ifinmail-setup-step--active">{% trans '2. DNS' %}</div>
+    <div class="ifinmail-setup-step">{% trans '3. Account' %}</div>
+    <div class="ifinmail-setup-step">{% trans '4. Done' %}</div>
+  </div>
+
+  <div class="ifinmail-setup-card">
+    {% include "includes/card_brand.html" %}
+    <h1 class="ifinmail-admin-title">{% blocktrans trimmed %}Configure DNS for {{ domain }}{% endblocktrans %}</h1>
+    <p class="ifinmail-setup-description">
+      {% blocktrans trimmed %}Choose your DNS provider so we can set up your email records automatically.
+      Your server IP is <strong>{{ server_ip }}</strong>.{% endblocktrans %}
+    </p>
+
+    {% if authoritative_available %}
+    <div class="ifinmail-dns-provider-card">
+      <h2 class="ifinmail-dns-provider-name">{% trans 'Let this server answer DNS (recommended)' %}</h2>
+      <p class="ifinmail-dns-provider-help">{% trans 'No provider account needed. Mail, certificate and security records are created, signed with DNSSEC and kept up to date here. You only point the domain’s nameservers at this server.' %}</p>
+      <form method="post" action="{% url 'accounts:setup_advance' %}" class="ifinmail-dns-form">
+        {% csrf_token %}
+        <input type="hidden" name="current_step" value="dns">
+        <input type="hidden" name="choice" value="authoritative">
+        <button type="submit" class="ifinmail-btn ifinmail-btn--primary">{% trans 'Use this server for DNS' %}</button>
+      </form>
+    </div>
+    <p class="ifinmail-setup-divider">{% trans 'Or keep DNS at your current provider' %}</p>
+    {% endif %}
+
+    <div class="ifinmail-dns-providers">
+      {% for provider in providers %}
+      <div class="ifinmail-dns-provider-card">
+        <h2 class="ifinmail-dns-provider-name">{{ provider.name|default:'' }}</h2>
+        <p class="ifinmail-dns-provider-help">
+          {{ provider.help|default:'' }}
+          {% if provider.help_url %}
+          <a href="{{ provider.help_url }}" target="_blank" rel="noopener">{% trans 'How to get yours' %}</a>
+          {% endif %}
+        </p>
+        <form method="post" action="{% url 'accounts:setup_advance' %}" class="ifinmail-dns-form">
+          {% csrf_token %}
+          <input type="hidden" name="current_step" value="dns">
+          <input type="hidden" name="provider" value="{{ provider.id|default:'' }}">
+          <input type="password" id="api-token-{{ provider.id|default:forloop.counter }}" name="api_token" placeholder="{{ provider.placeholder|default:'' }}" aria-label="{{ provider.placeholder|default:_('API token') }}" autocomplete="off" class="ifinmail-input">
+          {% if provider.second_field %}
+          <input type="password" id="api-secret-{{ provider.id|default:forloop.counter }}" name="{{ provider.second_field.name|default:'' }}" placeholder="{{ provider.second_field.placeholder|default:'' }}" aria-label="{{ provider.second_field.placeholder|default:_('Secret key') }}" autocomplete="off" class="ifinmail-input">
+          {% endif %}
+          <button type="submit" class="ifinmail-btn ifinmail-btn--primary">{% blocktrans trimmed with name=provider.name|default:'' %}Connect {{ name }}{% endblocktrans %}</button>
+        </form>
+      </div>
+      {% empty %}
+      <p class="ifinmail-text--muted">{% trans 'No DNS providers available.' %}</p>
+      {% endfor %}
+    </div>
+
+    <div class="ifinmail-setup-actions ifinmail-mt-4">
+      <form method="post" action="{% url 'accounts:setup_advance' %}" class="ifinmail-inline">
+        {% csrf_token %}
+        <input type="hidden" name="current_step" value="dns">
+        <input type="hidden" name="choice" value="manual">
+        <button type="submit" class="ifinmail-btn ifinmail-btn--outline">{% trans "I'll configure DNS manually" %}</button>
+      </form>
+      <form method="post" action="{% url 'accounts:setup_advance' %}" class="ifinmail-inline">
+        {% csrf_token %}
+        <input type="hidden" name="current_step" value="dns">
+        <button type="submit" name="skip" value="1" class="ifinmail-btn ifinmail-btn--ghost">{% trans 'Skip for now' %}</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

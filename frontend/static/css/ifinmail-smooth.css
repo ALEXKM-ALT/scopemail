@@ -1,0 +1,544 @@
+/* ══════════════════════════════════════════════════════════════
+   ifinmail Smooth theme: the default look.
+
+   Soft edges, quiet depth, calm light surfaces and a technical but
+   friendly feel, for everyday business use. Light only: it never
+   follows the operating system into a dark scheme.
+
+   Everything here is scoped to the smooth and oceanic schemes (Oceanic
+   is Smooth's shapes in a sea-blue palette), so the Light, Dark, Auto
+   and High contrast themes are untouched. Token
+   values (colours, radii, shadows) are in ifinmail-variables.css;
+   this file only refines components that need more than a token.
+   Rules: no gradients, no glow, no decorative motion; depth comes
+   from one soft shadow; focus stays clearly visible.
+   ══════════════════════════════════════════════════════════════ */
+
+/* ─── Page and type ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) body {
+    background: var(--ifinmail-color-surface-1);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) h1,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) h2,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) h3,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-page-title,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-panel-title {
+    letter-spacing: -0.012em;
+}
+
+/* Small caps labels shout; keep them as quiet sentence-case labels. */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-overline,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-site-overline,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-settings__group-title,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-nav-section {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: var(--ifinmail-font-weight-medium);
+}
+
+/* ─── Surfaces: a hairline and one soft shadow instead of a hard edge ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-panel,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-stat-panel,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-table-panel,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-summary,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-settings-overview,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-assistant-proposal,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-dns-provider-card,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-setup-card,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-health-banner,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-hbanner,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-theme-card {
+    border-color: var(--ifinmail-color-border-light);
+}
+
+/* Phones keep the flat, full-width list the layout uses there. From tablet up, cards are
+   rounded and lifted by one soft shadow (the older sheets force "none !important"). */
+@media (min-width: 768px) {
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-panel,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-stat-panel,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-table-panel,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-summary,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-settings-overview,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-assistant-proposal,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-dns-provider-card,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-setup-card,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-health-banner,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-hbanner,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-theme-card {
+        border-radius: var(--ifinmail-radius-lg);
+        box-shadow: var(--ifinmail-shadow-1) !important;
+    }
+}
+
+/* A table wider than the screen scrolls inside its card (never clipped, never the page). */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-table-panel {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-table-panel > table,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-table-panel .ifinmail-admin-table {
+    min-width: 100%;
+}
+
+/* Phones: a table without labels scrolls in its card; one that ifinmail-tables.js has labelled
+   (.is-stacked) becomes a list of cards, one per row, each value beside its column heading. */
+@media (max-width: 767px) {
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table:not(.is-stacked) {
+        min-width: 32rem;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table:not(.is-stacked) th,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table:not(.is-stacked) td {
+        white-space: nowrap;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked tbody,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked tr,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked tr {
+        padding: var(--ifinmail-space-3) var(--ifinmail-space-4);
+        border-bottom: 1px solid var(--ifinmail-color-border-light);
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked tr:last-child {
+        border-bottom: 0;
+    }
+
+    /* A cell can hold several things (avatar, name, address): the label sits in a left column
+       and everything the cell holds stays in the column beside it, wrapping inside it. */
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked td {
+        position: relative;
+        display: block;
+        min-height: 1.75rem;
+        padding: var(--ifinmail-space-1) 0 var(--ifinmail-space-1) 40%;
+        border: 0;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+    /* Things that are one value (a status dot with its word, a badge) keep their natural size. */
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked td > .ifinmail-status-dot,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked td > .ifinmail-badge,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked td .ifinmail-btn {
+        width: auto;
+        min-width: 0;
+        flex: none;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked td::before {
+        content: attr(data-label);
+        position: absolute;
+        top: var(--ifinmail-space-1);
+        left: 0;
+        width: 36%;
+        color: var(--ifinmail-color-text-muted);
+        font-size: var(--ifinmail-font-size-body-small);
+        line-height: 1.6;
+    }
+
+    /* An empty value shows a dash, so its label never sits on top of the next row's. */
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked td:empty::after {
+        content: "\2014";
+        color: var(--ifinmail-color-text-muted);
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked td[data-label=""]::before {
+        display: none;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked td[data-label=""],
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked td[colspan] {
+        padding-left: 0;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked td[colspan] {
+        text-align: center;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table.is-stacked td[colspan]::before {
+        display: none;
+    }
+}
+
+/* Cells inside a card are separated by whitespace and a faint line, not boxed in. */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-stat-cell,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-summary__cell,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-settings-row,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-timeline-item,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-table-panel-header,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-page-header {
+    border-color: var(--ifinmail-color-border-light);
+}
+
+/* ─── Tables ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table th {
+    background: transparent;
+    color: var(--ifinmail-color-text-muted);
+    font-weight: var(--ifinmail-font-weight-medium);
+    text-transform: none;
+    letter-spacing: 0;
+    border-bottom: 1px solid var(--ifinmail-color-border-light);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table td {
+    border-color: var(--ifinmail-color-border-light);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table tbody tr {
+    transition: background var(--ifinmail-transition);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-table tbody tr:hover {
+    background: var(--ifinmail-color-primary-subtle);
+}
+
+/* ─── Controls ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-btn {
+    border-radius: var(--ifinmail-radius);
+    font-weight: var(--ifinmail-font-weight-medium);
+    transition:
+        background var(--ifinmail-transition),
+        border-color var(--ifinmail-transition),
+        color var(--ifinmail-transition),
+        box-shadow var(--ifinmail-transition);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-btn--primary {
+    border-color: transparent;
+    box-shadow: var(--ifinmail-shadow-1);
+}
+
+/* The legacy sheets force a primary-coloured edge with !important; here the edge is neutral
+   and the text carries the colour. */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-btn--outline {
+    border-color: var(--ifinmail-color-border) !important;
+    background-color: var(--ifinmail-surface-container-lowest);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-btn--outline:hover {
+    border-color: var(--ifinmail-color-primary) !important;
+    background-color: var(--ifinmail-color-primary-subtle) !important;
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-btn--danger {
+    border-color: var(--ifinmail-color-border);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-input,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="text"],
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="email"],
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="password"],
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="number"],
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="search"],
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="url"],
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) select,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) textarea {
+    border-color: var(--ifinmail-color-border);
+    border-radius: var(--ifinmail-radius);
+    background-color: var(--ifinmail-surface-container-lowest);
+    transition:
+        border-color var(--ifinmail-transition),
+        box-shadow var(--ifinmail-transition);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-input:hover,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) select:hover,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) textarea:hover {
+    border-color: var(--ifinmail-color-text-muted);
+}
+
+/* A field inside a bordered wrapper (search) draws no edge of its own. */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-global-search input,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-settings__search input {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-global-search:focus-within,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-settings__search:focus-within {
+    border-color: var(--ifinmail-color-primary);
+    box-shadow: 0 0 0 3px rgba(var(--ifinmail-color-primary-rgb), 0.16);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="checkbox"],
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="radio"] {
+    border-color: var(--ifinmail-color-border);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="checkbox"] {
+    border-radius: var(--ifinmail-radius-sm);
+}
+
+/* A soft halo in the brand colour; the keyboard outline below stays the strong signal. */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-input:focus,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input:focus,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) select:focus,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) textarea:focus {
+    border-color: var(--ifinmail-color-primary);
+    box-shadow: 0 0 0 3px rgba(var(--ifinmail-color-primary-rgb), 0.16);
+}
+
+/* ─── Navigation ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-header,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-brand,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-nav,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-settings__nav {
+    border-color: var(--ifinmail-color-border-light);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-admin-nav a,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-settings__nav a {
+    border-radius: var(--ifinmail-radius);
+    transition: background var(--ifinmail-transition), color var(--ifinmail-transition);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-global-search,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-settings__search {
+    border-color: var(--ifinmail-color-border);
+    border-radius: var(--ifinmail-radius-lg);
+    background: var(--ifinmail-color-surface-2);
+}
+
+/* ─── Floating layers ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-dropdown-menu {
+    border-color: var(--ifinmail-color-border-light);
+    border-radius: var(--ifinmail-radius-lg);
+    box-shadow: var(--ifinmail-shadow-2);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-modal,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-modal-dialog {
+    border-radius: var(--ifinmail-radius-dialog);
+    box-shadow: var(--ifinmail-shadow-3);
+}
+
+/* ─── Auth, registration, setup ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-login,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-reg {
+    background: var(--ifinmail-color-surface-1);
+    background-image: none;
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-login-card,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-reg-card {
+    border-color: var(--ifinmail-color-border-light);
+    border-radius: var(--ifinmail-radius-dialog);
+    box-shadow: var(--ifinmail-shadow-2);
+}
+
+/* ─── Inner blocks that older pages draw as small square boxes ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-quick-action,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-role-card,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-session-item,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-toolbox-record,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-engine-row,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-codebox,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-assistant-composer,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-assistant-suggestion {
+    border-color: var(--ifinmail-color-border-light);
+    border-radius: var(--ifinmail-radius-lg);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-toolbox-record,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-codebox {
+    background: var(--ifinmail-color-surface-1);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-progress,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-progress span,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-switch,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-slider {
+    border-radius: var(--ifinmail-radius-full);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-tooltip__content {
+    border-radius: var(--ifinmail-radius);
+    box-shadow: var(--ifinmail-shadow-2);
+}
+
+/* ─── Tabs: a soft pill marks the current one ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-tab {
+    border-radius: var(--ifinmail-radius);
+    transition: background var(--ifinmail-transition), color var(--ifinmail-transition);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-tab--active {
+    background: var(--ifinmail-color-primary-tint);
+    border-color: transparent;
+}
+
+/* ─── Status chips and pills ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-badge,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-pill {
+    border-color: transparent;
+    padding-inline: var(--ifinmail-space-2);
+}
+
+/* ─── Scrollbars: thin and quiet ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]),
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ifinmail-color-border) transparent;
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) ::-webkit-scrollbar-thumb {
+    background: var(--ifinmail-color-border);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: var(--ifinmail-radius-full);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) ::-webkit-scrollbar-thumb:hover {
+    background: var(--ifinmail-color-text-muted);
+    background-clip: content-box;
+}
+
+/* ─── Public site ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-site-header {
+    border-bottom-color: var(--ifinmail-color-border-light);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-site-window,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-site-note,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-site-download__qr,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-site pre {
+    border-color: var(--ifinmail-color-border-light);
+    border-radius: var(--ifinmail-radius-lg);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-site-window {
+    box-shadow: var(--ifinmail-shadow-2);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-site-item {
+    border-color: var(--ifinmail-color-border-light);
+    border-radius: var(--ifinmail-radius-lg);
+    box-shadow: var(--ifinmail-shadow-1);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-site code {
+    border-color: transparent;
+    border-radius: var(--ifinmail-radius-xs);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-site-footer {
+    background: var(--ifinmail-surface-container-lowest);
+}
+
+/* The closing call to action is a quiet light band, not a dark block. */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-site-band {
+    background: var(--ifinmail-color-primary-subtle);
+    color: var(--ifinmail-color-text-primary);
+    border-block: 1px solid var(--ifinmail-color-border-light);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-site-band h2 {
+    color: var(--ifinmail-color-brand);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-site-band p {
+    color: var(--ifinmail-color-text-secondary);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-site-band .ifinmail-btn {
+    background: var(--ifinmail-color-primary);
+    color: var(--ifinmail-on-primary);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-site-band .ifinmail-btn:hover {
+    background: var(--ifinmail-color-primary-hover);
+}
+
+/* ─── Messages: the tint carries the meaning, not a hard coloured edge ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-login-error,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-error-banner,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-verify-success,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-dns-result--ok,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-dns-result--err,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-deliverability-fix,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-hbanner--danger,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-hbanner--warning,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-hbanner--ok,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-empty-state--danger,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-flash {
+    border-color: transparent;
+    border-radius: var(--ifinmail-radius-lg);
+    box-shadow: none;
+}
+
+/* Tiles in one row are one height, whatever the tallest one holds. */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-stat-panel {
+    align-self: stretch;
+}
+
+/* Theme previews are thumbnails, not features: keep the dark ones small and soft. */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-theme-card__preview {
+    height: 3.5rem;
+    border-color: var(--ifinmail-color-border-light);
+    border-radius: var(--ifinmail-radius);
+}
+
+/* Phones: a settings row with a long explanation reads top to bottom, not as two squeezed columns. */
+@media (max-width: 767px) {
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-settings-row:has(dd .ifinmail-settings-row__help) {
+        display: block;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-settings-row:has(dd .ifinmail-settings-row__help) dd {
+        margin-top: var(--ifinmail-space-1);
+        text-align: left;
+        justify-content: flex-start;
+    }
+}
+
+/* Phones: things you tap are big enough to tap (about 40 px), not only to see. */
+@media (max-width: 767px) {
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-wordmark--header,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) a.ifinmail-link-strong,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) button.ifinmail-link-strong,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-site-more,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-login-form__forgot,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-hc__copy {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="checkbox"],
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="radio"],
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-login-form__checkbox {
+        width: 20px;
+        height: 20px;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="range"] {
+        height: 32px;
+    }
+}

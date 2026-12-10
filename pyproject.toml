@@ -1,0 +1,107 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+# backend/apps/mydoc is imported from another project (its imports point at
+# backend.apps.core.mydoc / backend.apps.core.accounts) and is quarantined the
+# same way as its tests below, until it is removed or ported here.
+extend-exclude = ["backend/apps/mydoc"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "SIM"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+# The API layer is type checked strictly: every request and response of /api/v1 is a typed
+# schema, every handler is annotated, and `make typecheck` (and CI) keeps it that way. Django has
+# no inline types here, so its names are treated as Any; ninja and pydantic are fully typed.
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+files = [
+    "backend/config/api_versions.py",
+    "backend/config/public_pages.py",
+    "backend/apps/accounts/api.py",
+    "backend/apps/accounts/viewsets",
+    "backend/apps/accounts/serializers",
+    "backend/apps/accounts/services/tokens.py",
+    "backend/apps/accounts/services/api_access.py",
+    "backend/apps/accounts/assistant_handlers.py",
+    "backend/apps/accounts/views/api_keys.py",
+    "backend/apps/mail/api.py",
+    "backend/apps/mail/services/messages.py",
+    "backend/apps/core/telemetry/threats",
+    "backend/apps/accounts/views/threats.py",
+    "backend/apps/mail/serializers",
+    "backend/apps/domains/api.py",
+    "backend/apps/domains/serializers",
+    "backend/apps/core/api.py",
+    "backend/apps/core/serializers/health.py",
+    "backend/apps/core/viewsets/health.py",
+    "backend/apps/core/telemetry/api.py",
+    "backend/apps/core/telemetry/serializers",
+    "backend/apps/core/telemetry/viewsets",
+    "backend/apps/dns/api.py",
+    "backend/apps/core/storage/contract.py",
+    "backend/apps/core/storage/drivers",
+    "backend/apps/core/storage/config.py",
+    "backend/apps/core/storage/backends.py",
+    "backend/apps/core/storage/health.py",
+    "backend/apps/core/storage/plugin_contract.py",
+    "backend/apps/core/storage/views/media.py",
+    "backend/apps/accounts/services/passkeys.py",
+    "backend/apps/accounts/services/webauthn.py",
+    "backend/apps/accounts/services/photos.py",
+    "backend/apps/accounts/services/directory.py",
+    "backend/apps/accounts/views/photos.py",
+    "backend/apps/accounts/templatetags/directory_tags.py",
+]
+strict = true
+ignore_missing_imports = true
+follow_imports = "silent"
+# django's classes are Any without stubs; subclassing them is expected
+disallow_subclassing_any = false
+disallow_any_generics = true
+warn_unused_ignores = true
+warn_return_any = true
+
+# Django's transaction.atomic and view decorators are untyped (no stubs); the code that uses
+# them is still checked.
+[[tool.mypy.overrides]]
+module = [
+    "backend.apps.accounts.services.tokens",
+    "backend.apps.accounts.services.passkeys",
+    "backend.apps.accounts.views.api_keys",
+    "backend.apps.accounts.views.threats",
+    "backend.apps.accounts.views.photos",
+    "backend.apps.accounts.templatetags.directory_tags",
+    "backend.apps.core.storage.views.media",
+]
+disallow_untyped_decorators = false
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "backend.config.settings.testing"
+python_files = ["test_*.py", "*_test.py"]
+# backend/apps/mydoc is imported from another project: its tests reference
+# backend.apps.core.mydoc / backend.apps.core.accounts and need
+# djangorestframework, which is not a dependency here. Excluded until the app
+# is removed or ported; run it explicitly with: pytest -o addopts="" backend/apps/mydoc
+addopts = "--ignore=backend/apps/mydoc"
+
+[tool.coverage.run]
+source = ["backend"]
+# */mydoc/* is quarantined with the pytest/ruff excludes above; measuring its
+# unexecuted lines would sink the gate without testing anything.
+omit = ["*/migrations/*", "*/tests/*", "*/__init__.py", "backend/apps/mydoc/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+# Gate: suite measured 73.6% with migrations/tests/__init__ omitted (2026-10-11).
+# Raise as coverage improves.
+fail_under = 70

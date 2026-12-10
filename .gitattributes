@@ -1,0 +1,23 @@
+# The project deploys on Linux and runs its tests there: keep every text file LF in the
+# repository and in a fresh checkout, whatever the developer's Windows Git defaults are.
+* text=auto eol=lf
+
+# Batch files are the exception: cmd.exe wants CRLF.
+*.bat text eol=crlf
+
+# Binary assets: never diff, never convert.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.apk binary
+*.jar binary

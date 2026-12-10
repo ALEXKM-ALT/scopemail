@@ -1,0 +1,43 @@
+{% load i18n %}
+{% with current=request.resolver_match.url_name %}
+<header class="ifinmail-site-header{% if user.is_authenticated %} ifinmail-site-header--session{% endif %}">
+    <div class="ifinmail-site-wrap ifinmail-site-header__inner">
+        <a class="ifinmail-site-brand" href="{{ site.home_url }}">
+            {% include "includes/brand_mark.html" with mark_class="ifinmail-site-brand__logo" size="28" %}
+            {% include "includes/brand_name.html" %}
+        </a>
+
+        <nav class="ifinmail-site-nav" aria-label="{% trans 'Main' %}">
+            {% for link in site.nav_links %}<a href="{{ link.url }}"{% if current == link.key %} aria-current="page"{% endif %}>{{ link.label }}</a>
+            {% endfor %}
+        </nav>
+
+        <div class="ifinmail-site-actions">
+            {% if user.is_authenticated %}
+            {% include "site/_account.html" with in_menu=False %}
+            {% else %}
+            <a class="ifinmail-btn {% if site.get_started %}ifinmail-btn--ghost{% else %}ifinmail-site-cta{% endif %}" href="{% url 'accounts:login' %}">{% trans 'Sign in' %}</a>
+            {% if site.get_started %}<a class="ifinmail-btn ifinmail-site-cta" href="{{ site.get_started.url }}">{{ site.get_started.label }}</a>{% endif %}
+            {% endif %}
+        </div>
+
+        <details class="ifinmail-site-menu">
+            <summary>
+                <span>{% trans 'Menu' %}</span>
+                <svg class="ifinmail-site-menu__open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <svg class="ifinmail-site-menu__close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </summary>
+            <div class="ifinmail-site-menu__panel">
+                {% for link in site.nav_links %}<a href="{{ link.url }}"{% if current == link.key %} aria-current="page"{% endif %}>{{ link.label }}</a>
+                {% endfor %}
+                {% if user.is_authenticated %}
+                {% include "site/_account.html" with in_menu=True %}
+                {% else %}
+                <a class="ifinmail-btn ifinmail-btn--outline" href="{% url 'accounts:login' %}">{% trans 'Sign in' %}</a>
+                {% if site.get_started %}<a class="ifinmail-btn ifinmail-btn--primary" href="{{ site.get_started.url }}">{{ site.get_started.label }}</a>{% endif %}
+                {% endif %}
+            </div>
+        </details>
+    </div>
+</header>
+{% endwith %}

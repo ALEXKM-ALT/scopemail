@@ -1,0 +1,3648 @@
+/* ══════════════════════════════════════════════════════════════
+   ifinmail Redesign Layer v3
+   Canonical styles for the approved compact redesign (see
+   .agents/skills/ifinmail-design-system). Loaded LAST, token-only,
+   scoped under html.ifinmail-shell so it wins over the legacy
+   duplicates in layout.css, components.css and admin.css.
+
+   When a block here is verified in production, delete the matching
+   legacy blocks (sidebar x3, header x2, timeline x2, badge x3) from
+   the older files. Do not add colours here; use --ifinmail-* tokens.
+   ══════════════════════════════════════════════════════════════ */
+
+/* ─── Shell ─── */
+html.ifinmail-shell .ifinmail-admin-content {
+    padding: var(--ifinmail-space-6) var(--ifinmail-space-8) var(--ifinmail-space-8);
+    overflow: visible;
+}
+
+html.ifinmail-shell .ifinmail-admin-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-4);
+    max-width: var(--ifinmail-container-max-width);
+}
+
+html.ifinmail-shell .ifinmail-admin-page > * {
+    margin-bottom: 0;
+}
+
+/* ─── Sidebar ─── */
+html.ifinmail-shell .ifinmail-admin-nav {
+    background: var(--ifinmail-surface-container-lowest);
+    border-right: 1px solid var(--ifinmail-color-border-light);
+    box-shadow: none;
+}
+
+html.ifinmail-shell .ifinmail-admin-brand {
+    padding: var(--ifinmail-space-3_5) var(--ifinmail-space-3) var(--ifinmail-space-2_5);
+    border-bottom: 0;
+}
+
+/* The brand name block grows to fill the row so the minimize toggle sits flush
+   right, matching the secondary sidebar. Hidden in rail mode, where the toggle
+   re-centers via justify-content. */
+html.ifinmail-shell .ifinmail-admin-brand-top > div {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* The sidebar minimize control sits quiet in the brand row until hovered */
+html.ifinmail-shell .ifinmail-admin-brand .ifinmail-collapse-toggle {
+    flex: none;
+    color: var(--ifinmail-color-text-muted);
+}
+
+html.ifinmail-shell .ifinmail-admin-brand-name {
+    font-size: var(--ifinmail-font-size-lg);
+    font-weight: var(--ifinmail-font-weight-bold);
+    color: var(--ifinmail-color-brand);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+}
+
+html.ifinmail-shell .ifinmail-admin-brand-tagline {
+    font-size: var(--ifinmail-font-size-caption);
+    color: var(--ifinmail-color-text-muted);
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+html.ifinmail-shell .ifinmail-admin-nav-list {
+    padding: var(--ifinmail-space-1) var(--ifinmail-space-2) var(--ifinmail-space-2);
+    gap: var(--ifinmail-space-0_5);
+}
+
+html.ifinmail-shell .ifinmail-admin-nav-section {
+    opacity: 1;
+    padding: var(--ifinmail-space-3_5) var(--ifinmail-space-2_5) var(--ifinmail-space-1_5);
+    font-size: var(--ifinmail-font-size-overline);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ifinmail-color-text-muted);
+}
+
+html.ifinmail-shell .ifinmail-admin-nav-item {
+    display: flex;
+    align-items: center;
+    gap: var(--ifinmail-space-2_5);
+    height: var(--ifinmail-sidebar-nav-item-height);
+    padding: 0 var(--ifinmail-space-2_5);
+    border: 0;
+    border-radius: var(--ifinmail-radius);
+    font-size: var(--ifinmail-font-size-h3);
+    font-weight: var(--ifinmail-font-weight-medium);
+    color: var(--ifinmail-sidebar-text);
+    background: transparent;
+    text-decoration: none;
+}
+
+html.ifinmail-shell .ifinmail-admin-nav-item:hover {
+    background: var(--ifinmail-sidebar-hover-bg);
+    color: var(--ifinmail-color-text-primary);
+}
+
+html.ifinmail-shell .ifinmail-admin-nav-item--active,
+html.ifinmail-shell .ifinmail-admin-nav-item--active:hover {
+    background: var(--ifinmail-sidebar-active-bg);
+    color: var(--ifinmail-sidebar-active-color);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    border: 0;
+    box-shadow: none;
+}
+
+html.ifinmail-shell .ifinmail-admin-nav-item::before,
+html.ifinmail-shell .ifinmail-admin-nav-item::after {
+    content: none;
+}
+
+html.ifinmail-shell .ifinmail-admin-nav-item .ifinmail-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+html.ifinmail-shell .ifinmail-admin-nav-footer {
+    padding: var(--ifinmail-space-3);
+    border-top: 1px solid var(--ifinmail-color-border-light);
+    gap: var(--ifinmail-space-1) !important;
+}
+
+html.ifinmail-shell .ifinmail-server-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ifinmail-space-2);
+    padding: var(--ifinmail-space-1) var(--ifinmail-space-2) !important;
+    background: transparent;
+    border: 0;
+    font-size: var(--ifinmail-font-size-body-small);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    color: var(--ifinmail-color-success-text);
+}
+
+html.ifinmail-shell .ifinmail-server-status span {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--ifinmail-radius-full);
+    background: var(--ifinmail-color-success);
+}
+
+html.ifinmail-shell .ifinmail-admin-footer-action {
+    min-height: 32px !important;
+    padding: 0 var(--ifinmail-space-2) !important;
+    gap: var(--ifinmail-space-2_5);
+    border-radius: var(--ifinmail-radius);
+    font-size: var(--ifinmail-font-size-body) !important;
+    font-weight: var(--ifinmail-font-weight-medium);
+    color: var(--ifinmail-color-text-secondary);
+}
+
+/* ─── Header ─── */
+html.ifinmail-shell .ifinmail-header {
+    height: var(--ifinmail-header-height);
+    padding: 0 var(--ifinmail-space-5);
+    background: var(--ifinmail-surface-container-lowest);
+    border-bottom: 1px solid var(--ifinmail-color-border-light);
+    gap: var(--ifinmail-space-3);
+}
+
+html.ifinmail-shell .ifinmail-global-search {
+    flex: 1 1 auto;
+    max-width: 420px;
+    height: var(--ifinmail-sidebar-nav-item-height);
+    background: var(--ifinmail-color-surface-1);
+    border: 1px solid var(--ifinmail-color-border);
+    border-radius: var(--ifinmail-radius);
+}
+
+html.ifinmail-shell .ifinmail-global-search input {
+    font-size: var(--ifinmail-font-size-body);
+}
+
+html.ifinmail-shell .ifinmail-icon-button {
+    width: var(--ifinmail-sidebar-nav-item-height);
+    height: var(--ifinmail-sidebar-nav-item-height);
+    border-radius: var(--ifinmail-radius);
+    color: var(--ifinmail-color-text-secondary);
+}
+
+html.ifinmail-shell .ifinmail-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--ifinmail-radius-full);
+    font-size: var(--ifinmail-font-size-body-small);
+    font-weight: var(--ifinmail-font-weight-semibold);
+}
+
+/* Account menu open: keep the trigger quietly highlighted while expanded
+   (one step above the hover tint; driven by aria-expanded from the JS) */
+html.ifinmail-shell .ifinmail-avatar-button[aria-expanded="true"],
+html.ifinmail-shell .ifinmail-header-profile--button[aria-expanded="true"] {
+    background: var(--ifinmail-surface-container-high);
+}
+
+/* .ifinmail-btn-reset zeroes padding; the account triggers need inline breathing
+   room so the hover/open highlight does not hug the avatar and chevron */
+html.ifinmail-shell .ifinmail-avatar-button.ifinmail-btn-reset,
+html.ifinmail-shell .ifinmail-header-profile--button.ifinmail-btn-reset {
+    padding-inline: var(--ifinmail-space-2_5);
+}
+
+/* ─── Page header ─── */
+html.ifinmail-shell .ifinmail-page-header {
+    align-items: flex-end;
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+html.ifinmail-shell .ifinmail-page-title {
+    font-size: var(--ifinmail-font-size-page-title);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    line-height: 1.3;
+    letter-spacing: 0;
+    color: var(--ifinmail-color-text-primary);
+}
+
+html.ifinmail-shell .ifinmail-page-subtitle {
+    margin-top: var(--ifinmail-space-0_5);
+    font-size: var(--ifinmail-font-size-body);
+    color: var(--ifinmail-color-text-secondary);
+    line-height: 1.45;
+}
+
+/* ─── Panels and tables ─── */
+html.ifinmail-shell .ifinmail-panel,
+html.ifinmail-shell .ifinmail-table-panel,
+html.ifinmail-shell .ifinmail-stat-panel,
+html.ifinmail-shell .ifinmail-health-banner,
+html.ifinmail-shell .ifinmail-stat-row {
+    margin-bottom: 0;
+    background: var(--ifinmail-surface-container-lowest);
+    border: 1px solid var(--ifinmail-color-border);
+    border-radius: var(--ifinmail-radius);
+    box-shadow: none !important;
+}
+
+html.ifinmail-shell .ifinmail-table-panel {
+    /* Contains absolutely positioned content (e.g. .ifinmail-sr-only labels inside cells)
+       so it cannot widen the page; the panel scrolls on its own instead. */
+    position: relative;
+    overflow-x: auto;
+}
+
+/* A table panel nested in another panel only adds its table; the outer panel scrolls */
+html.ifinmail-shell .ifinmail-table-panel .ifinmail-table-panel {
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+}
+
+html.ifinmail-shell .ifinmail-table-panel-header {
+    padding: var(--ifinmail-space-3) var(--ifinmail-space-4);
+    border-bottom: 1px solid var(--ifinmail-color-border-light);
+}
+
+html.ifinmail-shell .ifinmail-panel-title {
+    margin: 0 0 var(--ifinmail-space-3);
+    font-size: var(--ifinmail-font-size-h2);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    line-height: 1.3;
+    letter-spacing: 0;
+}
+
+html.ifinmail-shell .ifinmail-table-panel-header .ifinmail-panel-title {
+    margin: 0;
+}
+
+html.ifinmail-shell .ifinmail-admin-table {
+    width: 100%;
+    min-width: 480px;
+    border-collapse: collapse;
+}
+
+html.ifinmail-shell .ifinmail-admin-table th {
+    padding: var(--ifinmail-space-2) var(--ifinmail-space-4);
+    background: var(--ifinmail-color-surface-1);
+    border-bottom: 1px solid var(--ifinmail-color-border-light);
+    font-size: var(--ifinmail-font-size-body-small);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: left;
+    color: var(--ifinmail-color-text-muted);
+}
+
+html.ifinmail-shell .ifinmail-admin-table td {
+    padding: var(--ifinmail-space-2_5) var(--ifinmail-space-4);
+    border-bottom: 1px solid var(--ifinmail-color-surface-2);
+    font-size: var(--ifinmail-font-size-body);
+    color: var(--ifinmail-color-text-primary);
+    vertical-align: middle;
+}
+
+html.ifinmail-shell .ifinmail-admin-table tbody tr:hover td {
+    background: var(--ifinmail-color-primary-subtle);
+}
+
+html.ifinmail-shell .ifinmail-overline {
+    font-size: var(--ifinmail-font-size-overline);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ifinmail-color-text-muted);
+}
+
+/* ─── Status pills ─── */
+html.ifinmail-shell .ifinmail-health-banner {
+    padding: var(--ifinmail-space-3) var(--ifinmail-space-4);
+    gap: var(--ifinmail-space-2_5) var(--ifinmail-space-3_5);
+}
+
+html.ifinmail-shell .ifinmail-health-pill {
+    gap: var(--ifinmail-space-1_5);
+    height: 24px;
+    padding: 0 var(--ifinmail-space-2_5);
+    border: 0;
+    border-radius: var(--ifinmail-radius-badge);
+    font-size: var(--ifinmail-font-size-body-small);
+    font-weight: var(--ifinmail-font-weight-semibold);
+}
+
+html.ifinmail-shell .ifinmail-health-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: var(--ifinmail-radius-full);
+    background: currentColor;
+}
+
+html.ifinmail-shell .ifinmail-health-pill--ok   { background: var(--ifinmail-color-success-tint); color: var(--ifinmail-color-success-text); }
+html.ifinmail-shell .ifinmail-health-pill--warn { background: var(--ifinmail-color-warning-tint); color: var(--ifinmail-color-warning-text); }
+html.ifinmail-shell .ifinmail-health-pill--err,
+html.ifinmail-shell .ifinmail-health-pill--error { background: var(--ifinmail-color-danger-tint); color: var(--ifinmail-color-danger-text); }
+html.ifinmail-shell .ifinmail-health-pill--info { background: var(--ifinmail-color-primary-tint); color: var(--ifinmail-color-primary); }
+
+html.ifinmail-shell .ifinmail-badge {
+    min-height: 20px;
+    padding: 0 var(--ifinmail-space-2);
+    border: 0;
+    border-radius: var(--ifinmail-radius-badge);
+    font-size: var(--ifinmail-font-size-body-small);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    letter-spacing: 0;
+}
+
+html.ifinmail-shell .ifinmail-badge--success { background: var(--ifinmail-color-success-tint); color: var(--ifinmail-color-success-text); }
+html.ifinmail-shell .ifinmail-badge--warning { background: var(--ifinmail-color-warning-tint); color: var(--ifinmail-color-warning-text); }
+html.ifinmail-shell .ifinmail-badge--danger  { background: var(--ifinmail-color-danger-tint);  color: var(--ifinmail-color-danger-text); }
+html.ifinmail-shell .ifinmail-badge--info    { background: var(--ifinmail-color-primary-tint); color: var(--ifinmail-color-primary); }
+
+/* ─── Stat strip ─── */
+html.ifinmail-shell .ifinmail-stat-row {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+}
+
+html.ifinmail-shell .ifinmail-stat-cell {
+    flex: 1 1 180px;
+    padding: var(--ifinmail-space-3_5) var(--ifinmail-space-4);
+    gap: var(--ifinmail-space-1_5);
+    border-right: 1px solid var(--ifinmail-color-border-light);
+}
+
+html.ifinmail-shell .ifinmail-stat-cell__label {
+    font-size: var(--ifinmail-font-size-body-small);
+    font-weight: var(--ifinmail-font-weight-regular, 400);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ifinmail-color-text-muted);
+}
+
+html.ifinmail-shell .ifinmail-stat-cell__dot {
+    width: 8px;
+    height: 8px;
+}
+
+html.ifinmail-shell .ifinmail-stat-cell__value,
+html.ifinmail-shell .ifinmail-stat-big {
+    font-family: var(--ifinmail-font-mono);
+    font-size: var(--ifinmail-font-size-3xl);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    letter-spacing: 0;
+    line-height: 1.2;
+}
+
+/* ─── Quick actions ─── */
+html.ifinmail-shell .ifinmail-quick-action {
+    display: flex;
+    align-items: center;
+    gap: var(--ifinmail-space-3);
+    margin: 0;
+    padding: var(--ifinmail-space-2_5);
+    border: 0;
+    border-radius: var(--ifinmail-radius);
+    background: transparent;
+    text-align: left;
+}
+
+html.ifinmail-shell .ifinmail-quick-action > span:last-child {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+    line-height: 1.35;
+}
+
+html.ifinmail-shell .ifinmail-quick-action:hover {
+    background: var(--ifinmail-color-surface-1);
+}
+
+html.ifinmail-shell .ifinmail-quick-action small {
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-color-text-muted);
+}
+
+html.ifinmail-shell .ifinmail-icon-tile {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--ifinmail-radius);
+}
+
+/* ─── Timeline: flat rows, no rail, no cards ─── */
+html.ifinmail-shell .ifinmail-timeline::before,
+html.ifinmail-shell .ifinmail-timeline-item::before,
+html.ifinmail-shell .ifinmail-audit-panel .ifinmail-timeline::before,
+html.ifinmail-shell .ifinmail-audit-panel .ifinmail-timeline-item::before {
+    content: none;
+    display: none;
+}
+
+html.ifinmail-shell .ifinmail-timeline,
+html.ifinmail-shell .ifinmail-audit-panel .ifinmail-timeline {
+    padding: 0;
+    margin: 0;
+}
+
+html.ifinmail-shell .ifinmail-timeline-item,
+html.ifinmail-shell .ifinmail-audit-panel .ifinmail-timeline-item {
+    display: block;
+    margin: 0;
+    padding: var(--ifinmail-space-2_5) 0;
+    border: 0;
+    border-bottom: 1px solid var(--ifinmail-color-surface-2);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* Dashboard activity rows carry a status dot: dot + text columns */
+html.ifinmail-shell .ifinmail-timeline-item:has(> .ifinmail-status-dot) {
+    display: grid;
+    grid-template-columns: 8px 1fr;
+    column-gap: var(--ifinmail-space-3);
+}
+
+/* Audit rows: type overline, title, body, actor and age */
+html.ifinmail-shell .ifinmail-timeline-item strong {
+    display: block;
+    font-size: var(--ifinmail-font-size-body);
+    font-weight: var(--ifinmail-font-weight-semibold);
+}
+
+html.ifinmail-shell .ifinmail-timeline-item:last-child {
+    border-bottom: 0;
+}
+
+html.ifinmail-shell .ifinmail-timeline-item .ifinmail-status-dot {
+    position: static;
+    grid-row: 1 / span 2;
+    margin-top: var(--ifinmail-space-1_5);
+}
+
+html.ifinmail-shell .ifinmail-timeline-item small {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ifinmail-space-2);
+    font-size: var(--ifinmail-font-size-body);
+    color: var(--ifinmail-color-text-primary);
+}
+
+html.ifinmail-shell .ifinmail-timeline-item small span {
+    font-family: var(--ifinmail-font-mono);
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-color-text-muted);
+}
+
+html.ifinmail-shell .ifinmail-timeline-item p {
+    margin: var(--ifinmail-space-0_5) 0 0;
+    font-size: var(--ifinmail-font-size-body);
+    color: var(--ifinmail-color-text-secondary);
+    line-height: 1.45;
+}
+
+/* ─── Progress and empty states ─── */
+html.ifinmail-shell .ifinmail-progress {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--ifinmail-color-surface-2);
+    overflow: hidden;
+}
+
+html.ifinmail-shell .ifinmail-progress span {
+    display: block;
+    height: 100%;
+    border-radius: 0;
+    background: var(--ifinmail-color-primary);
+}
+
+html.ifinmail-shell .ifinmail-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ifinmail-space-2);
+    padding: var(--ifinmail-space-8) var(--ifinmail-space-5);
+    text-align: center;
+    color: var(--ifinmail-color-text-secondary);
+}
+
+html.ifinmail-shell .ifinmail-empty-state p {
+    margin: 0;
+    font-size: var(--ifinmail-font-size-body);
+}
+
+/* ─── Dropdown / dialog elevation (floating layers only) ─── */
+html.ifinmail-shell .ifinmail-dropdown-menu {
+    border: 1px solid var(--ifinmail-color-border-light);
+    border-radius: var(--ifinmail-radius-dialog);
+    box-shadow: var(--ifinmail-shadow-2);
+}
+
+html.ifinmail-shell .ifinmail-modal {
+    border-radius: var(--ifinmail-radius-dialog);
+    box-shadow: var(--ifinmail-shadow-3);
+}
+
+/* ─── Setup wizard progress: thin bars with step labels ─── */
+html.ifinmail-shell .ifinmail-setup-progress {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: var(--ifinmail-space-1);
+    margin: 0 0 var(--ifinmail-space-6);
+}
+
+html.ifinmail-shell .ifinmail-setup-step {
+    flex: 1 1 0;
+    padding: var(--ifinmail-space-2) 0 0;
+    border: 0;
+    border-top: 4px solid var(--ifinmail-color-border-light);
+    border-radius: 0;
+    background: transparent;
+    font-size: var(--ifinmail-font-size-body-small);
+    font-weight: var(--ifinmail-font-weight-medium);
+    color: var(--ifinmail-color-text-muted);
+    text-align: left;
+}
+
+html.ifinmail-shell .ifinmail-setup-step--done {
+    border-top-color: var(--ifinmail-color-primary);
+    background: transparent;
+    color: var(--ifinmail-color-text-secondary);
+}
+
+html.ifinmail-shell .ifinmail-setup-step--active {
+    border-top-color: var(--ifinmail-color-primary);
+    background: transparent;
+    color: var(--ifinmail-color-text-primary);
+    font-weight: var(--ifinmail-font-weight-semibold);
+}
+
+/* ─── Shared utilities extracted from inline styles ─── */
+html.ifinmail-shell .ifinmail-btn-reset {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+}
+
+html.ifinmail-shell .ifinmail-icon--sm { width: 14px; height: 14px; }
+html.ifinmail-shell .ifinmail-icon--md { width: 16px; height: 16px; }
+html.ifinmail-shell .ifinmail-icon--lg { width: 24px; height: 24px; }
+
+html.ifinmail-shell .ifinmail-mt-5 { margin-top: var(--ifinmail-space-5); }
+html.ifinmail-shell .ifinmail-section-gap { margin-top: var(--ifinmail-space-5); }
+
+html.ifinmail-shell .ifinmail-admin-brand-mark {
+    background: transparent;
+}
+
+html.ifinmail-shell .ifinmail-avatar--inline {
+    margin-right: var(--ifinmail-space-3_5);
+}
+
+html.ifinmail-shell .ifinmail-overline--accent {
+    color: var(--ifinmail-color-primary);
+}
+
+html.ifinmail-shell .ifinmail-action-row--start {
+    justify-content: flex-start;
+}
+
+html.ifinmail-shell .ifinmail-wordmark--static {
+    display: block;
+    font-size: var(--ifinmail-font-size-3xl);
+}
+
+html.ifinmail-shell .ifinmail-cell-center {
+    text-align: center;
+    padding: var(--ifinmail-space-6);
+}
+
+html.ifinmail-shell .ifinmail-break-all {
+    word-break: break-all;
+}
+
+/* Key / value lists (TLS details, metadata) */
+html.ifinmail-shell .ifinmail-kv-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-1_5);
+    font-size: var(--ifinmail-font-size-body-small);
+}
+
+html.ifinmail-shell .ifinmail-kv-list code {
+    font-family: var(--ifinmail-font-mono);
+    font-size: var(--ifinmail-font-size-body-small);
+}
+
+html.ifinmail-shell .ifinmail-empty-state--danger {
+    padding: var(--ifinmail-space-3);
+    border: 1px dashed var(--ifinmail-color-danger);
+    border-radius: var(--ifinmail-radius);
+    color: var(--ifinmail-color-danger-text);
+}
+
+html.ifinmail-shell .ifinmail-empty-state--danger p {
+    color: var(--ifinmail-color-danger-text);
+}
+
+/* ─── Form groups, selects, file rows, colour fields, drop zones ─── */
+html.ifinmail-shell .ifinmail-form-group + .ifinmail-form-group,
+html.ifinmail-shell .ifinmail-panel > .ifinmail-form-group:first-of-type {
+    margin-top: var(--ifinmail-space-4);
+}
+
+html.ifinmail-shell select.ifinmail-input {
+    appearance: none;
+    padding-right: var(--ifinmail-space-8);
+    background-image: var(--ifinmail-chevron-image);
+    background-repeat: no-repeat;
+    background-position: right var(--ifinmail-space-3) center;
+    background-size: 14px 14px;
+}
+
+html.ifinmail-shell .ifinmail-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ifinmail-space-1_5);
+    min-height: 160px;
+    margin-top: var(--ifinmail-space-1_5);
+    padding: var(--ifinmail-space-4);
+    border: 1.5px dashed var(--ifinmail-color-border);
+    border-radius: var(--ifinmail-radius);
+    background: var(--ifinmail-color-surface-1);
+    text-align: center;
+    font-size: var(--ifinmail-font-size-body);
+    color: var(--ifinmail-color-text-secondary);
+}
+
+html.ifinmail-shell .ifinmail-dropzone--compact {
+    min-height: 120px;
+    border-style: solid;
+}
+
+html.ifinmail-shell label.ifinmail-dropzone {
+    cursor: pointer;
+}
+
+html.ifinmail-shell .ifinmail-dropzone:hover {
+    border-color: var(--ifinmail-color-primary);
+}
+
+html.ifinmail-shell .ifinmail-logo-preview {
+    max-width: 160px;
+    max-height: 60px;
+    object-fit: contain;
+}
+
+/* MFA enrollment: QR code + copyable setup key / URI rows.
+   The QR sits on a forced white ground because a scannable code must be dark-on-light
+   regardless of the active (possibly dark) theme; --ifinmail-color-white is
+   theme-independent by design. */
+html.ifinmail-shell .ifinmail-mfa-qr-wrap {
+    display: flex;
+    justify-content: center;
+    margin: var(--ifinmail-space-3) 0;
+    padding: var(--ifinmail-space-3);
+    background: var(--ifinmail-color-white);
+    border: 1px solid var(--ifinmail-color-border-light);
+    border-radius: var(--ifinmail-radius);
+}
+
+html.ifinmail-shell .ifinmail-mfa-qr {
+    width: 208px;
+    height: 208px;
+    display: block;
+}
+
+html.ifinmail-shell .ifinmail-mfa-field {
+    margin-top: var(--ifinmail-space-2);
+}
+
+html.ifinmail-shell .ifinmail-mfa-copy-row {
+    display: flex;
+    align-items: center;
+    gap: var(--ifinmail-space-2);
+}
+
+html.ifinmail-shell .ifinmail-mfa-code {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    word-break: break-all;
+}
+
+html.ifinmail-shell .ifinmail-mfa-copy {
+    flex: none;
+}
+
+html.ifinmail-shell .ifinmail-file-note {
+    margin: var(--ifinmail-space-2) 0 0;
+    font-size: var(--ifinmail-font-size-body-small);
+}
+
+html.ifinmail-shell .ifinmail-file-row {
+    display: flex;
+    align-items: center;
+    gap: var(--ifinmail-space-2_5);
+    margin-top: var(--ifinmail-space-2);
+}
+
+html.ifinmail-shell .ifinmail-file-row__preview {
+    margin-left: var(--ifinmail-space-2);
+}
+
+html.ifinmail-shell .ifinmail-color-field {
+    display: flex;
+    align-items: center;
+    gap: var(--ifinmail-space-2_5);
+    margin-top: var(--ifinmail-space-1_5);
+    padding: var(--ifinmail-space-2) var(--ifinmail-space-3);
+    border: 1px solid var(--ifinmail-color-border);
+    border-radius: var(--ifinmail-radius);
+    background: var(--ifinmail-surface-container-lowest);
+}
+
+html.ifinmail-shell .ifinmail-color-field input[type="color"] {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ifinmail-radius-xs);
+    background: transparent;
+    cursor: pointer;
+}
+
+html.ifinmail-shell .ifinmail-color-field input[type="text"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 32px;
+    padding: 0 var(--ifinmail-space-2_5);
+    border: 1px solid var(--ifinmail-color-border);
+    border-radius: var(--ifinmail-radius-xs);
+    background: var(--ifinmail-surface-container-lowest);
+    font-family: var(--ifinmail-font-mono);
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-color-text-primary);
+}
+
+html.ifinmail-shell .ifinmail-live-preview,
+html.ifinmail-shell .ifinmail-type-preview {
+    margin-top: var(--ifinmail-space-5);
+}
+
+html.ifinmail-shell .ifinmail-preview-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ifinmail-space-2_5);
+    margin-top: var(--ifinmail-space-2_5);
+}
+
+html.ifinmail-shell .ifinmail-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ifinmail-space-4);
+    padding: var(--ifinmail-space-3) 0;
+    border-bottom: 1px solid var(--ifinmail-color-surface-2);
+}
+
+html.ifinmail-shell .ifinmail-toggle-row:last-child {
+    border-bottom: 0;
+}
+
+html.ifinmail-shell .ifinmail-toggle-row small {
+    display: block;
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-color-text-muted);
+}
+
+html.ifinmail-shell button.ifinmail-switch {
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+html.ifinmail-shell button.ifinmail-switch:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* ─── Auth and registration: states extracted from inline <style> blocks ─── */
+@keyframes ifinmail-fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ifinmail-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes ifinmail-bounce {
+    0% { opacity: 0; transform: scale(0.8); }
+    60% { transform: scale(1.05); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+html.ifinmail-shell .ifinmail-fade-in,
+html.ifinmail-shell .ifinmail-reg-card.ifinmail-fade-in {
+    animation: ifinmail-fade-up 0.35s ease-out;
+}
+
+html.ifinmail-shell .ifinmail-bounce-in,
+html.ifinmail-shell .ifinmail-celebrate {
+    animation: ifinmail-bounce 0.4s ease-out;
+}
+
+html.ifinmail-shell .ifinmail-btn__spinner {
+    display: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--ifinmail-spinner-track-on-dark);
+    border-top-color: var(--ifinmail-on-primary);
+    border-radius: var(--ifinmail-radius-full);
+    animation: ifinmail-spin 0.6s linear infinite;
+}
+
+html.ifinmail-shell .ifinmail-btn--ghost .ifinmail-btn__spinner,
+html.ifinmail-shell .ifinmail-btn:not(.ifinmail-btn--primary) .ifinmail-btn__spinner {
+    border-color: var(--ifinmail-spinner-track-on-light);
+    border-top-color: var(--ifinmail-color-text-secondary);
+}
+
+html.ifinmail-shell .ifinmail-btn--loading .ifinmail-btn__spinner {
+    display: inline-block;
+}
+
+html.ifinmail-shell .ifinmail-btn--loading .ifinmail-btn__text {
+    opacity: 0.7;
+}
+
+html.ifinmail-shell .ifinmail-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+html.ifinmail-shell .ifinmail-login-inactive,
+html.ifinmail-shell .ifinmail-verify-tip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ifinmail-space-1_5);
+    margin-bottom: var(--ifinmail-space-4);
+    padding: var(--ifinmail-space-2_5) var(--ifinmail-space-3_5);
+    border-radius: var(--ifinmail-radius);
+    background: var(--ifinmail-color-primary-tint);
+    font-size: var(--ifinmail-font-size-body);
+    color: var(--ifinmail-color-text-secondary);
+}
+
+html.ifinmail-shell .ifinmail-login-inactive svg,
+html.ifinmail-shell .ifinmail-verify-tip svg,
+html.ifinmail-shell .ifinmail-reg-complete-note svg {
+    flex-shrink: 0;
+    color: var(--ifinmail-color-primary);
+}
+
+html.ifinmail-shell .ifinmail-login-inactive__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: var(--ifinmail-font-weight-semibold);
+    color: var(--ifinmail-color-primary);
+    cursor: pointer;
+}
+
+html.ifinmail-shell .ifinmail-login-inactive__link:hover {
+    text-decoration: underline;
+}
+
+html.ifinmail-shell .ifinmail-verify-success {
+    display: flex;
+    align-items: center;
+    gap: var(--ifinmail-space-1_5);
+    margin-bottom: var(--ifinmail-space-4);
+    padding: var(--ifinmail-space-2_5) var(--ifinmail-space-3_5);
+    border-radius: var(--ifinmail-radius);
+    background: var(--ifinmail-color-success-tint);
+    font-size: var(--ifinmail-font-size-body);
+    color: var(--ifinmail-color-success-text);
+}
+
+html.ifinmail-shell .ifinmail-verify-success svg {
+    flex-shrink: 0;
+    color: var(--ifinmail-color-success-text);
+}
+
+html.ifinmail-shell .ifinmail-verify-fallback {
+    margin-bottom: var(--ifinmail-space-4);
+    padding: var(--ifinmail-space-3) var(--ifinmail-space-3_5);
+    border: 1px solid var(--ifinmail-color-border-light);
+    border-radius: var(--ifinmail-radius);
+    background: var(--ifinmail-color-surface-1);
+    word-break: break-all;
+}
+
+html.ifinmail-shell .ifinmail-verify-fallback__label {
+    margin-bottom: var(--ifinmail-space-1);
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-color-text-muted);
+}
+
+html.ifinmail-shell .ifinmail-verify-fallback__link {
+    font-family: var(--ifinmail-font-mono);
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-color-primary);
+    text-decoration: underline;
+}
+
+html.ifinmail-shell .ifinmail-error-banner {
+    margin-bottom: var(--ifinmail-space-4);
+    padding: var(--ifinmail-space-2_5) var(--ifinmail-space-3_5);
+    border-radius: var(--ifinmail-radius);
+    background: var(--ifinmail-color-danger-tint);
+    font-size: var(--ifinmail-font-size-body);
+    color: var(--ifinmail-color-danger-text);
+}
+
+html.ifinmail-shell .ifinmail-field-hint {
+    display: block;
+    min-height: 16px;
+    margin-top: var(--ifinmail-space-0_5);
+    font-size: var(--ifinmail-font-size-body-small);
+}
+
+html.ifinmail-shell .ifinmail-field-hint--ok { color: var(--ifinmail-color-success-text); }
+html.ifinmail-shell .ifinmail-field-hint--err { color: var(--ifinmail-color-danger-text); }
+
+html.ifinmail-shell .ifinmail-reg-complete-actions {
+    margin-top: var(--ifinmail-space-4);
+}
+
+html.ifinmail-shell .ifinmail-reg-complete-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ifinmail-space-1_5);
+    margin-top: var(--ifinmail-space-3);
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-color-text-muted);
+}
+
+html.ifinmail-shell .ifinmail-pw-toggle__eye-off[hidden] {
+    display: none;
+}
+
+/* Links inside running text are underlined so they are not colour-only */
+html.ifinmail-shell p a:not(.ifinmail-btn),
+html.ifinmail-shell .ifinmail-login-card__terms a,
+html.ifinmail-shell .ifinmail-login-card__register a,
+html.ifinmail-shell .ifinmail-reg-card__footer-link a,
+html.ifinmail-shell .ifinmail-setup-description a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* Focusable scroll regions show a clear focus ring */
+html.ifinmail-shell .ifinmail-table-panel:focus-visible {
+    outline: var(--ifinmail-focus-ring-width) solid var(--ifinmail-focus-ring-color);
+    outline-offset: -2px;
+}
+
+/* ─── Settings hub ───
+   Two columns: grouped category list (left) and the selected page (right).
+   Phone: the list becomes the hub itself and category pages gain a back link. */
+html.ifinmail-shell .ifinmail-settings {
+    flex: 1;
+    min-height: 0;
+}
+
+/* The category list is a full-height column beside the app sidebar (a sibling of
+   .ifinmail-app-main, see base.html), so it runs from the top of the window to the
+   bottom and scrolls on its own, independently of the page and of the app sidebar. */
+html.ifinmail-shell .ifinmail-settings__nav {
+    padding: 0 0 var(--ifinmail-space-3);
+    background: var(--ifinmail-surface-container-lowest);
+    border-right: 1px solid var(--ifinmail-color-border-light);
+}
+
+html.ifinmail-shell .ifinmail-settings__body {
+    min-width: 0;
+}
+
+html.ifinmail-shell .ifinmail-settings__search {
+    position: relative;
+    margin-bottom: var(--ifinmail-space-2);
+}
+
+html.ifinmail-shell .ifinmail-settings__search .ifinmail-icon {
+    position: absolute;
+    top: 50%;
+    left: var(--ifinmail-space-2_5);
+    width: 1rem;
+    height: 1rem;
+    transform: translateY(-50%);
+    color: var(--ifinmail-color-text-muted);
+    pointer-events: none;
+}
+
+html.ifinmail-shell .ifinmail-settings__search input {
+    width: 100%;
+    height: var(--ifinmail-space-9);
+    padding: 0 var(--ifinmail-space-3) 0 var(--ifinmail-space-8);
+    border: 1px solid var(--ifinmail-color-border);
+    border-radius: var(--ifinmail-radius);
+    background: var(--ifinmail-surface-container-lowest);
+    color: var(--ifinmail-color-text-primary);
+    font: inherit;
+}
+
+html.ifinmail-shell .ifinmail-settings__search input::placeholder {
+    color: var(--ifinmail-color-text-muted);
+}
+
+html.ifinmail-shell .ifinmail-settings__group {
+    margin-top: var(--ifinmail-space-3);
+}
+
+html.ifinmail-shell .ifinmail-settings__group-title {
+    padding: var(--ifinmail-space-1_5) var(--ifinmail-space-2_5);
+    font-size: var(--ifinmail-font-size-overline);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ifinmail-color-text-muted);
+}
+
+html.ifinmail-shell .ifinmail-settings__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-0_5);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+html.ifinmail-shell .ifinmail-settings__link {
+    display: flex;
+    align-items: center;
+    gap: var(--ifinmail-space-2_5);
+    min-height: var(--ifinmail-space-9);
+    padding: 0 var(--ifinmail-space-2_5);
+    border-radius: var(--ifinmail-radius);
+    color: var(--ifinmail-color-text-secondary);
+    font-size: var(--ifinmail-font-size-body);
+    text-decoration: none;
+}
+
+html.ifinmail-shell .ifinmail-settings__link .ifinmail-icon {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+html.ifinmail-shell .ifinmail-settings__link:hover {
+    background: var(--ifinmail-sidebar-hover-bg);
+    color: var(--ifinmail-color-text-primary);
+}
+
+html.ifinmail-shell .ifinmail-settings__link--active,
+html.ifinmail-shell .ifinmail-settings__link--active:hover {
+    background: var(--ifinmail-sidebar-active-bg);
+    color: var(--ifinmail-sidebar-active-color);
+    font-weight: var(--ifinmail-font-weight-semibold);
+}
+
+html.ifinmail-shell .ifinmail-settings__empty {
+    padding: var(--ifinmail-space-4) var(--ifinmail-space-2_5);
+    color: var(--ifinmail-color-text-muted);
+    font-size: var(--ifinmail-font-size-body-small);
+}
+
+html.ifinmail-shell .ifinmail-settings__back {
+    display: none;
+}
+
+/* Hub overview: one bordered list per group */
+html.ifinmail-shell .ifinmail-settings-overview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-2);
+}
+
+html.ifinmail-shell .ifinmail-settings-overview__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--ifinmail-surface-container-lowest);
+    border: 1px solid var(--ifinmail-color-border);
+    border-radius: var(--ifinmail-radius);
+    overflow: hidden;
+}
+
+html.ifinmail-shell .ifinmail-settings-overview__list li + li {
+    border-top: 1px solid var(--ifinmail-color-border-light);
+}
+
+html.ifinmail-shell .ifinmail-settings-overview__item {
+    display: flex;
+    align-items: center;
+    gap: var(--ifinmail-space-3);
+    min-height: var(--ifinmail-space-12);
+    padding: var(--ifinmail-space-2_5) var(--ifinmail-space-3_5);
+    color: inherit;
+    text-decoration: none;
+}
+
+html.ifinmail-shell .ifinmail-settings-overview__item:hover {
+    background: var(--ifinmail-sidebar-hover-bg);
+}
+
+html.ifinmail-shell .ifinmail-settings-overview__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ifinmail-space-8);
+    height: var(--ifinmail-space-8);
+    border-radius: var(--ifinmail-radius);
+    background: var(--ifinmail-color-primary-tint);
+    color: var(--ifinmail-color-primary);
+}
+
+html.ifinmail-shell .ifinmail-settings-overview__icon .ifinmail-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+html.ifinmail-shell .ifinmail-settings-overview__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+html.ifinmail-shell .ifinmail-settings-overview__text strong {
+    font-size: var(--ifinmail-font-size-body);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    color: var(--ifinmail-color-text-primary);
+}
+
+html.ifinmail-shell .ifinmail-settings-overview__text small {
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-color-text-muted);
+}
+
+html.ifinmail-shell .ifinmail-settings-overview__chevron {
+    flex: none;
+    color: var(--ifinmail-color-text-muted);
+}
+
+/* Settings pages: notes, read-only rows, actions */
+html.ifinmail-shell .ifinmail-settings-note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ifinmail-space-2);
+    padding: var(--ifinmail-space-2_5) var(--ifinmail-space-3);
+    border-radius: var(--ifinmail-radius);
+    background: var(--ifinmail-color-primary-tint);
+    color: var(--ifinmail-color-text-secondary);
+    font-size: var(--ifinmail-font-size-body-small);
+    line-height: 1.45;
+}
+
+html.ifinmail-shell .ifinmail-settings-note .ifinmail-icon {
+    flex: none;
+    margin-top: 0.0625rem;
+    color: var(--ifinmail-color-primary);
+}
+
+html.ifinmail-shell .ifinmail-settings-extra {
+    padding-top: 0;
+}
+
+html.ifinmail-shell .ifinmail-settings-section__lede {
+    margin-top: var(--ifinmail-space-1);
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-color-text-muted);
+}
+
+html.ifinmail-shell .ifinmail-settings-rows {
+    margin: var(--ifinmail-space-2) 0 0;
+}
+
+html.ifinmail-shell .ifinmail-settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ifinmail-space-4);
+    padding: var(--ifinmail-space-2_5) 0;
+}
+
+html.ifinmail-shell .ifinmail-settings-row + .ifinmail-settings-row {
+    border-top: 1px solid var(--ifinmail-color-border-light);
+}
+
+html.ifinmail-shell .ifinmail-settings-row dt {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-0_5);
+    font-size: var(--ifinmail-font-size-body);
+    font-weight: var(--ifinmail-font-weight-medium);
+    color: var(--ifinmail-color-text-primary);
+}
+
+html.ifinmail-shell .ifinmail-settings-row dd {
+    margin: 0;
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+    font-size: var(--ifinmail-font-size-body);
+    color: var(--ifinmail-color-text-secondary);
+}
+
+html.ifinmail-shell .ifinmail-settings-row__env,
+html.ifinmail-shell .ifinmail-settings-row__help {
+    font-size: var(--ifinmail-font-size-caption);
+    font-weight: var(--ifinmail-font-weight-normal);
+    color: var(--ifinmail-color-text-muted);
+}
+
+html.ifinmail-shell .ifinmail-settings-row__env,
+html.ifinmail-shell .ifinmail-settings-row__value:is(code) {
+    font-family: var(--ifinmail-font-mono);
+}
+
+html.ifinmail-shell .ifinmail-settings-actions {
+    margin: var(--ifinmail-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+html.ifinmail-shell .ifinmail-settings-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ifinmail-space-4);
+    padding: var(--ifinmail-space-3) 0;
+}
+
+html.ifinmail-shell .ifinmail-settings-action + .ifinmail-settings-action {
+    border-top: 1px solid var(--ifinmail-color-border-light);
+}
+
+html.ifinmail-shell .ifinmail-settings-action span {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-0_5);
+}
+
+html.ifinmail-shell .ifinmail-settings-action small {
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-color-text-muted);
+}
+
+/* Theme picker (Appearance) */
+html.ifinmail-shell .ifinmail-theme-picker {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+html.ifinmail-shell .ifinmail-theme-picker__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));  /* six themes: two even rows */
+    gap: var(--ifinmail-space-3);
+    margin-top: var(--ifinmail-space-3);
+}
+
+html.ifinmail-shell .ifinmail-theme-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-2);
+    padding: var(--ifinmail-space-2);
+    border: 1px solid var(--ifinmail-color-border);
+    border-radius: var(--ifinmail-radius);
+    background: var(--ifinmail-surface-container-lowest);
+    color: var(--ifinmail-color-text-secondary);
+    font-size: var(--ifinmail-font-size-body);
+    text-align: center;
+    cursor: pointer;
+}
+
+html.ifinmail-shell .ifinmail-theme-card:hover {
+    border-color: var(--ifinmail-color-text-muted);
+}
+
+html.ifinmail-shell .ifinmail-theme-card:has(input:checked) {
+    border-color: var(--ifinmail-color-primary);
+    background: var(--ifinmail-color-primary-tint);
+    color: var(--ifinmail-sidebar-active-color);
+    font-weight: var(--ifinmail-font-weight-semibold);
+}
+
+html.ifinmail-shell .ifinmail-theme-card:has(input:focus-visible) {
+    outline: var(--ifinmail-focus-ring-width) solid var(--ifinmail-focus-ring-color);
+    outline-offset: var(--ifinmail-focus-ring-offset);
+}
+
+html.ifinmail-shell .ifinmail-theme-card__preview {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--ifinmail-space-2);
+    height: 4.5rem;
+    padding: var(--ifinmail-space-2);
+    border: 1px solid var(--ifinmail-color-border-light);
+    border-radius: var(--ifinmail-radius-badge);
+    background: var(--pv-bg);
+}
+
+html.ifinmail-shell .ifinmail-theme-card__preview i {
+    display: block;
+    height: 0.5rem;
+    border-radius: var(--ifinmail-radius-xs);
+    background: var(--pv-bar);
+}
+
+html.ifinmail-shell .ifinmail-theme-card__preview b {
+    display: block;
+    width: 36%;
+    height: 1rem;
+    border-radius: var(--ifinmail-radius-xs);
+    background: var(--pv-btn);
+}
+
+html.ifinmail-shell .ifinmail-theme-card__preview--light {
+    --pv-bg: var(--ifinmail-preview-light-bg);
+    --pv-bar: var(--ifinmail-preview-light-bar);
+    --pv-btn: var(--ifinmail-preview-light-btn);
+}
+
+html.ifinmail-shell .ifinmail-theme-card__preview--smooth {
+    --pv-bg: var(--ifinmail-preview-smooth-bg);
+    --pv-bar: var(--ifinmail-preview-smooth-bar);
+    --pv-btn: var(--ifinmail-preview-smooth-btn);
+    border-radius: var(--ifinmail-radius-lg);
+}
+
+html.ifinmail-shell .ifinmail-theme-card__preview--oceanic {
+    --pv-bg: var(--ifinmail-preview-oceanic-bg);
+    --pv-bar: var(--ifinmail-preview-oceanic-bar);
+    --pv-btn: var(--ifinmail-preview-oceanic-btn);
+    border-radius: var(--ifinmail-radius-lg);
+}
+
+html.ifinmail-shell .ifinmail-theme-card__preview--dark {
+    --pv-bg: var(--ifinmail-preview-dark-bg);
+    --pv-bar: var(--ifinmail-preview-dark-bar);
+    --pv-btn: var(--ifinmail-preview-dark-btn);
+}
+
+html.ifinmail-shell .ifinmail-theme-card__preview--auto {
+    --pv-bg: var(--ifinmail-preview-auto-bg);
+    --pv-bar: var(--ifinmail-preview-auto-bar);
+    --pv-btn: var(--ifinmail-preview-light-btn);
+}
+
+html.ifinmail-shell .ifinmail-theme-card__preview--contrast {
+    --pv-bg: var(--ifinmail-preview-contrast-bg);
+    --pv-bar: var(--ifinmail-preview-contrast-bar);
+    --pv-btn: var(--ifinmail-preview-contrast-btn);
+}
+
+/* ─── Wordmark (text-only brand, shown on small screens) ─── */
+html.ifinmail-shell .ifinmail-wordmark {
+    display: none;
+    font-size: var(--ifinmail-font-size-xl);
+    font-weight: var(--ifinmail-font-weight-bold);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--ifinmail-color-brand);
+    text-decoration: none;
+}
+
+/* ─── Logo: house mark + two-weight wordmark (DESIGN.md → Logo) ───
+   The mark is drawn inline so it follows the theme and a custom primary colour;
+   the name is "ifin" bold + "mail" regular. Brand marks are the one place the
+   primary colour is not an interaction cue. */
+html.ifinmail-shell .ifinmail-house {
+    display: block;
+    flex: none;
+}
+
+html.ifinmail-shell .ifinmail-house__tile {
+    fill: var(--ifinmail-color-primary);
+}
+
+html.ifinmail-shell .ifinmail-house__glyph {
+    fill: none;
+    stroke: var(--ifinmail-on-primary);
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+html.ifinmail-shell .ifinmail-brand-name__tail {
+    font-weight: var(--ifinmail-font-weight-normal);
+    color: var(--ifinmail-color-primary);
+}
+
+/* The static wordmark (Branding preview) is declared before the generic one above, which would
+   otherwise hide it. */
+html.ifinmail-shell .ifinmail-wordmark.ifinmail-wordmark--static {
+    display: block;
+}
+
+/* Unrenamed product on an auth card: house mark + wordmark side by side. */
+html.ifinmail-shell .ifinmail-login-card__brand--lockup {
+    gap: var(--ifinmail-space-3);
+}
+
+html.ifinmail-shell .ifinmail-login-card__brand--lockup .ifinmail-wordmark {
+    display: inline-block;
+    font-size: var(--ifinmail-font-size-3xl);
+}
+
+/* No logo uploaded: the system name is the brand on auth cards at every width. */
+html.ifinmail-shell .ifinmail-login-card__brand--name .ifinmail-wordmark {
+    display: inline-block;
+}
+
+/* Sign-in page: notice for mailbox-only logins */
+html.ifinmail-shell .ifinmail-login-notice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-2);
+    margin-bottom: var(--ifinmail-space-4);
+    padding: var(--ifinmail-space-3);
+    border-radius: var(--ifinmail-radius);
+    background: var(--ifinmail-color-primary-tint);
+    color: var(--ifinmail-color-text-secondary);
+    font-size: var(--ifinmail-font-size-body-small);
+    line-height: 1.45;
+}
+
+html.ifinmail-shell .ifinmail-login-notice ul {
+    margin: 0;
+    padding-left: var(--ifinmail-space-4);
+}
+
+/* Mailbox and alias forms */
+html.ifinmail-shell .ifinmail-inline-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-3);
+    margin-top: var(--ifinmail-space-3);
+}
+
+html.ifinmail-shell .ifinmail-inline-form--row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 0;
+}
+
+html.ifinmail-shell .ifinmail-field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--ifinmail-space-3);
+}
+
+html.ifinmail-shell .ifinmail-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-1);
+    min-width: 0;
+}
+
+html.ifinmail-shell .ifinmail-field > label {
+    font-size: var(--ifinmail-font-size-body-small);
+    font-weight: var(--ifinmail-font-weight-medium);
+    color: var(--ifinmail-color-text-secondary);
+}
+
+html.ifinmail-shell .ifinmail-check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ifinmail-space-2);
+    font-size: var(--ifinmail-font-size-body);
+    color: var(--ifinmail-color-text-secondary);
+}
+
+html.ifinmail-shell .ifinmail-manage summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ifinmail-space-9);
+    color: var(--ifinmail-color-primary);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    cursor: pointer;
+}
+
+html.ifinmail-shell .ifinmail-manage__forms {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-4);
+    min-width: 14rem;
+    padding: var(--ifinmail-space-2) 0 var(--ifinmail-space-3);
+}
+
+html.ifinmail-shell .ifinmail-flash-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-2);
+    margin: var(--ifinmail-space-4) var(--ifinmail-space-8) 0;
+    padding: 0;
+    list-style: none;
+}
+
+html.ifinmail-shell .ifinmail-flash {
+    padding: var(--ifinmail-space-2_5) var(--ifinmail-space-3);
+    border-radius: var(--ifinmail-radius);
+    font-size: var(--ifinmail-font-size-body);
+}
+
+html.ifinmail-shell .ifinmail-flash--success {
+    background: var(--ifinmail-color-success-tint);
+    color: var(--ifinmail-color-success-text);
+}
+
+html.ifinmail-shell .ifinmail-flash--error {
+    background: var(--ifinmail-color-danger-tint);
+    color: var(--ifinmail-color-danger-text);
+}
+
+/* ─── Settings on the phone (<= 767px) ───
+   The app sidebar becomes a drawer and there is no room for a second column,
+   so the category list leaves the page: the hub list is the navigation and
+   category pages get a back link. ─── */
+@media (max-width: 767px) {
+    html.ifinmail-shell .ifinmail-settings {
+        display: block;
+    }
+
+    html.ifinmail-shell .ifinmail-settings__nav {
+        display: none;
+    }
+
+    html.ifinmail-shell .ifinmail-settings__back {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--ifinmail-space-1);
+        min-height: 44px;
+        padding: 0 var(--ifinmail-space-4);
+        color: var(--ifinmail-color-primary);
+        font-size: var(--ifinmail-font-size-body);
+        font-weight: var(--ifinmail-font-weight-medium);
+        text-decoration: none;
+    }
+}
+
+/* ─── Settings category list on tablet (768–1199px) ───
+   Reintroduced as a slim icon rail: the app sidebar already takes 208px, so a
+   full labelled second column would crowd the page. Icons carry the page title
+   as a tooltip; the full labelled column returns at >= 1200px below. */
+@media (min-width: 768px) and (max-width: 1199px) {
+    html.ifinmail-shell .ifinmail-settings__nav {
+        position: sticky;
+        top: 0;
+        z-index: 300;
+        flex: none;
+        align-self: flex-start;
+        width: var(--ifinmail-sidebar-rail-width);
+        height: 100vh;
+        height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+    }
+
+    html.ifinmail-shell .ifinmail-settings__toolbar {
+        display: none;
+    }
+
+    html.ifinmail-shell .ifinmail-settings__group {
+        margin-top: var(--ifinmail-space-2);
+        padding: 0 var(--ifinmail-space-1);
+    }
+
+    html.ifinmail-shell .ifinmail-settings__group-title {
+        height: 0;
+        margin: var(--ifinmail-space-2) var(--ifinmail-space-1) 0;
+        padding: 0;
+        overflow: hidden;
+        font-size: 0;
+        border-top: 1px solid var(--ifinmail-color-border-light);
+    }
+
+    html.ifinmail-shell .ifinmail-settings__link {
+        justify-content: center;
+        min-height: var(--ifinmail-sidebar-nav-item-height);
+        padding: 0;
+        gap: 0;
+    }
+
+    html.ifinmail-shell .ifinmail-settings__link > span {
+        display: none;
+    }
+
+    html.ifinmail-shell .ifinmail-settings__empty {
+        display: none;
+    }
+}
+
+/* ─── Phone (<= 767px): edge to edge, one continuous surface ───
+   No bordered cards: sections are separated by a hairline, content
+   sits on a single white ground. Brand is the "ifinmail" wordmark. */
+@media (max-width: 767px) {
+    html.ifinmail-shell,
+    html.ifinmail-shell body,
+    html.ifinmail-shell .ifinmail-app-main,
+    html.ifinmail-shell .ifinmail-main,
+    html.ifinmail-shell .ifinmail-admin-content,
+    html.ifinmail-shell .ifinmail-standalone-layout,
+    html.ifinmail-shell .ifinmail-login,
+    html.ifinmail-shell .ifinmail-reg,
+    html.ifinmail-shell .ifinmail-setup-wizard {
+        background: var(--ifinmail-surface-container-lowest);
+        background-image: none;
+    }
+
+    /* Wordmark replaces every logo mark */
+    html.ifinmail-shell .ifinmail-wordmark {
+        display: inline-block;
+    }
+
+    html.ifinmail-shell .ifinmail-login-card__logo,
+    html.ifinmail-shell .ifinmail-login-card__logo-img,
+    html.ifinmail-shell .ifinmail-admin-brand-mark {
+        display: none;
+    }
+
+    /* Header: hamburger, wordmark, actions. Search moves out of the bar. */
+    html.ifinmail-shell .ifinmail-global-search {
+        display: none;
+    }
+
+    html.ifinmail-shell .ifinmail-header {
+        padding: 0 var(--ifinmail-space-2) 0 var(--ifinmail-space-3);
+        gap: var(--ifinmail-space-1);
+    }
+
+    /* Settings is also in the account menu; the extra icon pushed the bar past 360px */
+    html.ifinmail-shell .ifinmail-header-settings {
+        display: none;
+    }
+
+    html.ifinmail-shell .ifinmail-header-actions {
+        margin-left: auto;
+    }
+
+    html.ifinmail-shell .ifinmail-hamburger,
+    html.ifinmail-shell .ifinmail-icon-button,
+    html.ifinmail-shell .ifinmail-avatar-button {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    html.ifinmail-shell .ifinmail-header-profile span span {
+        display: none;
+    }
+
+    /* Content is edge to edge; sections are hairline-separated */
+    html.ifinmail-shell .ifinmail-admin-content {
+        padding: 0;
+    }
+
+    html.ifinmail-shell .ifinmail-admin-page {
+        gap: 0;
+        max-width: none;
+    }
+
+    html.ifinmail-shell .ifinmail-page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: var(--ifinmail-space-4);
+    }
+
+    html.ifinmail-shell .ifinmail-page-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    html.ifinmail-shell .ifinmail-admin-grid {
+        display: block;
+    }
+
+    html.ifinmail-shell .ifinmail-panel,
+    html.ifinmail-shell .ifinmail-table-panel,
+    html.ifinmail-shell .ifinmail-stat-panel,
+    html.ifinmail-shell .ifinmail-health-banner,
+    html.ifinmail-shell .ifinmail-stat-row,
+    html.ifinmail-shell .ifinmail-login-card,
+    html.ifinmail-shell .ifinmail-reg-card,
+    html.ifinmail-shell .ifinmail-setup-card,
+    html.ifinmail-shell .ifinmail-dns-provider-card {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        border: 0;
+        border-top: 1px solid var(--ifinmail-color-border-light);
+        border-radius: 0;
+        background: transparent !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    html.ifinmail-shell .ifinmail-panel,
+    html.ifinmail-shell .ifinmail-stat-panel,
+    html.ifinmail-shell .ifinmail-health-banner {
+        padding: var(--ifinmail-space-4);
+        min-height: 0;
+    }
+
+    html.ifinmail-shell .ifinmail-login-card,
+    html.ifinmail-shell .ifinmail-reg-card,
+    html.ifinmail-shell .ifinmail-setup-card {
+        padding: var(--ifinmail-space-6) var(--ifinmail-space-4);
+        border-top: 0;
+    }
+
+    html.ifinmail-shell .ifinmail-login-card__brand {
+        text-align: left;
+        margin-bottom: var(--ifinmail-space-5);
+    }
+
+    html.ifinmail-shell .ifinmail-login-card__brand .ifinmail-wordmark {
+        font-size: var(--ifinmail-font-size-4xl);
+    }
+
+    /* Small screens show the wordmark alone (the mark is hidden above); it is centred with the title below by the auth block at the end of this file. */
+    html.ifinmail-shell .ifinmail-login-card__brand--lockup {
+        justify-content: flex-start;
+    }
+
+    html.ifinmail-shell .ifinmail-stat-cell {
+        flex: 1 1 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        border-right: 0;
+        border-bottom: 1px solid var(--ifinmail-color-border-light);
+    }
+
+    html.ifinmail-shell .ifinmail-stat-cell:last-child {
+        border-bottom: 0;
+    }
+
+    /* Short pages sit in the vertical centre of the viewport;
+       long pages (admin, landing, legal) simply start at the top. */
+    html.ifinmail-shell .ifinmail-login,
+    html.ifinmail-shell .ifinmail-reg,
+    html.ifinmail-shell .ifinmail-setup-wizard,
+    html.ifinmail-shell .ifinmail-error-page {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: center;
+        padding: var(--ifinmail-space-4) 0;
+        box-sizing: border-box;
+    }
+
+    html.ifinmail-shell .ifinmail-login-card__register {
+        margin: var(--ifinmail-space-4) var(--ifinmail-space-4) 0;
+        text-align: left;
+    }
+
+    html.ifinmail-shell .ifinmail-error-page {
+        text-align: left;
+        padding: var(--ifinmail-space-4);
+    }
+
+    html.ifinmail-shell .ifinmail-setup-wizard {
+        padding: var(--ifinmail-space-4);
+        max-width: none;
+    }
+
+    html.ifinmail-shell .ifinmail-setup-wizard .ifinmail-setup-card {
+        padding: 0;
+    }
+
+    /* Touch targets: 44px on phone */
+    html.ifinmail-shell .ifinmail-btn,
+    html.ifinmail-shell .ifinmail-input,
+    html.ifinmail-shell .ifinmail-login-form__input {
+        min-height: 44px;
+    }
+
+    /* Settings: borderless overview list, 44px rows */
+    html.ifinmail-shell .ifinmail-settings-overview {
+        gap: 0;
+        border-top: 1px solid var(--ifinmail-color-border-light);
+    }
+
+    html.ifinmail-shell .ifinmail-settings-overview > .ifinmail-overline {
+        padding: var(--ifinmail-space-4) var(--ifinmail-space-4) var(--ifinmail-space-1);
+    }
+
+    html.ifinmail-shell .ifinmail-settings-overview__list {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    html.ifinmail-shell .ifinmail-settings-overview__item {
+        min-height: 56px;
+        padding: var(--ifinmail-space-2) var(--ifinmail-space-4);
+    }
+
+    html.ifinmail-shell .ifinmail-settings-row,
+    html.ifinmail-shell .ifinmail-settings-action {
+        align-items: flex-start;
+    }
+
+    html.ifinmail-shell .ifinmail-settings-note {
+        margin: 0 var(--ifinmail-space-4) var(--ifinmail-space-4);
+    }
+
+    html.ifinmail-shell .ifinmail-flash-list {
+        margin: var(--ifinmail-space-3) var(--ifinmail-space-4) 0;
+    }
+
+    html.ifinmail-shell .ifinmail-theme-picker__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+html.ifinmail-shell .ifinmail-button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ifinmail-space-2);
+    margin-top: var(--ifinmail-space-3);
+}
+
+/* Long machine values (DKIM keys, DS digests) wrap instead of widening the table or row */
+html.ifinmail-shell .ifinmail-cell-wrap {
+    max-width: 32rem;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+html.ifinmail-shell dd.ifinmail-cell-wrap {
+    min-width: 0;
+    text-align: right;
+}
+
+/* ─── Compact density (desktop and tablet) ───
+   Header 48, sidebar 208 / rail 52, nav items 32, page title 18.
+   Phone keeps its own 44px touch targets above, so this block starts at 768px. */
+@media (min-width: 768px) {
+    html.ifinmail-shell .ifinmail-admin-nav-list {
+        overscroll-behavior: contain;
+    }
+
+    html.ifinmail-shell .ifinmail-admin-content {
+        padding: var(--ifinmail-space-4) var(--ifinmail-space-6) var(--ifinmail-space-6);
+    }
+
+    html.ifinmail-shell .ifinmail-admin-page {
+        gap: var(--ifinmail-space-3);
+    }
+
+    /* Header */
+    html.ifinmail-shell .ifinmail-header {
+        padding: 0 var(--ifinmail-space-4);
+        gap: var(--ifinmail-space-2);
+    }
+
+    html.ifinmail-shell .ifinmail-global-search {
+        max-width: 360px;
+    }
+
+    html.ifinmail-shell .ifinmail-icon-button .ifinmail-icon {
+        width: 18px;
+        height: 18px;
+    }
+
+    html.ifinmail-shell .ifinmail-avatar {
+        width: 28px;
+        height: 28px;
+        font-size: var(--ifinmail-font-size-caption);
+    }
+
+    /* Sidebar: one-row brand, tight list, slim footer */
+    html.ifinmail-shell .ifinmail-admin-nav {
+        padding: 0;
+        transition: width 150ms var(--ifinmail-easing-standard);
+    }
+
+    html.ifinmail-shell .ifinmail-admin-brand {
+        padding: 0;
+    }
+
+    html.ifinmail-shell .ifinmail-admin-brand-top {
+        align-items: center;
+        gap: var(--ifinmail-space-2);
+        padding: 0 var(--ifinmail-space-3);
+        min-height: var(--ifinmail-header-height);
+    }
+
+    html.ifinmail-shell .ifinmail-admin-brand-mark {
+        width: 28px;
+        height: 28px;
+    }
+
+    html.ifinmail-shell .ifinmail-admin-brand-name {
+        font-size: var(--ifinmail-font-size-body-large);
+    }
+
+    html.ifinmail-shell .ifinmail-admin-brand-tagline {
+        display: none;
+    }
+
+    html.ifinmail-shell .ifinmail-admin-nav-list {
+        padding: var(--ifinmail-space-1) var(--ifinmail-space-2);
+        gap: 1px;
+    }
+
+    html.ifinmail-shell .ifinmail-admin-nav-section {
+        padding: var(--ifinmail-space-2_5) var(--ifinmail-space-2) var(--ifinmail-space-1);
+        margin-top: 0;
+    }
+
+    html.ifinmail-shell .ifinmail-admin-nav-item {
+        gap: var(--ifinmail-space-2);
+        min-height: var(--ifinmail-sidebar-nav-item-height);
+        margin: 0;
+        padding: 0 var(--ifinmail-space-2);
+        font-size: var(--ifinmail-font-size-body);
+    }
+
+    html.ifinmail-shell .ifinmail-admin-nav-item .ifinmail-icon {
+        width: 16px;
+        height: 16px;
+    }
+
+    html.ifinmail-shell .ifinmail-admin-nav-footer {
+        padding: var(--ifinmail-space-2);
+        gap: 1px !important;
+    }
+
+    html.ifinmail-shell .ifinmail-server-status {
+        min-height: 28px;
+        padding: 0 var(--ifinmail-space-2) !important;
+        font-size: var(--ifinmail-font-size-caption);
+    }
+
+    html.ifinmail-shell .ifinmail-server-status__label {
+        font-weight: inherit;
+    }
+
+    html.ifinmail-shell .ifinmail-admin-footer-action {
+        min-height: 28px !important;
+        padding: 0 var(--ifinmail-space-2) !important;
+        font-size: var(--ifinmail-font-size-body-small);
+    }
+
+    /* Stacked content sections (settings pages with an extra block) share the page gap */
+    html.ifinmail-shell .ifinmail-settings__body > .ifinmail-admin-content:not(:last-child) {
+        padding-bottom: var(--ifinmail-space-3);
+    }
+
+    /* Tables and rows */
+    html.ifinmail-shell .ifinmail-admin-table th,
+    html.ifinmail-shell .ifinmail-admin-table td {
+        padding: var(--ifinmail-space-2) var(--ifinmail-space-3);
+    }
+
+    html.ifinmail-shell .ifinmail-table-panel-header {
+        padding: var(--ifinmail-space-2_5) var(--ifinmail-space-3);
+    }
+
+    html.ifinmail-shell .ifinmail-settings-row {
+        padding: var(--ifinmail-space-2) 0;
+    }
+
+    html.ifinmail-shell .ifinmail-settings-overview__item {
+        min-height: var(--ifinmail-space-10);
+        padding: var(--ifinmail-space-2) var(--ifinmail-space-3);
+    }
+
+    /* Minimized app sidebar: icon rail with tooltips (title attributes) */
+    html.ifinmail-shell[data-sidebar="collapsed"] .ifinmail-admin-nav {
+        width: var(--ifinmail-sidebar-rail-width);
+    }
+
+    html.ifinmail-shell[data-sidebar="collapsed"] .ifinmail-admin-brand-top {
+        justify-content: center;
+        padding: 0;
+    }
+
+    html.ifinmail-shell[data-sidebar="collapsed"] .ifinmail-admin-brand-top > div,
+    html.ifinmail-shell[data-sidebar="collapsed"] .ifinmail-admin-brand-mark {
+        display: none;
+    }
+
+    html.ifinmail-shell[data-sidebar="collapsed"] .ifinmail-admin-nav-list {
+        padding: var(--ifinmail-space-1) var(--ifinmail-space-1_5);
+    }
+
+    html.ifinmail-shell[data-sidebar="collapsed"] .ifinmail-admin-nav-section {
+        height: 0;
+        margin: var(--ifinmail-space-2) var(--ifinmail-space-1) var(--ifinmail-space-1);
+        padding: 0;
+        overflow: hidden;
+        font-size: 0;
+        border-top: 1px solid var(--ifinmail-color-border-light);
+    }
+
+    html.ifinmail-shell[data-sidebar="collapsed"] .ifinmail-admin-nav-section:first-child {
+        display: none;
+    }
+
+    html.ifinmail-shell[data-sidebar="collapsed"] .ifinmail-admin-nav-item,
+    html.ifinmail-shell[data-sidebar="collapsed"] .ifinmail-admin-footer-action {
+        justify-content: center;
+        margin: 0;
+        padding: 0 !important;
+    }
+
+    html.ifinmail-shell[data-sidebar="collapsed"] .ifinmail-admin-nav-item > span,
+    html.ifinmail-shell[data-sidebar="collapsed"] .ifinmail-admin-footer-action > span,
+    html.ifinmail-shell[data-sidebar="collapsed"] .ifinmail-server-status__label {
+        display: none;
+    }
+
+    html.ifinmail-shell[data-sidebar="collapsed"] .ifinmail-admin-nav-footer {
+        padding: var(--ifinmail-space-2) var(--ifinmail-space-1_5);
+    }
+
+    html.ifinmail-shell[data-sidebar="collapsed"] .ifinmail-server-status {
+        justify-content: center;
+        padding: 0 !important;
+    }
+}
+
+/* Settings category list: compact, and minimizable to an icon rail */
+@media (min-width: 1200px) {
+    html.ifinmail-shell .ifinmail-settings__nav {
+        position: sticky;
+        top: 0;
+        z-index: 300;
+        flex: none;
+        align-self: flex-start;
+        width: 13rem;
+        height: 100vh;
+        height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: transparent transparent;
+        transition: width 150ms var(--ifinmail-easing-standard), scrollbar-color 200ms ease;
+    }
+
+    /* Same hairline scrollbar as the app sidebar: invisible at rest, 4 px on hover */
+    html.ifinmail-shell .ifinmail-settings__nav:hover {
+        scrollbar-color: var(--ifinmail-color-border-light) transparent;
+    }
+
+    html.ifinmail-shell .ifinmail-settings__nav::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    html.ifinmail-shell .ifinmail-settings__nav::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    html.ifinmail-shell .ifinmail-settings__nav::-webkit-scrollbar-thumb {
+        background: transparent;
+        border-radius: 10px;
+        transition: background-color 200ms ease;
+    }
+
+    html.ifinmail-shell .ifinmail-settings__nav:hover::-webkit-scrollbar-thumb {
+        background: var(--ifinmail-color-border-light);
+    }
+
+    html.ifinmail-shell .ifinmail-settings__nav::-webkit-scrollbar-thumb:hover {
+        background: var(--ifinmail-color-text-muted);
+    }
+
+    /* Title row + search stay put while the list scrolls */
+    html.ifinmail-shell .ifinmail-settings__toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        gap: var(--ifinmail-space-2);
+        margin-bottom: var(--ifinmail-space-1);
+        padding: 0 var(--ifinmail-space-2) var(--ifinmail-space-2);
+        background: var(--ifinmail-surface-container-lowest);
+        border-bottom: 1px solid var(--ifinmail-color-border-light);
+    }
+
+    html.ifinmail-shell .ifinmail-settings__title-row {
+        display: flex;
+        align-items: center;
+        gap: var(--ifinmail-space-2);
+        height: var(--ifinmail-header-height);
+    }
+
+    html.ifinmail-shell .ifinmail-settings__title-row > .ifinmail-icon {
+        flex: none;
+        color: var(--ifinmail-color-text-secondary);
+    }
+
+    html.ifinmail-shell .ifinmail-settings__title-text {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: var(--ifinmail-font-size-base);
+        font-weight: 600;
+        color: var(--ifinmail-color-text-primary);
+    }
+
+    html.ifinmail-shell .ifinmail-settings__group,
+    html.ifinmail-shell .ifinmail-settings__empty {
+        padding-right: var(--ifinmail-space-2);
+        padding-left: var(--ifinmail-space-2);
+    }
+
+    html.ifinmail-shell .ifinmail-settings__toolbar .ifinmail-settings__search {
+        flex: none;
+        min-width: 0;
+        margin: 0;
+    }
+
+    html.ifinmail-shell .ifinmail-settings__toolbar .ifinmail-collapse-toggle {
+        flex: none;
+        color: var(--ifinmail-color-text-muted);
+    }
+
+    html.ifinmail-shell .ifinmail-settings__toolbar .ifinmail-icon-button:hover {
+        background: var(--ifinmail-sidebar-hover-bg);
+        color: var(--ifinmail-color-text-primary);
+    }
+
+    html.ifinmail-shell .ifinmail-settings__search input {
+        height: var(--ifinmail-sidebar-nav-item-height);
+        padding-left: var(--ifinmail-space-8);
+    }
+
+    html.ifinmail-shell .ifinmail-settings__group {
+        margin-top: var(--ifinmail-space-2);
+    }
+
+    html.ifinmail-shell .ifinmail-settings__group-title {
+        padding: var(--ifinmail-space-1) var(--ifinmail-space-2);
+    }
+
+    html.ifinmail-shell .ifinmail-settings__link {
+        min-height: var(--ifinmail-sidebar-nav-item-height);
+        gap: var(--ifinmail-space-2);
+        padding: 0 var(--ifinmail-space-2);
+    }
+
+    html.ifinmail-shell .ifinmail-settings__link .ifinmail-icon {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    html.ifinmail-shell .ifinmail-settings__link > span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    html.ifinmail-shell[data-settings-rail="collapsed"] .ifinmail-settings__nav {
+        width: var(--ifinmail-sidebar-rail-width);
+    }
+
+    html.ifinmail-shell[data-settings-rail="collapsed"] .ifinmail-settings__toolbar {
+        padding: 0 0 var(--ifinmail-space-1);
+    }
+
+    html.ifinmail-shell[data-settings-rail="collapsed"] .ifinmail-settings__title-row {
+        justify-content: center;
+    }
+
+    html.ifinmail-shell[data-settings-rail="collapsed"] .ifinmail-settings__title-row > .ifinmail-icon,
+    html.ifinmail-shell[data-settings-rail="collapsed"] .ifinmail-settings__title-text,
+    html.ifinmail-shell[data-settings-rail="collapsed"] .ifinmail-settings__search {
+        display: none;
+    }
+
+    html.ifinmail-shell[data-settings-rail="collapsed"] .ifinmail-settings__group {
+        padding-right: var(--ifinmail-space-1_5);
+        padding-left: var(--ifinmail-space-1_5);
+    }
+
+    html.ifinmail-shell[data-settings-rail="collapsed"] .ifinmail-settings__group-title {
+        height: 0;
+        margin: var(--ifinmail-space-2) var(--ifinmail-space-1) 0;
+        padding: 0;
+        overflow: hidden;
+        font-size: 0;
+        border-top: 1px solid var(--ifinmail-color-border-light);
+    }
+
+    html.ifinmail-shell[data-settings-rail="collapsed"] .ifinmail-settings__group {
+        margin-top: 0;
+    }
+
+    html.ifinmail-shell[data-settings-rail="collapsed"] .ifinmail-settings__link {
+        justify-content: center;
+        padding: 0;
+    }
+
+    html.ifinmail-shell[data-settings-rail="collapsed"] .ifinmail-settings__link > span {
+        display: none;
+    }
+}
+
+/* The collapse controls only exist where the sidebar is a column; the phone uses the drawer */
+@media (max-width: 767px) {
+    html.ifinmail-shell .ifinmail-admin-brand .ifinmail-collapse-toggle {
+        display: none;
+    }
+}
+
+@media (max-width: 1199px) {
+    html.ifinmail-shell .ifinmail-settings__toolbar .ifinmail-collapse-toggle {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.ifinmail-shell .ifinmail-admin-nav {
+        transition: none;
+    }
+}
+
+/* Prose: consecutive paragraphs of plain text (plugin descriptions). */
+html.ifinmail-shell .ifinmail-prose > p + p {
+    margin-top: var(--ifinmail-space-2);
+}
+
+/* Tables with long descriptive cells scroll inside their panel on narrow screens instead of
+   squeezing a column to a few characters (the panel already scrolls horizontally). */
+html.ifinmail-shell .ifinmail-admin-table--wide {
+    min-width: 40rem;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Assistant: a chat workspace (history, one reading column, pinned composer), and rendered
+   Markdown (.ifinmail-md). The page itself does not scroll; the thread does.
+   --------------------------------------------------------------------------------------------- */
+html.ifinmail-shell .ifinmail-assistant {
+    position: relative;
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr);
+    height: calc(100dvh - var(--ifinmail-header-height));
+    min-height: 0;
+    background: var(--ifinmail-bg);
+    overflow: hidden;
+}
+html.ifinmail-shell .ifinmail-assistant-unconfigured {
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: var(--ifinmail-space-12) var(--ifinmail-space-4);
+}
+html.ifinmail-shell .ifinmail-assistant-offscreen {
+    position: fixed;
+    top: 0;
+    left: -9999px;
+    opacity: 0;
+}
+
+/* History */
+html.ifinmail-shell .ifinmail-assistant-rail {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--ifinmail-surface);
+    border-right: 1px solid var(--ifinmail-border);
+}
+html.ifinmail-shell .ifinmail-assistant-new {
+    display: flex;
+    align-items: center;
+    gap: var(--ifinmail-space-2);
+    margin: var(--ifinmail-space-3);
+    min-height: 36px;
+    padding: 0 var(--ifinmail-space-3);
+    background: var(--ifinmail-bg);
+    border: 1px solid var(--ifinmail-border);
+    border-radius: var(--ifinmail-radius);
+    font-size: var(--ifinmail-font-size-body);
+    font-weight: var(--ifinmail-font-weight-medium);
+    color: var(--ifinmail-text);
+    text-decoration: none;
+}
+html.ifinmail-shell .ifinmail-assistant-new:hover { background: var(--ifinmail-bg-secondary); }
+html.ifinmail-shell .ifinmail-assistant-history {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 var(--ifinmail-space-2) var(--ifinmail-space-3);
+    overscroll-behavior: contain;
+}
+html.ifinmail-shell .ifinmail-assistant-history__group {
+    margin: var(--ifinmail-space-3) var(--ifinmail-space-2) var(--ifinmail-space-1);
+    font-size: var(--ifinmail-font-size-body-small);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    color: var(--ifinmail-text-muted);
+}
+html.ifinmail-shell .ifinmail-assistant-history ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+html.ifinmail-shell .ifinmail-assistant-history__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border-radius: var(--ifinmail-radius);
+}
+html.ifinmail-shell .ifinmail-assistant-history__item:hover { background: var(--ifinmail-bg-secondary); }
+html.ifinmail-shell .ifinmail-assistant-history__item.is-current { background: var(--ifinmail-color-primary-tint); }
+html.ifinmail-shell .ifinmail-assistant-history__item a {
+    flex: 1;
+    min-width: 0;
+    padding: var(--ifinmail-space-2) var(--ifinmail-space-3);
+    font-size: var(--ifinmail-font-size-body);
+    color: var(--ifinmail-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-decoration: none;
+}
+html.ifinmail-shell .ifinmail-assistant-history__item.is-current a {
+    color: var(--ifinmail-color-primary);
+    font-weight: var(--ifinmail-font-weight-medium);
+}
+html.ifinmail-shell .ifinmail-assistant-history__item form { display: contents; }
+html.ifinmail-shell .ifinmail-assistant-history__delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    margin-right: 2px;
+    background: transparent;
+    border: 0;
+    border-radius: var(--ifinmail-radius);
+    color: var(--ifinmail-text-muted);
+    cursor: pointer;
+    opacity: 0;
+}
+html.ifinmail-shell .ifinmail-assistant-history__item:hover .ifinmail-assistant-history__delete,
+html.ifinmail-shell .ifinmail-assistant-history__item:focus-within .ifinmail-assistant-history__delete { opacity: 1; }
+html.ifinmail-shell .ifinmail-assistant-history__delete:hover { color: var(--ifinmail-color-danger-text); background: var(--ifinmail-bg); }
+html.ifinmail-shell .ifinmail-assistant-history__empty {
+    margin: var(--ifinmail-space-3);
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-text-muted);
+}
+html.ifinmail-shell .ifinmail-assistant-rail__foot {
+    padding: var(--ifinmail-space-3);
+    border-top: 1px solid var(--ifinmail-border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-2);
+}
+html.ifinmail-shell .ifinmail-assistant-meter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-1);
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-text-secondary);
+}
+html.ifinmail-shell .ifinmail-assistant-meter progress {
+    width: 100%;
+    height: 4px;
+    appearance: none;
+    border: 0;
+    border-radius: var(--ifinmail-radius-full);
+    overflow: hidden;
+    background: var(--ifinmail-bg-secondary);
+}
+html.ifinmail-shell .ifinmail-assistant-meter progress::-webkit-progress-bar { background: var(--ifinmail-bg-secondary); }
+html.ifinmail-shell .ifinmail-assistant-meter progress::-webkit-progress-value { background: var(--ifinmail-primary); }
+html.ifinmail-shell .ifinmail-assistant-meter progress::-moz-progress-bar { background: var(--ifinmail-primary); }
+html.ifinmail-shell .ifinmail-assistant-rail__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ifinmail-space-1) var(--ifinmail-space-3);
+    font-size: var(--ifinmail-font-size-body-small);
+}
+html.ifinmail-shell .ifinmail-assistant-rail__links form { display: contents; }
+html.ifinmail-shell .ifinmail-assistant-rail__links a,
+html.ifinmail-shell .ifinmail-assistant-rail__links button {
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--ifinmail-primary);
+    font: inherit;
+    cursor: pointer;
+}
+html.ifinmail-shell .ifinmail-assistant-rail__links a:hover,
+html.ifinmail-shell .ifinmail-assistant-rail__links button:hover { text-decoration: underline; }
+
+/* Chat */
+html.ifinmail-shell .ifinmail-assistant-chat {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+html.ifinmail-shell .ifinmail-assistant-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--ifinmail-space-2);
+    min-height: var(--ifinmail-header-height);
+    padding: 0 var(--ifinmail-space-4);
+    border-bottom: 1px solid var(--ifinmail-border-light);
+}
+html.ifinmail-shell .ifinmail-assistant-bar__title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--ifinmail-font-size-base);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+html.ifinmail-shell .ifinmail-assistant-bar__model {
+    flex: none;
+    max-width: 14rem;
+    padding: 2px var(--ifinmail-space-2);
+    border: 1px solid var(--ifinmail-border);
+    border-radius: var(--ifinmail-radius-badge);
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+html.ifinmail-shell .ifinmail-assistant-bar__toggle,
+html.ifinmail-shell .ifinmail-assistant-bar__new {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    background: none;
+    border: 0;
+    border-radius: var(--ifinmail-radius);
+    color: var(--ifinmail-text-secondary);
+    cursor: pointer;
+}
+html.ifinmail-shell .ifinmail-assistant-bar__toggle:hover,
+html.ifinmail-shell .ifinmail-assistant-bar__new:hover { background: var(--ifinmail-bg-secondary); }
+html.ifinmail-shell .ifinmail-assistant-chat > .ifinmail-flash-list { margin: var(--ifinmail-space-3) var(--ifinmail-space-4) 0; }
+
+html.ifinmail-shell .ifinmail-assistant-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--ifinmail-space-6) var(--ifinmail-space-4);
+    overscroll-behavior: contain;
+}
+html.ifinmail-shell .ifinmail-assistant-column {
+    width: 100%;
+    max-width: 46rem;
+    margin: 0 auto;
+}
+html.ifinmail-shell .ifinmail-assistant-thread {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-8);
+}
+html.ifinmail-shell .ifinmail-assistant-turn {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-4);
+}
+html.ifinmail-shell .ifinmail-assistant-user {
+    align-self: flex-end;
+    max-width: 85%;
+    padding: var(--ifinmail-space-2) var(--ifinmail-space-4);
+    background: var(--ifinmail-bg-secondary);
+    border-radius: var(--ifinmail-radius-dialog);
+}
+html.ifinmail-shell .ifinmail-assistant-user p {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+}
+html.ifinmail-shell .ifinmail-assistant-answer {
+    font-size: var(--ifinmail-font-size-base);
+    line-height: 1.65;
+}
+html.ifinmail-shell .ifinmail-assistant-answer .ifinmail-md > * + * { margin-top: var(--ifinmail-space-4); }
+html.ifinmail-shell .ifinmail-assistant-answer .ifinmail-md > * + .ifinmail-md-h { margin-top: var(--ifinmail-space-6); }
+html.ifinmail-shell .ifinmail-assistant-answer .ifinmail-md-h {
+    font-weight: var(--ifinmail-font-weight-semibold);
+    line-height: 1.3;
+    color: var(--ifinmail-text);
+}
+html.ifinmail-shell .ifinmail-assistant-actions {
+    display: flex;
+    gap: var(--ifinmail-space-1);
+    margin-top: var(--ifinmail-space-2);
+}
+html.ifinmail-shell .ifinmail-assistant-action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ifinmail-space-1);
+    min-height: 28px;
+    padding: 0 var(--ifinmail-space-2);
+    background: none;
+    border: 0;
+    border-radius: var(--ifinmail-radius);
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-text-muted);
+    cursor: pointer;
+}
+html.ifinmail-shell .ifinmail-assistant-action:hover { background: var(--ifinmail-bg-secondary); color: var(--ifinmail-text); }
+
+/* What was checked and sent: one quiet line that opens */
+html.ifinmail-shell .ifinmail-assistant-sent > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ifinmail-space-1);
+    min-height: 28px;
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-text-muted);
+    cursor: pointer;
+    list-style: none;
+}
+html.ifinmail-shell .ifinmail-assistant-sent > summary::-webkit-details-marker { display: none; }
+html.ifinmail-shell .ifinmail-assistant-sent > summary:hover { color: var(--ifinmail-text); }
+html.ifinmail-shell .ifinmail-assistant-sent__chevron { transition: transform var(--ifinmail-transition-fast); }
+html.ifinmail-shell .ifinmail-assistant-sent[open] .ifinmail-assistant-sent__chevron { transform: rotate(90deg); }
+html.ifinmail-shell .ifinmail-assistant-steps {
+    margin: var(--ifinmail-space-2) 0 0;
+    padding: 0 0 0 var(--ifinmail-space-4);
+    border-left: 1px solid var(--ifinmail-border);
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-3);
+    font-size: var(--ifinmail-font-size-body-small);
+}
+html.ifinmail-shell .ifinmail-assistant-data {
+    max-height: 14rem;
+    margin: var(--ifinmail-space-1) 0 0;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* A drafted change: a card the person reviews, then applies */
+html.ifinmail-shell .ifinmail-assistant-proposal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-3);
+    padding: var(--ifinmail-space-4);
+    border: 1px solid var(--ifinmail-border);
+    border-radius: var(--ifinmail-radius);
+    background: var(--ifinmail-bg);
+}
+html.ifinmail-shell .ifinmail-assistant-proposal__title {
+    margin: 0;
+    font-size: var(--ifinmail-font-size-base);
+    font-weight: var(--ifinmail-font-weight-semibold);
+}
+html.ifinmail-shell .ifinmail-assistant-proposal__table { overflow-x: auto; }
+html.ifinmail-shell .ifinmail-assistant-apply {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ifinmail-space-2) var(--ifinmail-space-3);
+}
+
+/* Progress */
+html.ifinmail-shell .ifinmail-assistant-working {
+    display: flex;
+    align-items: center;
+    gap: var(--ifinmail-space-2);
+    color: var(--ifinmail-text-muted);
+    font-size: var(--ifinmail-font-size-body);
+}
+html.ifinmail-shell .ifinmail-assistant-dots { display: inline-flex; gap: 4px; }
+html.ifinmail-shell .ifinmail-assistant-dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--ifinmail-radius-full);
+    background: var(--ifinmail-text-muted);
+    animation: ifinmail-assistant-pulse 1.2s ease-in-out infinite;
+}
+html.ifinmail-shell .ifinmail-assistant-dots i:nth-child(2) { animation-delay: 0.15s; }
+html.ifinmail-shell .ifinmail-assistant-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes ifinmail-assistant-pulse {
+    0%, 80%, 100% { opacity: 0.25; }
+    40% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html.ifinmail-shell .ifinmail-assistant-dots i { animation: none; opacity: 0.7; }
+}
+
+/* Empty conversation: greeting, composer and suggestions sit together in the middle */
+html.ifinmail-shell .ifinmail-assistant-chat--empty .ifinmail-assistant-scroll {
+    flex: 0 0 auto;
+    margin-top: auto;
+    overflow: visible;
+    padding-bottom: var(--ifinmail-space-4);
+}
+html.ifinmail-shell .ifinmail-assistant-chat--empty .ifinmail-assistant-dock { margin-bottom: auto; }
+/* The empty state is taller than a short screen (phone, landscape, split window): the whole
+   column scrolls under a pinned title bar instead of clipping the composer and suggestions. */
+html.ifinmail-shell .ifinmail-assistant-chat--empty {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+html.ifinmail-shell .ifinmail-assistant-chat--empty .ifinmail-assistant-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--ifinmail-bg);
+}
+@media (max-height: 520px) {
+    html.ifinmail-shell .ifinmail-assistant-note,
+    html.ifinmail-shell .ifinmail-assistant-composer__hint { display: none; }
+}
+html.ifinmail-shell .ifinmail-assistant-greeting {
+    margin: 0;
+    font-size: var(--ifinmail-font-size-4xl);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--ifinmail-color-brand);
+}
+html.ifinmail-shell .ifinmail-assistant-lede {
+    margin: var(--ifinmail-space-2) 0 0;
+    color: var(--ifinmail-text-secondary);
+    max-width: 38rem;
+}
+
+/* Composer */
+html.ifinmail-shell .ifinmail-assistant-dock {
+    flex: none;
+    width: 100%;
+    max-width: calc(46rem + 2 * var(--ifinmail-space-4));
+    margin: 0 auto;
+    padding: 0 var(--ifinmail-space-4) var(--ifinmail-space-3);
+}
+html.ifinmail-shell .ifinmail-assistant-composer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-2);
+    padding: var(--ifinmail-space-3);
+    background: var(--ifinmail-bg);
+    border: 1px solid var(--ifinmail-border);
+    border-radius: var(--ifinmail-radius-dialog);
+}
+html.ifinmail-shell .ifinmail-assistant-composer:focus-within {
+    border-color: var(--ifinmail-color-primary);
+    outline: var(--ifinmail-focus-ring-width) solid var(--ifinmail-focus-ring-color);
+    outline-offset: 0;
+}
+html.ifinmail-shell .ifinmail-assistant-composer textarea {
+    width: 100%;
+    min-height: 1.6rem;
+    max-height: 220px;
+    padding: 0;
+    resize: none;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    color: var(--ifinmail-text);
+    font: inherit;
+    font-size: var(--ifinmail-font-size-base);
+    line-height: 1.55;
+}
+html.ifinmail-shell .ifinmail-assistant-composer__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ifinmail-space-3);
+}
+html.ifinmail-shell .ifinmail-assistant-composer__hint {
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-text-muted);
+}
+html.ifinmail-shell .ifinmail-assistant-send {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    background: var(--ifinmail-primary);
+    border: 0;
+    border-radius: var(--ifinmail-radius);
+    color: var(--ifinmail-on-primary);
+    cursor: pointer;
+}
+html.ifinmail-shell .ifinmail-assistant-send:hover { background: var(--ifinmail-color-primary-hover); }
+html.ifinmail-shell .ifinmail-assistant-send:disabled {
+    background: var(--ifinmail-bg-secondary);
+    color: var(--ifinmail-text-muted);
+    cursor: not-allowed;
+}
+html.ifinmail-shell .ifinmail-assistant-suggestions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ifinmail-space-2);
+    margin-top: var(--ifinmail-space-3);
+}
+html.ifinmail-shell .ifinmail-assistant-suggestions form { display: contents; }
+html.ifinmail-shell .ifinmail-assistant-suggestion {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    height: 100%;
+    padding: var(--ifinmail-space-3);
+    text-align: left;
+    background: var(--ifinmail-bg);
+    border: 1px solid var(--ifinmail-border);
+    border-radius: var(--ifinmail-radius);
+    color: var(--ifinmail-text);
+    font: inherit;
+    cursor: pointer;
+}
+html.ifinmail-shell .ifinmail-assistant-suggestion span { font-size: var(--ifinmail-font-size-body); font-weight: var(--ifinmail-font-weight-medium); }
+html.ifinmail-shell .ifinmail-assistant-suggestion small { font-size: var(--ifinmail-font-size-body-small); color: var(--ifinmail-text-muted); }
+html.ifinmail-shell .ifinmail-assistant-suggestion:hover { background: var(--ifinmail-surface); border-color: var(--ifinmail-border-hover); }
+html.ifinmail-shell .ifinmail-assistant-note {
+    margin: var(--ifinmail-space-2) 0 0;
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-text-muted);
+}
+
+html.ifinmail-shell .ifinmail-md {
+    font-size: var(--ifinmail-font-size-body-large);
+    line-height: 1.55;
+    color: var(--ifinmail-text);
+    overflow-wrap: anywhere;
+}
+html.ifinmail-shell .ifinmail-md > * + *,
+html.ifinmail-shell .ifinmail-md li > * + *,
+html.ifinmail-shell .ifinmail-md blockquote > * + * {
+    margin-top: 0.75em;
+}
+html.ifinmail-shell .ifinmail-md > :first-child { margin-top: 0; }
+html.ifinmail-shell .ifinmail-md p,
+html.ifinmail-shell .ifinmail-md ul,
+html.ifinmail-shell .ifinmail-md ol { margin-bottom: 0; }
+html.ifinmail-shell .ifinmail-md-h {
+    margin-bottom: 0;
+    font-weight: var(--ifinmail-font-weight-semibold);
+    line-height: 1.3;
+}
+html.ifinmail-shell .ifinmail-md h3 { font-size: 1.0625rem; }
+html.ifinmail-shell .ifinmail-md h4 { font-size: 0.9375rem; }
+html.ifinmail-shell .ifinmail-md h5,
+html.ifinmail-shell .ifinmail-md h6 { font-size: var(--ifinmail-font-size-body); color: var(--ifinmail-text-secondary); }
+html.ifinmail-shell .ifinmail-md ul,
+html.ifinmail-shell .ifinmail-md ol { padding-left: 1.4rem; }
+html.ifinmail-shell .ifinmail-md li + li { margin-top: 0.25em; }
+html.ifinmail-shell .ifinmail-md li > ul,
+html.ifinmail-shell .ifinmail-md li > ol { margin-top: 0.25em; }
+html.ifinmail-shell .ifinmail-md .ifinmail-md-task { list-style: none; margin-left: -1.4rem; }
+html.ifinmail-shell .ifinmail-md .ifinmail-md-task input { margin-right: 0.5em; accent-color: var(--ifinmail-primary); }
+html.ifinmail-shell .ifinmail-md a { color: var(--ifinmail-primary); text-decoration: underline; text-underline-offset: 2px; }
+html.ifinmail-shell .ifinmail-md del { color: var(--ifinmail-text-muted); }
+html.ifinmail-shell .ifinmail-md hr { border: 0; border-top: 1px solid var(--ifinmail-border); margin: 1em 0; }
+html.ifinmail-shell .ifinmail-md code {
+    font-family: var(--ifinmail-font-mono);
+    font-size: 0.85em;
+    padding: 1px 5px;
+    border-radius: var(--ifinmail-radius-xs);
+    background: var(--ifinmail-bg-secondary);
+}
+html.ifinmail-shell .ifinmail-md-code {
+    position: relative;
+    margin: 0;
+    padding: var(--ifinmail-space-3);
+    background: var(--ifinmail-surface);
+    border: 1px solid var(--ifinmail-border);
+    border-radius: var(--ifinmail-radius);
+    overflow-x: auto;
+}
+html.ifinmail-shell .ifinmail-md-code[data-lang] { padding-top: 1.75rem; }
+html.ifinmail-shell .ifinmail-md-code[data-lang]::before {
+    content: attr(data-lang);
+    position: absolute;
+    top: 6px;
+    left: var(--ifinmail-space-3);
+    font-size: var(--ifinmail-font-size-body-small);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ifinmail-text-muted);
+}
+html.ifinmail-shell .ifinmail-md-code code {
+    padding: 0;
+    background: none;
+    font-size: var(--ifinmail-font-size-code, 0.8125rem);
+    white-space: pre;
+    overflow-wrap: normal;
+}
+html.ifinmail-shell .ifinmail-md-copy {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    padding: 2px 8px;
+    border: 1px solid var(--ifinmail-border);
+    border-radius: var(--ifinmail-radius-xs);
+    background: var(--ifinmail-bg);
+    color: var(--ifinmail-text-secondary);
+    font: inherit;
+    font-size: var(--ifinmail-font-size-body-small);
+    cursor: pointer;
+}
+html.ifinmail-shell .ifinmail-md blockquote {
+    margin: 0;
+    padding: var(--ifinmail-space-2) var(--ifinmail-space-3);
+    background: var(--ifinmail-surface);
+    border: 1px solid var(--ifinmail-border);
+    border-radius: var(--ifinmail-radius);
+    color: var(--ifinmail-text-secondary);
+}
+html.ifinmail-shell .ifinmail-md-table {
+    overflow-x: auto;
+    border: 1px solid var(--ifinmail-border);
+    border-radius: var(--ifinmail-radius);
+}
+html.ifinmail-shell .ifinmail-md-table table { width: 100%; border-collapse: collapse; font-size: var(--ifinmail-font-size-body); }
+html.ifinmail-shell .ifinmail-md-table th,
+html.ifinmail-shell .ifinmail-md-table td {
+    padding: var(--ifinmail-space-2) var(--ifinmail-space-3);
+    border-bottom: 1px solid var(--ifinmail-border-light);
+    text-align: left;
+    vertical-align: top;
+}
+html.ifinmail-shell .ifinmail-md-table th {
+    background: var(--ifinmail-surface);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    color: var(--ifinmail-text-secondary);
+}
+html.ifinmail-shell .ifinmail-md-table tr:last-child td { border-bottom: 0; }
+html.ifinmail-shell .ifinmail-md .ifinmail-md-center { text-align: center; }
+html.ifinmail-shell .ifinmail-md .ifinmail-md-right { text-align: right; }
+
+/* Below 1024px the conversation list is a drawer opened from the bar */
+@media (max-width: 1023px) {
+    html.ifinmail-shell .ifinmail-assistant { grid-template-columns: minmax(0, 1fr); }
+    html.ifinmail-shell .ifinmail-assistant-rail {
+        position: absolute;
+        inset: 0 auto 0 0;
+        z-index: 5;
+        width: min(20rem, 86vw);
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform var(--ifinmail-transition), visibility var(--ifinmail-transition);
+    }
+    html.ifinmail-shell .ifinmail-assistant.is-rail-open .ifinmail-assistant-rail {
+        transform: none;
+        visibility: visible;
+    }
+    html.ifinmail-shell .ifinmail-assistant.is-rail-open::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        background: var(--ifinmail-overlay-scrim);
+    }
+    html.ifinmail-shell .ifinmail-assistant-rail { z-index: 6; }
+    html.ifinmail-shell .ifinmail-assistant-bar__toggle,
+    html.ifinmail-shell .ifinmail-assistant-bar__new { display: inline-flex; }
+    html.ifinmail-shell .ifinmail-assistant-history__delete { opacity: 1; }
+}
+@media (max-width: 767px) {
+    html.ifinmail-shell .ifinmail-assistant-scroll { padding: var(--ifinmail-space-4); }
+    html.ifinmail-shell .ifinmail-assistant-bar__model { display: none; }
+    html.ifinmail-shell .ifinmail-assistant-user { max-width: 92%; }
+    html.ifinmail-shell .ifinmail-assistant-greeting { font-size: var(--ifinmail-font-size-display); }
+    html.ifinmail-shell .ifinmail-assistant-suggestions { grid-template-columns: minmax(0, 1fr); }
+    html.ifinmail-shell .ifinmail-assistant-dock {
+        padding: var(--ifinmail-space-2) var(--ifinmail-space-3) var(--ifinmail-space-2);
+        border-top: 1px solid var(--ifinmail-border-light);
+    }
+    html.ifinmail-shell .ifinmail-assistant-chat--empty .ifinmail-assistant-dock { border-top: 0; }
+    html.ifinmail-shell .ifinmail-assistant-composer__hint { display: none; }
+    html.ifinmail-shell .ifinmail-assistant-composer__bar { justify-content: flex-end; }
+    html.ifinmail-shell .ifinmail-assistant-send,
+    html.ifinmail-shell .ifinmail-assistant-bar__toggle,
+    html.ifinmail-shell .ifinmail-assistant-bar__new { width: 44px; height: 44px; }
+    html.ifinmail-shell .ifinmail-assistant-new { min-height: 44px; }
+    html.ifinmail-shell .ifinmail-assistant-history__item a { min-height: 44px; display: flex; align-items: center; }
+    html.ifinmail-shell .ifinmail-assistant-history__delete { width: 44px; height: 44px; }
+    html.ifinmail-shell .ifinmail-assistant-note { display: none; }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Threats: the gist, short lists and the folded evidence under a finding
+   --------------------------------------------------------------------------------------------- */
+html.ifinmail-shell .ifinmail-threats__gist {
+    margin: 0 0 var(--ifinmail-space-2);
+    font-size: var(--ifinmail-font-size-base);
+    line-height: 1.6;
+    max-width: 70ch;
+}
+html.ifinmail-shell .ifinmail-threats__list {
+    margin: var(--ifinmail-space-1) 0 0;
+    padding-left: var(--ifinmail-space-5);
+    max-width: 70ch;
+}
+html.ifinmail-shell .ifinmail-threats__list li + li { margin-top: var(--ifinmail-space-1); }
+html.ifinmail-shell .ifinmail-threats__more > summary {
+    cursor: pointer;
+    color: var(--ifinmail-text-secondary);
+    font-size: var(--ifinmail-font-size-body);
+}
+html.ifinmail-shell .ifinmail-threats__more code { overflow-wrap: anywhere; }
+
+/* ---------------------------------------------------------------------------------------------
+   Summary strip (System logs, System health): one bordered card split by dividers
+   --------------------------------------------------------------------------------------------- */
+html.ifinmail-shell .ifinmail-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    background: var(--ifinmail-bg);
+    border: 1px solid var(--ifinmail-border);
+    border-radius: var(--ifinmail-radius);
+    overflow: hidden;
+}
+html.ifinmail-shell .ifinmail-summary__cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--ifinmail-space-3) var(--ifinmail-space-4);
+    border-left: 1px solid var(--ifinmail-border);
+    min-width: 0;
+    text-decoration: none;
+    color: inherit;
+}
+html.ifinmail-shell .ifinmail-summary__cell:first-child { border-left: 0; }
+html.ifinmail-shell a.ifinmail-summary__cell:hover { background: var(--ifinmail-surface); }
+html.ifinmail-shell .ifinmail-summary__label {
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-text-secondary);
+}
+html.ifinmail-shell .ifinmail-summary__value {
+    font-family: var(--ifinmail-font-mono);
+    font-size: 1.375rem;
+    font-weight: var(--ifinmail-font-weight-semibold);
+    line-height: 1.2;
+    color: var(--ifinmail-text);
+}
+html.ifinmail-shell .ifinmail-summary__value--word {
+    font-family: inherit;
+    font-size: 1.0625rem;
+}
+html.ifinmail-shell .ifinmail-summary__note {
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-text-muted);
+}
+html.ifinmail-shell .ifinmail-summary__cell--error .ifinmail-summary__value { color: var(--ifinmail-color-danger-text); }
+html.ifinmail-shell .ifinmail-summary__cell--warning .ifinmail-summary__value { color: var(--ifinmail-color-warning-text); }
+html.ifinmail-shell .ifinmail-summary__cell--ok .ifinmail-summary__value { color: var(--ifinmail-color-success-text); }
+@media (max-width: 767px) {
+    html.ifinmail-shell .ifinmail-summary { border-left: 0; border-right: 0; border-radius: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    html.ifinmail-shell .ifinmail-summary__cell:nth-child(odd) { border-left: 0; }
+    html.ifinmail-shell .ifinmail-summary__cell:nth-child(n+3) { border-top: 1px solid var(--ifinmail-border); }
+}
+
+/* System logs */
+html.ifinmail-shell .ifinmail-logs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-3);
+}
+html.ifinmail-shell .ifinmail-logs > .ifinmail-page-header { margin-bottom: 0; }
+html.ifinmail-shell .ifinmail-logs-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ifinmail-space-2);
+}
+html.ifinmail-shell .ifinmail-logs-filters input[type="search"] {
+    flex: 1 1 16rem;
+    min-width: 0;
+}
+html.ifinmail-shell .ifinmail-logs-filters select { flex: 0 1 12rem; }
+html.ifinmail-shell .ifinmail-logs-top ul {
+    margin: var(--ifinmail-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-2);
+}
+html.ifinmail-shell .ifinmail-logs-table table { table-layout: auto; }
+html.ifinmail-shell .ifinmail-logs-time,
+html.ifinmail-shell .ifinmail-logs-event { white-space: nowrap; }
+html.ifinmail-shell .ifinmail-logs-time time,
+html.ifinmail-shell .ifinmail-logs-event code { font-size: var(--ifinmail-font-size-body-small); }
+html.ifinmail-shell .ifinmail-logs-by {
+    white-space: nowrap;
+    max-width: 11rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+html.ifinmail-shell .ifinmail-logs-detail {
+    overflow-wrap: anywhere;
+    min-width: 16rem;
+    color: var(--ifinmail-text-secondary);
+}
+html.ifinmail-shell .ifinmail-logs-new { animation: ifinmail-logs-flash 2.4s ease-out; }
+@keyframes ifinmail-logs-flash {
+    from { background: var(--ifinmail-color-primary-tint); }
+    to { background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html.ifinmail-shell .ifinmail-logs-new { animation: none; }
+}
+html.ifinmail-shell .ifinmail-logs-table { overflow-x: auto; }
+html.ifinmail-shell .ifinmail-logs-table table { min-width: 42rem; }
+html.ifinmail-shell .ifinmail-pagination { flex-wrap: wrap; gap: var(--ifinmail-space-2); }
+html.ifinmail-shell .ifinmail-pagination__btn { text-decoration: none; }
+
+/* ---------------------------------------------------------------------------------------------
+   System health: verdict banner, group chips, check cards
+   --------------------------------------------------------------------------------------------- */
+html.ifinmail-shell .ifinmail-health {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-3);
+}
+html.ifinmail-shell .ifinmail-health > .ifinmail-page-header { margin-bottom: 0; }
+html.ifinmail-shell .ifinmail-hbanner {
+    display: flex;
+    gap: var(--ifinmail-space-3);
+    align-items: flex-start;
+    padding: var(--ifinmail-space-3) var(--ifinmail-space-4);
+    border: 1px solid var(--ifinmail-border);
+    border-radius: var(--ifinmail-radius);
+    background: var(--ifinmail-surface);
+}
+html.ifinmail-shell .ifinmail-hbanner > svg { flex: none; width: 20px; height: 20px; margin-top: 2px; }
+html.ifinmail-shell .ifinmail-hbanner__headline { margin: 0; font-weight: var(--ifinmail-font-weight-semibold); }
+html.ifinmail-shell .ifinmail-hbanner__next { margin: 2px 0 0; color: var(--ifinmail-text-secondary); }
+html.ifinmail-shell .ifinmail-hbanner a { color: var(--ifinmail-primary); }
+html.ifinmail-shell .ifinmail-hbanner--danger { background: var(--ifinmail-color-danger-tint); border-color: var(--ifinmail-color-danger); }
+html.ifinmail-shell .ifinmail-hbanner--danger > svg,
+html.ifinmail-shell .ifinmail-hbanner--danger .ifinmail-hbanner__headline { color: var(--ifinmail-color-danger-text); }
+html.ifinmail-shell .ifinmail-hbanner--warning { background: var(--ifinmail-color-warning-tint); border-color: var(--ifinmail-color-warning); }
+html.ifinmail-shell .ifinmail-hbanner--warning > svg,
+html.ifinmail-shell .ifinmail-hbanner--warning .ifinmail-hbanner__headline { color: var(--ifinmail-color-warning-text); }
+html.ifinmail-shell .ifinmail-hbanner--ok { background: var(--ifinmail-color-success-tint); border-color: var(--ifinmail-color-success); }
+html.ifinmail-shell .ifinmail-hbanner--ok > svg,
+html.ifinmail-shell .ifinmail-hbanner--ok .ifinmail-hbanner__headline { color: var(--ifinmail-color-success-text); }
+
+html.ifinmail-shell .ifinmail-hgroups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ifinmail-space-2);
+}
+html.ifinmail-shell .ifinmail-hgroup {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 var(--ifinmail-space-3);
+    height: 32px;
+    border: 1px solid var(--ifinmail-border);
+    border-radius: var(--ifinmail-radius);
+    background: var(--ifinmail-bg);
+    color: var(--ifinmail-text-secondary);
+    font-size: var(--ifinmail-font-size-body);
+    font-weight: var(--ifinmail-font-weight-medium);
+    text-decoration: none;
+}
+html.ifinmail-shell .ifinmail-hgroup:hover { border-color: var(--ifinmail-primary); color: var(--ifinmail-text); }
+html.ifinmail-shell .ifinmail-hgroup--active {
+    background: var(--ifinmail-color-primary-tint);
+    border-color: var(--ifinmail-primary);
+    color: var(--ifinmail-primary);
+}
+
+html.ifinmail-shell .ifinmail-hc-list {
+    list-style: none;
+    margin: var(--ifinmail-space-3) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-3);
+}
+html.ifinmail-shell .ifinmail-hc {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-2);
+    padding: var(--ifinmail-space-3) var(--ifinmail-space-4);
+    background: var(--ifinmail-bg);
+    border: 1px solid var(--ifinmail-border);
+    border-radius: var(--ifinmail-radius);
+    scroll-margin-top: var(--ifinmail-space-6, 1.5rem);
+}
+html.ifinmail-shell .ifinmail-hc:target { border-color: var(--ifinmail-primary); }
+html.ifinmail-shell .ifinmail-hc__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ifinmail-space-2);
+}
+html.ifinmail-shell .ifinmail-hc__title {
+    margin: 0;
+    font-size: var(--ifinmail-font-size-body-large);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    overflow-wrap: anywhere;
+}
+html.ifinmail-shell .ifinmail-hc__group {
+    font-size: var(--ifinmail-font-size-body-small);
+    color: var(--ifinmail-text-muted);
+    margin-right: auto;
+}
+html.ifinmail-shell .ifinmail-hc__summary { margin: 0; overflow-wrap: anywhere; }
+html.ifinmail-shell .ifinmail-hc__fix {
+    margin: 0;
+    padding: var(--ifinmail-space-2) var(--ifinmail-space-3);
+    background: var(--ifinmail-surface);
+    border: 1px solid var(--ifinmail-border-light);
+    border-radius: var(--ifinmail-radius);
+    color: var(--ifinmail-text-secondary);
+    overflow-wrap: anywhere;
+}
+html.ifinmail-shell .ifinmail-hc__fix .ifinmail-overline { display: block; margin-bottom: 2px; }
+html.ifinmail-shell .ifinmail-hc__values {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-2);
+}
+html.ifinmail-shell .ifinmail-hc__values > div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
+    gap: var(--ifinmail-space-3);
+    align-items: center;
+}
+html.ifinmail-shell .ifinmail-hc__values dt { color: var(--ifinmail-text-secondary); font-size: var(--ifinmail-font-size-body); }
+html.ifinmail-shell .ifinmail-hc__values dd {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--ifinmail-space-2);
+    min-width: 0;
+}
+html.ifinmail-shell .ifinmail-hc__values code {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 6px 10px;
+    background: var(--ifinmail-surface);
+    border: 1px solid var(--ifinmail-border-light);
+    border-radius: var(--ifinmail-radius);
+    font-size: var(--ifinmail-font-size-code);
+    overflow-wrap: anywhere;
+}
+html.ifinmail-shell .ifinmail-hc__copy {
+    flex: none;
+    padding: 4px 10px;
+    border: 1px solid var(--ifinmail-border);
+    border-radius: var(--ifinmail-radius);
+    background: var(--ifinmail-bg);
+    color: var(--ifinmail-text-secondary);
+    font: inherit;
+    font-size: var(--ifinmail-font-size-body-small);
+    cursor: pointer;
+}
+html.ifinmail-shell .ifinmail-hc__actions { margin: 0; display: flex; flex-wrap: wrap; gap: var(--ifinmail-space-2); }
+html.ifinmail-shell .ifinmail-hc--compact { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: var(--ifinmail-space-2) var(--ifinmail-space-3); padding: var(--ifinmail-space-2) var(--ifinmail-space-3); }
+html.ifinmail-shell .ifinmail-hc--compact .ifinmail-hc__summary { flex: 1 1 14rem; color: var(--ifinmail-text-secondary); font-size: var(--ifinmail-font-size-body); }
+html.ifinmail-shell .ifinmail-hc-list--compact { gap: var(--ifinmail-space-2); }
+@media (max-width: 767px) {
+    html.ifinmail-shell .ifinmail-hbanner { border-left: 0; border-right: 0; border-radius: 0; }
+    html.ifinmail-shell .ifinmail-hc { border-left: 0; border-right: 0; border-radius: 0; }
+    html.ifinmail-shell .ifinmail-hc__values > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+html.ifinmail-shell .ifinmail-health .ifinmail-health-section { margin-bottom: 0; }
+
+@media (max-width: 767px) {
+    html.ifinmail-shell .ifinmail-assistant-rail,
+    html.ifinmail-shell .ifinmail-assistant-msg,
+    html.ifinmail-shell .ifinmail-assistant-proposal,
+    html.ifinmail-shell .ifinmail-assistant-working,
+    html.ifinmail-shell .ifinmail-assistant-start,
+    html.ifinmail-shell .ifinmail-assistant-suggestion,
+    html.ifinmail-shell .ifinmail-logs-table,
+    html.ifinmail-shell .ifinmail-logs-top {
+        border-left: 0;
+        border-right: 0;
+        border-radius: 0;
+    }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Logs report: label and figure pairs in a responsive grid of panels
+   --------------------------------------------------------------------------------------------- */
+html.ifinmail-shell .ifinmail-report__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    gap: var(--ifinmail-space-4);
+    margin-top: var(--ifinmail-space-4);
+}
+html.ifinmail-shell .ifinmail-report__facts { margin: 0; }
+html.ifinmail-shell .ifinmail-report__facts > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ifinmail-space-3);
+    padding: var(--ifinmail-space-1) 0;
+    border-top: 1px solid var(--ifinmail-border);
+    font-size: var(--ifinmail-font-size-body);
+}
+html.ifinmail-shell .ifinmail-report__facts > div:first-child { border-top: 0; }
+html.ifinmail-shell .ifinmail-report__facts dt { color: var(--ifinmail-text-secondary); }
+html.ifinmail-shell .ifinmail-report__facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 767px) {
+    html.ifinmail-shell .ifinmail-report__grid { grid-template-columns: 1fr; }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Mail trace: one message as a vertical timeline
+   --------------------------------------------------------------------------------------------- */
+html.ifinmail-shell .ifinmail-trace {
+    list-style: none;
+    margin: var(--ifinmail-space-3) 0 0;
+    padding: 0 0 0 var(--ifinmail-space-4);
+    border-left: 2px solid var(--ifinmail-border);
+}
+html.ifinmail-shell .ifinmail-trace__step {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ifinmail-space-1) var(--ifinmail-space-3);
+    padding: var(--ifinmail-space-1) 0;
+    font-size: var(--ifinmail-font-size-body);
+}
+html.ifinmail-shell .ifinmail-trace__step::before {
+    content: '';
+    position: absolute;
+    left: calc(-1 * var(--ifinmail-space-4) - 5px);
+    top: 0.65em;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ifinmail-primary);
+}
+html.ifinmail-shell .ifinmail-trace__step--ok::before { background: var(--ifinmail-color-success); }
+html.ifinmail-shell .ifinmail-trace__step--warning::before { background: var(--ifinmail-color-warning); }
+html.ifinmail-shell .ifinmail-trace__step--error::before { background: var(--ifinmail-color-danger); }
+html.ifinmail-shell .ifinmail-trace__time { color: var(--ifinmail-text-secondary); }
+
+/* ---------------------------------------------------------------------------------------------
+   Passkeys: the status line under the buttons, and the sign-in alternative on the login card
+   --------------------------------------------------------------------------------------------- */
+html.ifinmail-shell .ifinmail-passkey-status {
+    margin: var(--ifinmail-space-2) 0 0;
+    font-size: var(--ifinmail-font-size-body);
+    color: var(--ifinmail-text-secondary);
+}
+html.ifinmail-shell .ifinmail-passkey-status--error { color: var(--ifinmail-color-danger); }
+html.ifinmail-shell .ifinmail-login-passkey { margin-top: var(--ifinmail-space-3); }
+
+/* ─── Profile photo (Account) and photo avatars ─── */
+html.ifinmail-shell .ifinmail-avatar--photo {
+    padding: 0;
+    overflow: hidden;
+    background: var(--ifinmail-color-surface-2, var(--ifinmail-surface-container));
+}
+
+html.ifinmail-shell .ifinmail-avatar--photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+html.ifinmail-shell .ifinmail-photo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-4);
+    margin-top: var(--ifinmail-space-4);
+}
+
+/* The display rules below would otherwise win over the hidden attribute the script toggles. */
+html.ifinmail-shell .ifinmail-photo [hidden] {
+    display: none;
+}
+
+html.ifinmail-shell .ifinmail-photo__stage {
+    display: flex;
+    align-items: center;
+    gap: var(--ifinmail-space-5);
+    flex-wrap: wrap;
+}
+
+html.ifinmail-shell .ifinmail-photo__frame {
+    width: 120px;
+    height: 120px;
+    border-radius: var(--ifinmail-radius-full);
+    overflow: hidden;
+    background: var(--ifinmail-color-primary-tint);
+    border: 1px solid var(--ifinmail-color-border-light);
+    display: grid;
+    place-items: center;
+    flex: none;
+}
+
+html.ifinmail-shell .ifinmail-photo__current,
+html.ifinmail-shell .ifinmail-photo__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+html.ifinmail-shell .ifinmail-photo__canvas {
+    cursor: grab;
+    touch-action: none;
+}
+
+html.ifinmail-shell .ifinmail-photo__canvas:active {
+    cursor: grabbing;
+}
+
+html.ifinmail-shell .ifinmail-photo__canvas:focus-visible {
+    outline: 2px solid var(--ifinmail-color-primary);
+    outline-offset: -2px;
+}
+
+html.ifinmail-shell .ifinmail-photo__initial {
+    font-size: var(--ifinmail-font-size-3xl);
+    font-weight: var(--ifinmail-font-weight-semibold);
+    color: var(--ifinmail-color-primary);
+}
+
+html.ifinmail-shell .ifinmail-photo__controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ifinmail-space-3);
+    min-width: 0;
+    flex: 1 1 240px;
+}
+
+html.ifinmail-shell .ifinmail-photo__choose {
+    align-self: flex-start;
+    cursor: pointer;
+}
+
+html.ifinmail-shell .ifinmail-photo__zoom {
+    display: flex;
+    align-items: center;
+    gap: var(--ifinmail-space-3);
+}
+
+html.ifinmail-shell .ifinmail-photo__zoom input[type="range"] {
+    flex: 1 1 auto;
+    max-width: 240px;
+    accent-color: var(--ifinmail-color-primary);
+}
+
+html.ifinmail-shell .ifinmail-photo__hint--error {
+    color: var(--ifinmail-color-danger);
+}
+
+/* ─── Phone: auth, registration, setup and error pages fit the viewport ───
+   Older rules (ifinmail-admin.css, ifinmail-components.css) forced both the page and the card to
+   100dvh with !important, so the card filled the screen and whatever followed it (the "Back to
+   sign in" link, a footer link) landed below the fold: a scrollbar on a page with room to spare,
+   and that link without any side padding. Here the page is exactly one viewport tall, the card is
+   only as tall as its content, and the pair is centred; a longer page simply scrolls. */
+@media (max-width: 767px) {
+    html.ifinmail-shell .ifinmail-login,
+    html.ifinmail-shell .ifinmail-reg {
+        min-height: 100vh !important;
+        min-height: 100dvh !important;
+        height: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: stretch !important;
+        gap: 0 !important;
+        padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
+            env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0) !important;
+        box-sizing: border-box !important;
+        overflow: visible !important;
+    }
+
+    html.ifinmail-shell .ifinmail-login-card,
+    html.ifinmail-shell .ifinmail-reg-card {
+        min-height: 0 !important;
+        flex: 0 0 auto !important;
+        justify-content: flex-start !important;
+        padding: var(--ifinmail-space-6) var(--ifinmail-space-4) !important;
+    }
+
+    /* Outside the card (sign-in): the link brings its own gutter. */
+    html.ifinmail-shell .ifinmail-login-card__register {
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 var(--ifinmail-space-4) var(--ifinmail-space-6) !important;
+        text-align: center;
+    }
+
+    /* Registration: the same link sits inside the card on some steps (the card's padding is
+       the gutter) and under it on others (it needs its own). */
+    html.ifinmail-shell .ifinmail-reg-card__footer-link {
+        width: auto !important;
+        max-width: none !important;
+        margin: var(--ifinmail-space-4) 0 0 !important;
+        padding: 0 !important;
+        text-align: center;
+    }
+
+    html.ifinmail-shell .ifinmail-reg > .ifinmail-reg-card__footer-link {
+        margin: 0 !important;
+        padding: 0 var(--ifinmail-space-4) var(--ifinmail-space-6) !important;
+    }
+
+    /* The header block of an auth card is centred: wordmark, title, subtitle, terms line and
+       step counter share one axis; labels, fields and buttons below it fill the width. */
+    html.ifinmail-shell .ifinmail-login-card__brand,
+    html.ifinmail-shell .ifinmail-login-card__title,
+    html.ifinmail-shell .ifinmail-login-card__subtitle,
+    html.ifinmail-shell .ifinmail-login-card__terms,
+    html.ifinmail-shell .ifinmail-reg-card__title,
+    html.ifinmail-shell .ifinmail-reg-card__subtitle,
+    html.ifinmail-shell .ifinmail-reg-stepper__counter {
+        text-align: center !important;
+    }
+
+    html.ifinmail-shell .ifinmail-login-card__brand,
+    html.ifinmail-shell .ifinmail-login-card__brand--lockup,
+    html.ifinmail-shell .ifinmail-login-card__brand--name {
+        justify-content: center;
+    }
+
+    html.ifinmail-shell .ifinmail-error-page .ifinmail-error-page {
+        align-items: center;
+        text-align: center;
+        padding: var(--ifinmail-space-6) var(--ifinmail-space-4);
+    }
+
+    html.ifinmail-shell .ifinmail-error-page .ifinmail-error-actions {
+        align-self: stretch;
+    }
+}
+
+/* Error pages, every width: the class sits on <body> and on the block inside it, and both used
+   to add their own padding and min-height, so the page was 64px taller than the screen and its
+   content hung near the top. The body is plain; the inner block is exactly one viewport and
+   centres its content. */
+html.ifinmail-shell body.ifinmail-error-page {
+    min-height: 0;
+    padding: 0;
+    display: block;
+}
+
+html.ifinmail-shell .ifinmail-error-page .ifinmail-error-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    justify-content: center;
+}
+
+/* ─── Boxes that carried text with no inner padding ─── */
+/* A session row is a bordered, tinted box; its base rule only had vertical padding, so
+   "This device" sat on the border (User management → Real-time sessions). */
+html.ifinmail-shell .ifinmail-session-item {
+    padding: var(--ifinmail-space-2) var(--ifinmail-space-3);
+}
+
+/* Phone: panels run edge to edge and bring their own padding, so text placed straight in the
+   page (a note under a table, the update-check line on System health) needs its own gutter. */
+@media (max-width: 767px) {
+    html.ifinmail-shell .ifinmail-admin-page > p,
+    html.ifinmail-shell .ifinmail-admin-page > .ifinmail-help-text,
+    html.ifinmail-shell .ifinmail-admin-page > small {
+        margin-left: var(--ifinmail-space-4);
+        margin-right: var(--ifinmail-space-4);
+    }
+
+    html.ifinmail-shell .ifinmail-health-updates {
+        padding-left: var(--ifinmail-space-4);
+        padding-right: var(--ifinmail-space-4);
+    }
+}
+
+/* Phone: an empty-table message lives in a cell that spans the whole (wider than the screen)
+   table, so it was centred off screen and clipped ("No keys yet. Create one above for the first
+   integrati"). Pin it to the visible width of the scrolling container instead. */
+@media (max-width: 767px) {
+    html.ifinmail-shell td.ifinmail-admin-table-empty > .ifinmail-empty-state {
+        position: sticky;
+        left: var(--ifinmail-space-4);
+        box-sizing: border-box;
+        /* the cell already has its own side padding */
+        width: calc(100vw - 2 * var(--ifinmail-space-4));
+        max-width: 100%;
+        white-space: normal;
+    }
+}
+
+/* Recovery codes shown once on the Passkeys page: a printable grid, never wider than the card. */
+html.ifinmail-shell .ifinmail-recovery-codes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+    gap: var(--ifinmail-space-2);
+    margin: var(--ifinmail-space-3) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+html.ifinmail-shell .ifinmail-recovery-codes li {
+    padding: var(--ifinmail-space-2) var(--ifinmail-space-3);
+    border: 1px solid var(--ifinmail-color-border-light);
+    border-radius: var(--ifinmail-radius);
+    background: var(--ifinmail-color-surface-2);
+    font-size: var(--ifinmail-font-size-body);
+    user-select: all;
+}
+
+/* ─── Outgoing mail delivery panel (dashboard and report) ─── */
+html.ifinmail-shell .ifinmail-delivery__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ifinmail-space-3);
+}
+
+html.ifinmail-shell .ifinmail-delivery__verdict {
+    margin: var(--ifinmail-space-1) 0 var(--ifinmail-space-3);
+    color: var(--ifinmail-color-text-secondary);
+}
+
+html.ifinmail-shell .ifinmail-delivery--bad {
+    border-left: 3px solid var(--ifinmail-color-danger);
+}
+
+html.ifinmail-shell .ifinmail-delivery--watch {
+    border-left: 3px solid var(--ifinmail-color-warning, var(--ifinmail-color-primary));
+}
+
+html.ifinmail-shell .ifinmail-delivery__sub {
+    margin: var(--ifinmail-space-5) 0 var(--ifinmail-space-2);
+    font-size: var(--ifinmail-font-size-body);
+    font-weight: var(--ifinmail-font-weight-semibold);
+}
+
+html.ifinmail-shell .ifinmail-delivery__top {
+    margin: var(--ifinmail-space-3) 0 0;
+}
+
+html.ifinmail-shell .ifinmail-delivery .ifinmail-help-text {
+    margin-top: var(--ifinmail-space-3);
+}
+
+/* Spam Filtering chart: each bar is the hour's volume, its red part the share caught */
+html.ifinmail-shell .ifinmail-chart-bars--share span {
+    position: relative;
+    background: var(--ifinmail-color-primary);
+}
+html.ifinmail-shell .ifinmail-chart-bars--share span i {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: var(--caught, 0%);
+    background: var(--ifinmail-color-danger);
+}

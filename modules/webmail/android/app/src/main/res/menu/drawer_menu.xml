@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item android:id="@+id/nav_inbox" android:icon="@drawable/ic_ifinmail_logo" android:title="Inbox" android:checked="true"/>
+        <item android:id="@+id/nav_starred" android:icon="@drawable/ic_star_outline" android:title="Starred"/>
+        <item android:id="@+id/nav_snoozed" android:icon="@drawable/ic_notifications" android:title="Snoozed"/>
+        <item android:id="@+id/nav_sent" android:icon="@drawable/ic_send" android:title="Sent"/>
+        <item android:id="@+id/nav_drafts" android:icon="@drawable/ic_signature" android:title="Drafts"/>
+        <item android:id="@+id/nav_scheduled" android:icon="@drawable/ic_notifications" android:title="Scheduled"/>
+        <item android:id="@+id/nav_spam" android:icon="@drawable/ic_shield" android:title="Spam"/>
+        <item android:id="@+id/nav_trash" android:icon="@drawable/ic_delete" android:title="Trash"/>
+    </group>
+    <item android:title="Folders">
+        <menu>
+            <item android:id="@+id/nav_folder_all" android:icon="@drawable/ic_folder" android:title="All Mail"/>
+            <item android:id="@+id/nav_folder_work" android:icon="@drawable/ic_folder" android:title="Work"/>
+            <item android:id="@+id/nav_folder_personal" android:icon="@drawable/ic_folder" android:title="Personal"/>
+            <item android:id="@+id/nav_folder_receipts" android:icon="@drawable/ic_folder" android:title="Receipts"/>
+            <item android:id="@+id/nav_create_folder" android:icon="@drawable/ic_add" android:title="Create new folder"/>
+        </menu>
+    </item>
+    <group android:checkableBehavior="none">
+        <item android:id="@+id/nav_settings" android:icon="@drawable/ic_settings" android:title="Settings"/>
+        <item android:id="@+id/nav_help" android:icon="@drawable/ic_help" android:title="Help &amp; feedback"/>
+    </group>
+</menu>

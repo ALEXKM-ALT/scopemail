@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load i18n %}{% load static %}
+
+{% block title %}{% blocktrans trimmed with name=brand.name %}Sign In — {{ name }}{% endblocktrans %}{% endblock %}
+
+{% block body_layout %}
+<main class="ifinmail-login">
+
+  <div class="ifinmail-login-card ifinmail-fade-in">
+    {% include "includes/card_brand.html" %}
+
+    <h1 class="ifinmail-login-card__title">{% trans 'Welcome back' %}</h1>
+    <p class="ifinmail-login-card__subtitle">{% trans 'Sign in to your account' %}</p>
+
+    {% if error %}
+      <div class="ifinmail-login-error">{{ error }}</div>
+    {% endif %}
+
+    {% if mailbox_notice %}
+      <div class="ifinmail-login-notice" role="status">
+        <strong>{% blocktrans %}{{ mailbox_address }} is a mailbox.{% endblocktrans %}</strong>
+        <span>{% trans 'Your password is correct, but this page is only for server administrators. Add the mailbox to your email app with:' %}</span>
+        <ul>
+          <li>{% trans 'Incoming (IMAP)' %}: <code>{{ mail_host }}</code>, {% trans 'port' %} 993, SSL/TLS</li>
+          <li>{% trans 'Outgoing (SMTP)' %}: <code>{{ mail_host }}</code>, {% trans 'port' %} 587, STARTTLS</li>
+          <li>{% trans 'Username: your full email address' %}</li>
+        </ul>
+      </div>
+    {% endif %}
+
+    {% if inactive %}
+      <div class="ifinmail-login-inactive">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        {% if resent %}
+          <span>{% blocktrans %}Verification email resent to {{ resent_email }}.{% endblocktrans %}</span>
+        {% else %}
+          <span>{% trans "Didn't receive the verification email?" %}</span>
+          <form method="post" action="{% url 'accounts:login' %}" class="ifinmail-inline">
+            {% csrf_token %}
+            <input type="hidden" name="resend" value="1">
+            <input type="hidden" name="email" value="{{ inactive_email }}">
+            <button type="submit" class="ifinmail-login-inactive__link">{% trans 'Resend' %}</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if first_signin_email %}
+    <div class="ifinmail-login-firstrun" role="note">
+      <p><strong>{% trans 'First sign-in' %}</strong></p>
+      <p>{% blocktrans trimmed %}Sign in as <code>{{ first_signin_email }}</code> with the password the installer printed at the end of setup. To see it again, run on the server:{% endblocktrans %}</p>
+      <p><code>sudo grep DJANGO_SUPERUSER_PASSWORD {% if install_dir %}{{ install_dir }}/{% endif %}provisioning/.env</code></p>
+      <p>{% if not install_dir %}{% blocktrans with name=brand.name %}Run it in the directory {{ name }} was installed in.{% endblocktrans %} {% endif %}{% trans 'You will choose your own password right after signing in.' %}</p>
+    </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'accounts:login' %}" class="ifinmail-login-form ifinmail-form-submit">
+      {% csrf_token %}
+
+      <div class="ifinmail-login-form__group">
+        <label class="ifinmail-login-form__label" for="email">{% trans 'Email' %}</label>
+        <input type="email" name="email" id="email" class="ifinmail-login-form__input" required autofocus autocomplete="email" placeholder="you@example.com"{% if first_signin_email %} value="{{ first_signin_email }}"{% endif %}>
+      </div>
+
+      <div class="ifinmail-login-form__group">
+        <div class="ifinmail-login-form__label-row">
+          <label class="ifinmail-login-form__label" for="password">{% trans 'Password' %}</label>
+          <a href="{% url 'accounts:password_reset' %}" class="ifinmail-login-form__forgot">{% trans 'Forgot password?' %}</a>
+        </div>
+        <input type="password" name="password" id="password" class="ifinmail-login-form__input" required autocomplete="current-password" placeholder="Enter your password">
+      </div>
+
+      <div class="ifinmail-login-form__checkbox-row">
+        <label class="ifinmail-login-form__checkbox-label">
+          <input type="checkbox" name="remember" id="remember" class="ifinmail-login-form__checkbox">
+          <span>{% trans 'Remember me' %}</span>
+        </label>
+      </div>
+
+      <button type="submit" class="ifinmail-btn ifinmail-btn--primary ifinmail-btn--full ifinmail-login-form__submit" id="submit-btn">
+        <span class="ifinmail-btn__spinner"></span>
+        <span class="ifinmail-btn__text">{% trans 'Sign In' %}</span>
+      </button>
+    </form>
+
+    <div class="ifinmail-login-passkey">
+      <button type="button" class="ifinmail-btn ifinmail-btn--outline ifinmail-btn--full" hidden data-passkey-signin
+              data-options="{% url 'accounts:passkey_login_options' %}"
+              data-verify="{% url 'accounts:passkey_login_verify' %}"
+              data-next="{{ request.GET.next }}" data-status="#passkey-status">{% trans 'Sign in with a passkey' %}</button>
+      <p class="ifinmail-passkey-status" id="passkey-status" role="status" hidden></p>
+      <p class="ifinmail-login-card__subtitle"><a href="{% url 'accounts:recovery_login' %}">{% trans 'Lost your passkey? Use a recovery code' %}</a></p>
+    </div>
+
+    <p class="ifinmail-login-card__terms">
+      {% if site_pages.terms and site_pages.privacy %}{% trans "By signing in, you agree to our" %} <a href="{% url 'terms' %}">{% trans 'Terms of Service' %}</a> {% trans 'and' %} <a href="{% url 'privacy' %}">{% trans 'Privacy Policy' %}</a>.{% endif %}
+    </p>
+  </div>
+
+  {% if registration_open %}
+  <p class="ifinmail-login-card__register">
+    {% trans "Don't have an account?" %} <a href="{% url 'accounts:reg_profile' %}">{% trans 'Create account' %}</a>
+  </p>
+  {% endif %}
+
+</main>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/ifinmail-login.js' %}"></script>
+<script src="{% static 'js/ifinmail-passkeys.js' %}"></script>
+{% endblock %}

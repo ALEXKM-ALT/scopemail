@@ -1,0 +1,143 @@
+{% extends "site/base.html" %}
+{% load i18n %}
+
+{% block page_title %}{% trans 'Documentation' %}{% endblock %}
+{% block meta_description %}{% trans 'Requirements, installation, first setup, daily operation, backups, plugins and troubleshooting.' %}{% endblock %}
+
+{% block content %}
+<section class="ifinmail-site-pagehead">
+    <div class="ifinmail-site-wrap ifinmail-site-wrap--page">
+        <p class="ifinmail-site-overline">{% trans 'Documentation' %}</p>
+        <h1>{% trans 'Install it, set it up, keep it running.' %}</h1>
+        <p class="ifinmail-site-lede">{% trans 'The essentials on one page. The repository README holds the full reference.' %}</p>
+    </div>
+</section>
+
+<div class="ifinmail-site-wrap ifinmail-site-wrap--page ifinmail-site-docs">
+    <nav class="ifinmail-site-toc" aria-label="{% trans 'On this page' %}">
+        <p class="ifinmail-site-overline">{% trans 'On this page' %}</p>
+        <ul>
+            <li><a href="#requirements">{% trans 'Requirements' %}</a></li>
+            <li><a href="#install">{% trans 'Install' %}</a></li>
+            <li><a href="#setup">{% trans 'First setup' %}</a></li>
+            <li><a href="#dns">{% trans 'DNS and delegation' %}</a></li>
+            <li><a href="#operate">{% trans 'Daily operation' %}</a></li>
+            <li><a href="#backups">{% trans 'Backups' %}</a></li>
+            <li><a href="#api">{% trans 'API' %}</a></li>
+            <li><a href="#extend">{% trans 'Plugins and assistant' %}</a></li>
+            <li><a href="#troubleshooting">{% trans 'Troubleshooting' %}</a></li>
+        </ul>
+    </nav>
+
+    <article class="ifinmail-site-prose">
+        <h2 id="requirements">{% trans 'Requirements' %}</h2>
+        <ul>
+            <li>{% trans 'A domain name you control.' %}</li>
+            <li>{% trans 'A server running Ubuntu 22.04 or newer, or Debian 12, with a public IPv4 address and about 2 GB of memory.' %}</li>
+            <li>{% trans 'Outbound and inbound port 25 open. Many providers block it by default; ask them to unblock it.' %}</li>
+        </ul>
+
+        <h2 id="install">{% trans 'Install' %}</h2>
+        <p>{% trans 'On the server, as root or with sudo, run the installer. It installs Docker, fetches the platform, asks for your domain and administrator email, and starts every service.' %}</p>
+        <pre tabindex="0"><code>{{ install_command }}</code></pre>
+        <p>{% trans 'To run it without questions, set the domain and email first:' %}</p>
+        <pre tabindex="0"><code>export DOMAIN=example.com ADMIN_EMAIL=admin@example.com
+{{ install_command }} -s -- --non-interactive</code></pre>
+        <p>{% trans 'Cloud providers that support cloud-init can use the cloud-init file in the repository instead.' %}</p>
+
+        <h2 id="setup">{% trans 'First setup' %}</h2>
+        <p>{% url 'accounts:login' as login_path %}{% blocktrans trimmed %}Open the console at {{ site_origin }}{{ login_path }} and sign in with the administrator email and the password printed by the installer. You are asked to choose a new password, then taken through the setup wizard:{% endblocktrans %}</p>
+        <ol>
+            <li>{% trans 'Domain: confirm the domain. Its DKIM key and the postmaster and abuse aliases are created.' %}</li>
+            <li>{% trans 'DNS: connect a DNS provider to publish the records, or copy them to where the domain is hosted.' %}</li>
+            <li>{% trans 'Account: create your own mailbox and administrator login.' %}</li>
+        </ol>
+        <p>{% trans 'System health then shows what is left to do.' %}</p>
+
+        <h2 id="dns">{% trans 'DNS and delegation' %}</h2>
+        <p>{% trans 'By default this server answers DNS for your domains. At your registrar, set the domain’s nameservers to ns1 and ns2 of the mail host and add them as glue records pointing at the server address. The console shows exactly what is missing and re-checks live. Once the zone is delegated, add the DS record it shows to switch DNSSEC on.' %}</p>
+        <p>{% trans 'If you keep DNS elsewhere, connect Cloudflare, Porkbun or DigitalOcean from the domain’s page, or mark it as external and add the listed records by hand.' %}</p>
+        <p>{% trans 'Ask your server provider to set the reverse DNS (PTR) of the address to the mail hostname. Many receivers check it.' %}</p>
+
+        <h2 id="operate">{% trans 'Daily operation' %}</h2>
+        <p>{% trans 'Run these on the server from the install directory.' %}</p>
+        <pre tabindex="0"><code>sudo make version     # installed version and the latest release
+sudo make update      # update to the latest release
+sudo make rollback    # return to the version before the last update
+sudo make health      # run the health checks
+sudo make backup      # run a full backup now</code></pre>
+        <p>{% trans 'An update snapshots the database first and rolls itself back if the new console is not healthy within five minutes. Mail, DNSSEC keys and certificates live in volumes that every version shares.' %}</p>
+
+        <h2 id="backups">{% trans 'Backups' %}</h2>
+        <p>{% trans 'A daily encrypted backup is scheduled by the installer. By default it stays on the same disk, so do two more things:' %}</p>
+        <ul>
+            <li>{% trans 'Set an off-site target (any machine you reach over SSH) and run the offsite check. Every backup is then copied and compared by hash.' %}</li>
+            <li>{% trans 'Export the backup key once, store it away from the server, and delete it from the server. System health confirms the key can open the newest backup.' %}</li>
+        </ul>
+
+        <h2 id="api">{% trans 'API' %}</h2>
+        <p>{% trans 'Programs can manage mailboxes, aliases and domains over a versioned HTTP API. An administrator creates a key under Settings, then API keys: a key that is safe to log, and a secret that is shown once. Scopes can never exceed what the administrator holds.' %}</p>
+        <pre tabindex="0"><code>curl -u ifm_KEY:ifs_SECRET {{ site_origin }}/api/v1/mailboxes
+
+curl -u ifm_KEY:ifs_SECRET -X POST {{ site_origin }}/api/v1/mailboxes \
+  -H "Content-Type: application/json" \
+  -d '{"address": "ana@example.com", "password": "a long passphrase"}'</code></pre>
+        <ul>
+            <li>{% trans 'The contract is at /api/v1/openapi.json, and /api/lists the versions this server speaks.' %}</li>
+            <li>{% trans 'Within version 1 only additions are made. A breaking change is a new version beside it.' %}</li>
+            <li>{% trans 'Lists are paged with limit and offset. Errors are JSON with a detail message. A key has a calls-per-minute limit and answers 429 with Retry-After when it is exceeded.' %}</li>
+            <li>{% trans 'Logins with console access cannot be changed through the API, and domains cannot be removed through it.' %}</li>
+            <li>{% trans 'To send mail, create a key with the mail.send scope and the addresses it may send as, then POST /api/v1/messages with from, to, subject and text or html. A 202 answer means the server accepted the message for delivery. Send an Idempotency-Key header so a retry never sends twice.' %}</li>
+            <li>{% trans 'For tests, install the Developer sandbox plugin and create a key marked as a sandbox key: everything it sends is checked like real mail and kept on the server instead of being delivered. Read it back with GET /api/v1/sandbox/messages.' %}</li>
+            <li>{% trans 'With the Delivery events plugin, POST /api/v1/webhooks registers an address for message.queued, message.delivered, message.deferred and message.bounced events about the mail your key sends, and message.opened and message.clicked for campaigns with tracking (a person’s first open, and the first click of each link). Each event is signed (X-Ifinmail-Signature, HMAC-SHA256 of the timestamp and body with the webhook’s secret) and carries an id to deduplicate on; failures are retried for about two days.' %}</li>
+            <li>{% trans 'With the Agent inboxes plugin, a key with the agents.manage scope creates a real address for an AI agent (POST /api/v1/inboxes), reads its mail back, gets the one-time code or sign-in link already found (…/messages/{uid}/code), and can wait for the next message (…/wait). It reaches only the inboxes it created, and they expire on their own.' %}</li>
+            <li>{% trans 'With the Inbox webhooks plugin, a webhook can also watch mailboxes: each message that arrives becomes a signed message.received event within about 30 seconds, with the one-time code or sign-in link already found. A key may watch the agent inboxes it created; other mailboxes need mail.manage or an administrator.' %}</li>
+            <li>{% trans 'With the Injection shield plugin, every message an agent reads through the API or a webhook carries a risk score, the reasons (hidden text, invisible characters, instructions aimed at an AI) and safe_text, the message as a person sees it. Agents should read safe_text. “Hold” keeps high-risk mail from agents altogether.' %}</li>
+            <li>{% trans 'With the Human approval plugin, a message from an agent (or any key) can be held for a person: POST /api/v1/messages then answers "status": "pending_approval" with an id to poll at GET /api/v1/approvals/{id}. Administrators decide in the console or with a mail.manage key; a key never approves its own mail.' %}</li>
+            <li>{% trans 'With the Sender compliance plugin, addresses that do not exist, people who unsubscribed and addresses your application adds (POST /api/v1/suppressions) are left out of API mail; send bulk mail with "unsubscribe": true to add one-click unsubscribe headers (RFC 8058); and a key whose mail bounces too much is paused before the providers block the server.' %}</li>
+            <li>{% trans 'Marketing is built in. With a key that has the marketing.send scope, POST /api/v1/campaigns sends one message to a list, one email each, over time: merge tags such as {{first_name|friend}}, your postal address and a personal one-click unsubscribe link in every email, and a pace and daily ceiling that grow from a low start. Unsubscribing stops marketing mail only, so the same person still gets receipts. An administrator sets the postal address under Marketplace, Marketing first; GET /api/v1/campaigns/{id} shows progress, and a campaign can be paused, resumed or cancelled. Keep your lists on the server with POST /api/v1/audiences and POST /api/v1/audiences/{id}/contacts, then send to one with "audience": "{id}" in the campaign instead of listing recipients. Keep a message with POST /api/v1/templates and name it with "template"; schedule a campaign with "send_at"; GET /api/v1/campaigns/{id}/report shows opens, clicks and each link (opens and clicks are counted from the html part only, and opens are an upper bound).' %}</li>
+            <li>{% trans 'With the Agent gateway plugin, AI agents connect to /mcp over the Model Context Protocol with an API key (Authorization: Bearer ifm.key.secret). They see only the tools the key’s scopes allow (inboxes, codes, sending, delivery reports), and every call keeps the same rules as the API: approvals, compliance, the outbound policy and the injection shield.' %}</li>
+            <li>{% trans 'GET /api/v1/health needs no key and is safe to poll from a monitor. The detailed health, DNS, deliverability and error-log reports need a key with the audit.view scope.' %}</li>
+            <li>{% trans 'The assistant knows the API and your keys: ask it how to connect a program, or whether your keys are set up safely.' %}</li>
+            <li>{% trans 'Rotate a key with an overlap so the integration can switch secrets without an outage. Every change is in the audit trail under the key’s name.' %}</li>
+        </ul>
+
+        <h3 id="api-python">{% trans 'Python' %}</h3>
+        <p>{% trans 'A single-file client (it needs only requests) takes care of the key, error messages, rate limits, safe retries and paging. Keep the key and secret in the environment, not in the code.' %}</p>
+        <pre tabindex="0"><code>export IFINMAIL_URL={{ site_origin }}
+export IFINMAIL_KEY=ifm_...
+export IFINMAIL_SECRET=ifs_...</code></pre>
+        <pre tabindex="0"><code>from ifinmail_client import Client, IfinmailError
+
+api = Client.from_env()
+
+for box in api.mailboxes(domain="example.com"):   # follows every page
+    print(box["address"], box["quota_bytes"])
+
+try:
+    api.create_mailbox("ana@example.com")         # invited: she sets her own password
+except IfinmailError as exc:
+    if exc.status != 409:                         # 409: it already exists
+        raise
+
+api.send("billing@example.com", ["ana@example.org"],
+         "Your invoice", text="Thank you.")      # safe to retry: sent once</code></pre>
+        {% if site.project_links %}<p>{% trans 'The client and eight runnable examples (provision mailboxes from a CSV, send mail, read the delivery report, a monitoring check for cron or Nagios) are in the repository.' %} <a href="{{ repo_url }}/tree/main/examples/python" rel="noopener">{% trans 'Python examples' %}</a></p>{% endif %}
+
+        <h2 id="extend">{% trans 'Plugins and assistant' %}</h2>
+        <p>{% trans 'The Marketplace adds capabilities, such as inbound protection, outbound sending policy, mailbox care and a compliance journal, by configuring the server for you. Each plugin page shows what it changes and whether the mail server has applied it.' %}</p>
+        <p>{% trans 'The assistant answers questions about your server from its own checks. It is off until you give it the base URL and model of any OpenAI-compatible service under Marketplace, then Assistant. It can read and draft changes; applying a change is always your click.' %}</p>
+
+        <h2 id="troubleshooting">{% trans 'Troubleshooting' %}</h2>
+        <h3>{% trans 'Port 25 is blocked' %}</h3>
+        <p>{% trans 'Ask your server provider to unblock it. Without it the server cannot receive mail from other servers.' %}</p>
+        <h3>{% trans 'The certificate was not issued' %}</h3>
+        <p>{% trans 'The mail host and every domain’s client-configuration names must resolve to this server, and port 80 must be open. Use Issue now on the certificates page after DNS has propagated.' %}</p>
+        <h3>{% trans 'Mail goes to spam' %}</h3>
+        <p>{% trans 'Fix every failing check in System health, set the reverse DNS, and send small volumes at first: a new address has no reputation yet.' %}</p>
+        <h3>{% trans 'A mail app cannot connect' %}</h3>
+        <p>{% trans 'Use the full email address as the username, the mail hostname as the server, IMAP on port 993 with TLS, and SMTP on port 587 with STARTTLS or 465 with TLS.' %}</p>
+        <p class="ifinmail-site-note"><strong>{% trans 'Still stuck?' %}</strong> {% trans 'Open an issue with what System health shows.' %} {% if site.on.contact %}<a href="{% url 'contact' %}">{% trans 'Contact' %}</a>{% endif %}</p>
+    </article>
+</div>
+{% endblock %}

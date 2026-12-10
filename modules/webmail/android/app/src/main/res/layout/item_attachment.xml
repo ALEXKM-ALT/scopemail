@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Attachment chip, used in activity_read_email.xml and activity_compose.xml -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:background="@drawable/bg_attachment_chip"
+    android:padding="10dp"
+    android:layout_marginTop="8dp"
+    android:gravity="center_vertical">
+
+    <TextView
+        android:id="@+id/tvFileTypeBadge"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="@color/ifm_pdf"
+        android:gravity="center"
+        android:text="PDF"
+        android:textColor="#FFFFFF"
+        android:textSize="9sp"
+        android:textStyle="bold"/>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="10dp"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/tvFileName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Project_Brief.pdf"
+            android:textColor="@color/ifm_text_primary"
+            android:textSize="13sp"
+            android:maxLines="1"
+            android:ellipsize="end"/>
+        <TextView
+            android:id="@+id/tvFileSize"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="1.8 MB"
+            android:textColor="@color/ifm_text_secondary"
+            android:textSize="11sp"/>
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/ivRemoveAttachment"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:src="@drawable/ic_close"
+        android:visibility="visible"/>
+
+</LinearLayout>

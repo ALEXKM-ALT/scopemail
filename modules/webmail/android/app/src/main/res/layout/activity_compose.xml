@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Screen 7/11: Compose Email -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/ifm_bg">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/ifm_surface"
+        app:navigationIcon="@drawable/ic_back"
+        app:title="Compose"
+        app:titleTextColor="@color/ifm_text_primary">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <ImageView android:id="@+id/ivSend" android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="18dp" android:src="@drawable/ic_send"/>
+            <ImageView android:id="@+id/ivMore" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_more_vert"/>
+        </LinearLayout>
+    </com.google.android.material.appbar.MaterialToolbar>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@color/ifm_surface"
+            android:padding="16dp">
+
+            <LinearLayout style="@style/ComposeFieldRow">
+                <TextView style="@style/ComposeFieldLabel" android:text="From"/>
+                <TextView
+                    android:id="@+id/tvFrom"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="alex@domain.com"
+                    android:textSize="14sp"
+                    android:textColor="@color/ifm_text_primary"/>
+                <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_chevron_right" android:rotation="90"/>
+            </LinearLayout>
+            <View style="@style/ComposeDivider"/>
+
+            <LinearLayout style="@style/ComposeFieldRow">
+                <TextView style="@style/ComposeFieldLabel" android:text="To"/>
+                <EditText
+                    android:id="@+id/etTo"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:text="maureen@example.com"
+                    android:textSize="14sp"
+                    android:inputType="textEmailAddress"/>
+                <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_add"/>
+            </LinearLayout>
+            <View style="@style/ComposeDivider"/>
+
+            <LinearLayout style="@style/ComposeFieldRow">
+                <TextView style="@style/ComposeFieldLabel" android:text="Cc"/>
+                <EditText
+                    android:id="@+id/etCc"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="team@example.com"
+                    android:textSize="14sp"
+                    android:inputType="textEmailAddress"/>
+                <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_add"/>
+            </LinearLayout>
+            <View style="@style/ComposeDivider"/>
+
+            <LinearLayout style="@style/ComposeFieldRow">
+                <TextView style="@style/ComposeFieldLabel" android:text="Subject"/>
+                <EditText
+                    android:id="@+id/etSubject"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:text="Project Brief"
+                    android:textSize="14sp"/>
+            </LinearLayout>
+            <View style="@style/ComposeDivider"/>
+
+            <EditText
+                android:id="@+id/etBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minLines="6"
+                android:layout_marginTop="12dp"
+                android:background="@null"
+                android:gravity="top"
+                android:textSize="14sp"
+                android:textColor="@color/ifm_text_primary"
+                android:text="Hi Maureen,\n\nPlease find the project brief attached. Let me know if you have any questions.\n\nRegards,\nAlex"/>
+
+            <!-- inflate item_attachment.xml for each attached file -->
+            <LinearLayout
+                android:id="@+id/composeAttachmentsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="8dp"/>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@color/ifm_surface"
+        android:padding="12dp"
+        android:gravity="center_vertical"
+        android:elevation="4dp">
+        <ImageView android:id="@+id/ivAttach" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="20dp" android:src="@drawable/ic_attach"/>
+        <ImageView android:id="@+id/ivInsertImage" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="20dp" android:src="@drawable/ic_image"/>
+        <ImageView android:id="@+id/ivInsertLink" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="20dp" android:src="@drawable/ic_link"/>
+        <ImageView android:id="@+id/ivFormatText" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_format_text"/>
+        <Space android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1"/>
+        <ImageView android:id="@+id/ivMoreOptions" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_more_vert"/>
+    </LinearLayout>
+
+</LinearLayout>

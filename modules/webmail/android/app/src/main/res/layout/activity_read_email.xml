@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Screens 10 & 18: Read Email / Email Details with attachment(s) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/ifm_bg">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/ifm_surface"
+        app:navigationIcon="@drawable/ic_back">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_gravity="end"
+            android:gravity="center_vertical">
+            <ImageView android:id="@+id/ivArchive" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="18dp" android:src="@drawable/ic_archive"/>
+            <ImageView android:id="@+id/ivDelete" android:layout_width="22dp" android:layout_height="22dp" android:layout_marginEnd="18dp" android:src="@drawable/ic_delete"/>
+            <ImageView android:id="@+id/ivMore" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_more_vert"/>
+        </LinearLayout>
+    </com.google.android.material.appbar.MaterialToolbar>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/tvSubject"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Project Update"
+                    android:textSize="20sp"
+                    android:textColor="@color/ifm_text_primary"
+                    android:fontFamily="sans-serif-medium"/>
+                <ImageView
+                    android:id="@+id/ivStar"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_star_filled"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_avatar_circle"
+                    android:backgroundTint="@color/ifm_avatar_2"
+                    android:gravity="center"
+                    android:text="M"
+                    android:textColor="#FFFFFF"/>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
+                    android:orientation="vertical">
+                    <TextView
+                        android:id="@+id/tvSenderName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Maureen Wanjiku"
+                        android:textColor="@color/ifm_text_primary"
+                        android:textStyle="bold"
+                        android:textSize="14sp"/>
+                    <TextView
+                        android:id="@+id/tvSenderTo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="to me"
+                        android:textColor="@color/ifm_text_secondary"
+                        android:textSize="12sp"/>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvTimestamp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="09:15"
+                    android:textColor="@color/ifm_text_secondary"
+                    android:textSize="12sp"/>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:textColor="@color/ifm_text_primary"
+                android:textSize="14sp"
+                android:lineSpacingExtra="4dp"
+                android:text="Hi Alex,\n\nHere are the latest files for the IFINSTA project. Let me know your feedback.\n\nBest regards,\nMaureen"/>
+
+            <TextView
+                android:id="@+id/tvAttachmentCount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="2 attachments"
+                android:textColor="@color/ifm_text_secondary"
+                android:textSize="12sp"/>
+
+            <!-- Attachment rows (use item_attachment.xml per file via RecyclerView/inflate) -->
+            <LinearLayout
+                android:id="@+id/attachmentsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"/>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@color/ifm_surface"
+        android:padding="12dp"
+        android:elevation="4dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnReply"
+            style="@style/IfmButton.Outline"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:text="Reply"
+            app:icon="@drawable/ic_reply"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnReplyAll"
+            style="@style/IfmButton.Outline"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:text="Reply all"
+            app:icon="@drawable/ic_reply_all"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnForward"
+            style="@style/IfmButton.Outline"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Forward"
+            app:icon="@drawable/ic_forward"/>
+    </LinearLayout>
+
+</LinearLayout>

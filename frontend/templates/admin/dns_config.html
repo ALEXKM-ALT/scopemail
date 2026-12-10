@@ -1,0 +1,153 @@
+{% extends "admin/settings_base.html" %}
+{% load i18n %}{% load static %}
+
+{% block title %}{% blocktrans trimmed with name=brand.name %}Domain Configuration — {{ name }}{% endblocktrans %}{% endblock %}
+
+{% block settings_content %}
+<section class="ifinmail-admin-content ifinmail-admin-content--scroll-hint">
+    <div class="ifinmail-admin-page">
+        <div class="ifinmail-page-header">
+            <div>
+                <h1 class="ifinmail-page-title">{% trans 'Domain Configuration' %}</h1>
+                <p class="ifinmail-page-subtitle">{% trans 'Manage DNS zones, record validation, and cluster infrastructure health.' %}</p>
+            </div>
+            <div class="ifinmail-page-actions">
+                <button class="ifinmail-btn ifinmail-btn--outline" type="button" data-action="refresh-dns" data-url="{% url 'dns:status' %}{% if domain %}?domain={{ domain|urlencode }}{% endif %}">{% trans 'Full Zone Refresh' %}</button>
+                <button class="ifinmail-btn ifinmail-btn--primary" type="button" data-action="toggle-register">{% trans 'Register New Domain' %}</button>
+            </div>
+        </div>
+
+        <div class="ifinmail-admin-grid">
+            <article class="ifinmail-stat-panel ifinmail-domain-stat ifinmail-span-3">
+                <span class="ifinmail-stat-label">{% trans 'Propagation sync' %}</span>
+                <span class="ifinmail-stat-big">{{ propagation_sync|default:'—' }}</span>
+                <span class="ifinmail-badge">{{ propagation_pct|default:'—' }}</span>
+            </article>
+            {% with dnssec_issue_count=dnssec_issues|default:'' %}
+            <article class="ifinmail-stat-panel ifinmail-domain-stat{% if dnssec_issue_count and dnssec_issue_count != '0' %} ifinmail-stat-panel--warning{% endif %} ifinmail-span-3">
+                <span class="ifinmail-stat-label">{% trans 'DNSSEC health' %}</span>
+                <span class="ifinmail-stat-big">
+                    {% if dnssec_issue_count %}
+                    {% if dnssec_issue_count != '0' %}
+                    <svg class="ifinmail-stat-alert-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>
+                    {% endif %}
+                    {{ dnssec_issue_count }} {% trans 'Issues' %}
+                    {% else %}
+                    &mdash;
+                    {% endif %}
+                </span>
+                <span class="ifinmail-badge{% if dnssec_warn %} ifinmail-badge--warning{% endif %}">{{ dnssec_status|default:'—' }}</span>
+            </article>
+            {% endwith %}
+            <article class="ifinmail-stat-panel ifinmail-domain-stat ifinmail-span-3">
+                <span class="ifinmail-stat-label">{% trans 'Domains' %}</span>
+                <span class="ifinmail-stat-big">{{ domain_count|default:'0' }}</span>
+                <span class="ifinmail-badge ifinmail-badge--info">{% trans 'Registered' %}</span>
+            </article>
+            <article class="ifinmail-panel ifinmail-domain-stat ifinmail-span-3">
+                <span class="ifinmail-stat-label">{% trans 'Outbound delivery' %}</span>
+                {% for row in outbound_rows %}
+                <div class="ifinmail-cluster-host-row">
+                    <span class="ifinmail-status-dot{% if row.enabled %} ifinmail-status-dot--success{% else %} ifinmail-status-dot--idle{% endif %}"></span>
+                    <span>{{ row.label }}</span>
+                    <strong class="ifinmail-cluster-host-status">{% if row.enabled %}{% trans 'On' %}{% else %}{% trans 'Off' %}{% endif %}</strong>
+                </div>
+                {% endfor %}
+                <div class="ifinmail-cluster-host-row">
+                    <span class="ifinmail-status-dot ifinmail-status-dot--success"></span>
+                    <span>{% trans 'Hop limit' %}</span>
+                    <strong class="ifinmail-cluster-host-status">{{ max_hop_count }}</strong>
+                </div>
+            </article>
+
+            <article class="ifinmail-table-panel ifinmail-span-12" tabindex="0" role="region" aria-labelledby="dns_config-table-title">
+                <div class="ifinmail-table-panel-header">
+                        <h2 class="ifinmail-panel-title" id="dns_config-table-title">{% trans 'Active Domain Registry' %}</h2>
+                </div>
+                {% include "includes/admin_table.html" with span=None title=None headers=dns_registry_headers|default:'' rows=dns_registry_rows|default:'' row_template="admin/partials/dns_row.html" empty_message=_("No domains registered yet") empty_action_label=_("Register your first domain →") empty_action_data_action="toggle-register" %}
+            </article>
+
+            <article class="ifinmail-panel ifinmail-span-6">
+                <div class="ifinmail-action-row ifinmail-toolbox-header">
+                    <h2 class="ifinmail-panel-title ifinmail-toolbox-title">{% trans 'DNS Toolbox' %}</h2>
+                    <a class="ifinmail-link-strong" href="{% url 'dns:export' %}">{% trans 'Export Records' %}</a>
+                </div>
+                <div class="ifinmail-toolbox-record">
+                    <div class="ifinmail-toolbox-content">
+                        <strong class="ifinmail-link-strong">{% trans 'SPF Record' %}</strong>
+                        <div class="ifinmail-codebox">{{ toolbox_spf_record|default:'—' }}</div>
+                        <button class="ifinmail-btn ifinmail-btn--sm" type="button" data-action="copy-spf" data-value="{{ toolbox_spf_record }}">{% trans 'Copy' %}</button>
+                        <button class="ifinmail-btn ifinmail-btn--sm" type="button" data-action="edit-record">{% trans 'Edit' %}</button>
+                    </div>
+                </div>
+                <div class="ifinmail-toolbox-record">
+                    <div class="ifinmail-toolbox-content">
+                        <strong class="ifinmail-link-strong">{% trans 'DKIM Selector' %}</strong>
+                        <div class="ifinmail-codebox">{% blocktrans with selector=dkim_selector %}selector: {{ selector }}{% endblocktrans %}</div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="ifinmail-panel ifinmail-span-6" id="mail-routing-controls">
+                <h2 class="ifinmail-panel-title">{% trans 'Mail Routing Controls' %}</h2>
+                <div class="ifinmail-engine-row">
+                    <span><strong>{% trans 'Global SMTP Proxy' %}</strong><small>{% trans 'Route all outbound mail through the configured SMTP proxy.' %}</small></span>
+                    <span class="ifinmail-switch{% if smtp_proxy_enabled %} ifinmail-switch--on{% endif %}" data-action="toggle-proxy" data-url="{% url 'dns:toggle_proxy' %}" title="{% trans 'Click to toggle' %}"></span>
+                </div>
+                <div class="ifinmail-engine-row">
+                    <span><strong>{% trans 'Smart Host Relay' %}</strong><small>{% trans 'Send outbound mail through the configured smart host relay.' %}</small></span>
+                    <span class="ifinmail-switch{% if smart_host_enabled %} ifinmail-switch--on{% endif %}" data-action="toggle-relay" data-url="{% url 'dns:toggle_relay' %}" title="{% trans 'Click to toggle' %}"></span>
+                </div>
+                <span class="ifinmail-overline ifinmail-hop-overline">{% trans 'Max Hop Count Limit' %} — <strong id="hop-count-label">{{ max_hop_count|default:'10' }}</strong></span>
+                <input type="range" id="hop-count-slider" aria-label="{% trans 'Max Hop Count Limit' %}" min="5" max="30" value="{{ max_hop_count|default:'10' }}" data-action="set-hop-count" data-url="{% url 'dns:set_hop_count' %}" class="ifinmail-hop-slider">
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- Register Domain Modal -->
+<div class="ifinmail-modal-overlay" id="register-domain-modal">
+    <div class="ifinmail-modal ifinmail-modal-dialog">
+        <div class="ifinmail-modal-header">
+            <h3 class="ifinmail-modal-title">{% trans 'Register New Domain' %}</h3>
+            <button class="ifinmail-modal-close" id="register-modal-close" aria-label="{% trans 'Close' %}">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="ifinmail-modal-body">
+            <form id="register-domain-form-inner">
+                {% csrf_token %}
+                <div class="ifinmail-form-group">
+                    <label class="ifinmail-label">{% trans 'Domain Name' %}</label>
+                    <input id="new-domain-input" type="text" placeholder="{% trans 'example.com or mail' %}" class="ifinmail-input ifinmail-input--full" autocomplete="off" required>
+                    <small class="ifinmail-help-text">{% trans 'Type a full domain (example.com) or a subdomain prefix (mail). For subdomains, select the parent below.' %}</small>
+                </div>
+                <div class="ifinmail-form-group ifinmail-form-group--hidden" id="parent-domain-group">
+                    <label class="ifinmail-label">{% trans 'Parent Domain' %}</label>
+                    <select id="parent-domain-select" class="ifinmail-input ifinmail-input--full">
+                        <option value="">{% trans 'Select parent domain...' %}</option>
+                        {% for row in dns_registry_rows %}
+                        <option value="{{ row.name }}">{{ row.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="ifinmail-form-group ifinmail-form-group--hidden" id="ip-address-group">
+                    <label class="ifinmail-label">{% trans 'IP Address' %} <span class="ifinmail-required">*</span></label>
+                    <input id="new-domain-ip" type="text" placeholder="192.168.1.1" class="ifinmail-input ifinmail-input--full" autocomplete="off">
+                    <small class="ifinmail-help-text">{% trans 'Required for subdomains. The IP this subdomain will resolve to.' %}</small>
+                </div>
+            </form>
+            <pre id="register-result" class="ifinmail-codebox ifinmail-hidden"></pre>
+        </div>
+        <div class="ifinmail-modal-footer">
+            <button type="button" class="ifinmail-btn ifinmail-btn--ghost" data-action="close-register-modal">{% trans 'Cancel' %}</button>
+            <button type="button" class="ifinmail-btn ifinmail-btn--primary" data-action="register-domain" data-url="{% url 'dns:register' %}">{% trans 'Register' %}</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/ifinmail-dns-config.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% blocktrans trimmed with name=brand.name %}Verify Your Email — {{ name }}{% endblocktrans %}{% endblock %}
+
+{% block body_layout %}
+<main class="ifinmail-reg">
+
+  <div class="ifinmail-reg-card ifinmail-fade-in">
+    {% include "includes/card_brand.html" %}
+    {% include "registration/_stepper.html" with current=3 %}
+
+    <div class="ifinmail-reg-icon ifinmail-bounce-in">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="2"/>
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+      </svg>
+    </div>
+
+    {% if email_sent %}
+    <h1 class="ifinmail-reg-card__title">{% trans 'Check your email' %}</h1>
+    <p class="ifinmail-reg-card__subtitle">
+      {% blocktrans %}We sent a verification link to <strong>{{ email }}</strong>.{% endblocktrans %}
+    </p>
+    <div class="ifinmail-verify-tip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      {% trans "If you don't see it, check your spam folder." %}
+    </div>
+    {% else %}
+    <h1 class="ifinmail-reg-card__title">{% trans 'Verify your email' %}</h1>
+    <p class="ifinmail-reg-card__subtitle">
+      {% blocktrans %}We couldn't send an email to <strong>{{ email }}</strong>. Use the link below to verify your account.{% endblocktrans %}
+    </p>
+    {% if fallback_url %}
+    <div class="ifinmail-verify-fallback">
+      <p class="ifinmail-verify-fallback__label">{% trans 'Verification link:' %}</p>
+      <a href="{{ fallback_url }}" class="ifinmail-verify-fallback__link">{{ fallback_url }}</a>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    {% if error %}
+      <div class="ifinmail-error-banner">{{ error }}</div>
+    {% endif %}
+
+    {% if resent %}
+      <div class="ifinmail-verify-success">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 4 12 14.01 9 11.01"/><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/></svg>
+        {% trans 'Verification email resent.' %}
+      </div>
+    {% endif %}
+
+    <div class="ifinmail-login-form__group ifinmail-reg-verify-actions">
+      <form method="post" action="{% url 'accounts:reg_verify' %}" class="ifinmail-form-submit">
+        {% csrf_token %}
+        <input type="hidden" name="resend" value="1">
+        <button type="submit" class="ifinmail-btn ifinmail-btn--ghost ifinmail-btn--full" id="resend-btn">
+          <span class="ifinmail-btn__spinner"></span>
+          <span class="ifinmail-btn__text">{% trans 'Resend email' %}</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <p class="ifinmail-reg-card__footer-link">
+    <a href="{% url 'accounts:reg_profile' %}">{% trans 'Use a different email' %}</a>
+  </p>
+
+</main>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/ifinmail-registration.js' %}"></script>
+{% endblock %}
