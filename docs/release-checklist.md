@@ -7,14 +7,13 @@ done when the artifact is tagged, CI has run, the deploy is verified and the evi
 
 ---
 
-## 0. Current blockers (2026-12-10)
+## 0. Current blockers (2026-12-11)
 
 These must be closed before calling `v0.1.0` public:
 
-- [ ] Create the `ifinsta/scopemail` GitHub repository. It returned 404 at the last check, but the
-      README install one-liners and `UPDATE_REPO` point at it.
-- [ ] Add the repository as `origin` and push `main`.
-- [ ] Let GitHub Actions run the full CI workflow and make it green.
+- [x] Create the public `ALEXKM-ALT/scopemail` GitHub repository.
+- [x] Add the repository as `origin` and push `main`.
+- [ ] Let GitHub Actions run the full CI workflow on the pushed commit and make it green.
 - [ ] Create and push the `v0.1.0` tag.
 - [ ] Verify branch protection requires the CI workflow before merge.
 - [ ] Deploy to a staging host and run the smoke tests in §4.

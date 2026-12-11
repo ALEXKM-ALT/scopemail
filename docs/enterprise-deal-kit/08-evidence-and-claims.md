@@ -58,12 +58,12 @@ Do not round up. "Almost 4" is 3.5. "Enterprise-grade" is not a level.
 | Hashed dependencies | **Yes** | `requirements/prod.lock` | "SHA-256 pinned" |
 | Weekly dependency audit | **Yes** | CI schedule | "Weekly `pip-audit` in CI" |
 | Secret scan | **Yes** | gitleaks CI job | "gitleaks in CI" |
-| CI green | **Local only** | See §3 | "Local checks pass; GitHub CI has not run for this baseline" |
+| CI green | **In progress** | First push 2026-12-11; see GitHub Actions |
 | Production-proven at scale | **No** | No capacity measurement | "Release candidate for single-host deployments" |
 
 ---
 
-## 3. Evidence status (2026-12-10)
+## 3. Evidence status (2026-12-11)
 
 | Check | Result | Where |
 |---|---|---|
@@ -84,17 +84,15 @@ Do not round up. "Almost 4" is 3.5. "Enterprise-grade" is not a level.
 | SOC 2 / ISO report | **Missing** | — |
 | Branch protection requires CI | **Unverified** | GitHub settings |
 | Public release tag | **None** | Git |
-| `ifinsta/scopemail` GitHub repository | **Did not exist at last check (404)** | GitHub API |
-| Git history | **Initial commit created** (2026-12-10) | Local repository |
+| `ALEXKM-ALT/scopemail` GitHub repository | **Public; created and pushed** (2026-12-11) | GitHub |
+| Git history | **Initial commit created** (2026-12-10) and pushed (2026-12-11) | Local repository |
 
 ### Release blockers that are not code
 
-1. **The install URLs point at `ifinsta/scopemail`, which does not exist.** The README one-liners
-   and `UPDATE_REPO` default will 404 until the repository is created and pushed.
-2. **No release tag.** The initial commit exists locally, but no `v0.1.0` tag is created; a release
-   cannot be reproduced from a tag until the repository is pushed and tagged.
-3. **CI has never run on GitHub.** Local green is necessary, not sufficient.
-4. **DR drill, capacity test and pen test are external.** They need a second host, a staging host
+1. **No release tag.** The code and link update are pushed to `main`, but no `v0.1.0` tag is created;
+   a release cannot be reproduced from a tag until it is tagged.
+2. **CI has not finished for the pushed baseline.** Local green is necessary, not sufficient.
+3. **DR drill, capacity test and pen test are external.** They need a second host, a staging host
    and an auditor.
 
 ---
