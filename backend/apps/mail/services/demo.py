@@ -258,7 +258,7 @@ def _seed() -> dict[str, OrderedDict[int, dict]]:
         'Archive',
         141,
         ('GitHub', 'notifications@github.com'),
-        '[ifinsta/scopemail] New release',
+        '[ALEXKM-ALT/scopemail] New release',
         10080,
         'v0.0.75 is now available. Read the changelog for details.',
         '<p><strong>v0.0.75</strong> is now available.</p><p>Read the changelog for details.</p>',

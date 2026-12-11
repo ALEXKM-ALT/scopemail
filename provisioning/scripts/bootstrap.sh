@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ScopeMail bootstrap.sh — one-command setup from fresh Ubuntu/Debian VPS to running mail server.
-# Usage: curl -sSL https://raw.githubusercontent.com/ifinsta/scopemail/main/provisioning/scripts/bootstrap.sh | bash
+# Usage: curl -sSL https://raw.githubusercontent.com/ALEXKM-ALT/scopemail/main/provisioning/scripts/bootstrap.sh | bash
 set -euo pipefail
 # Never let apt/debconf prompt: under "curl | bash" stdin is the script itself.
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 
 # shellcheck disable=SC2034  # kept for the sourced helper sections below
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-REPO_URL="${REPO_URL:-https://github.com/ifinsta/scopemail.git}"
+REPO_URL="${REPO_URL:-https://github.com/ALEXKM-ALT/scopemail.git}"
 INSTALL_DIR="${INSTALL_DIR:-${HOME:-/root}/ifinmail}"
 
 manifest_note() { # what uninstall.sh may undo (see provision.sh)

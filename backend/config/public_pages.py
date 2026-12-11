@@ -35,7 +35,7 @@ from backend.config import site_url
 
 # The project that publishes the software. One setting (UPDATE_REPO, "owner/name") drives the
 # links here, the install command and the release check, so a fork changes it in one place.
-REPO = (os.environ.get('UPDATE_REPO', '') or 'ifinsta/scopemail').strip().strip('/')
+REPO = (os.environ.get('UPDATE_REPO', '') or 'ALEXKM-ALT/scopemail').strip().strip('/')
 REPO_URL = f'https://github.com/{REPO}'
 INSTALL_COMMAND = (
     f'curl -sSL https://raw.githubusercontent.com/{REPO}/main/'

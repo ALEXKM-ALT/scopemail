@@ -46,7 +46,7 @@ Note its IP: DNS changes come at the end, after verification.
 
 ```bash
 export DOMAIN=<domain> ADMIN_EMAIL=<admin address>
-curl -sSL https://raw.githubusercontent.com/ifinsta/scopemail/main/provisioning/scripts/bootstrap.sh \
+curl -sSL https://raw.githubusercontent.com/ALEXKM-ALT/scopemail/main/provisioning/scripts/bootstrap.sh \
   | sudo bash -s -- --non-interactive
 cd ~/ifinmail && sudo make version          # if the old server ran a pinned release:
 sudo make update TO=<that release>

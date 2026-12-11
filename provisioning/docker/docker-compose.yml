@@ -404,7 +404,7 @@ services:
       IFINMAIL_INSTALL_DIR: ${IFINMAIL_INSTALL_DIR:-}   # shown in the first sign-in hint
       APP_VERSION: ${APP_VERSION:-dev}                  # recorded by provision.sh (git describe)
       UPDATE_CHECK_ENABLED: ${UPDATE_CHECK_ENABLED:-1}  # 0: never ask GitHub for new releases
-      UPDATE_REPO: ${UPDATE_REPO:-ifinsta/scopemail}
+      UPDATE_REPO: ${UPDATE_REPO:-ALEXKM-ALT/scopemail}
     volumes:
       - mail_data:/var/mail/vhosts:ro   # read Dovecot's Maildir
       - ./certs:/etc/letsencrypt:ro
@@ -481,7 +481,7 @@ services:
       IFINMAIL_INSTALL_DIR: ${IFINMAIL_INSTALL_DIR:-}   # in System health hints
       APP_VERSION: ${APP_VERSION:-dev}
       UPDATE_CHECK_ENABLED: ${UPDATE_CHECK_ENABLED:-1}
-      UPDATE_REPO: ${UPDATE_REPO:-ifinsta/scopemail}
+      UPDATE_REPO: ${UPDATE_REPO:-ALEXKM-ALT/scopemail}
     entrypoint: []
     # --beat runs the scheduler in this process: one server, so one scheduler, no extra container.
     command: ["celery", "-A", "backend.config.celery", "worker", "--beat", "--schedule=/tmp/celerybeat-schedule", "--loglevel=INFO", "--concurrency=2"]

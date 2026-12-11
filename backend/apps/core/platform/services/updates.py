@@ -60,7 +60,7 @@ class UpdateStatus:
 class UpdateService:
     @staticmethod
     def repo() -> str:
-        return os.environ.get('UPDATE_REPO', 'ifinsta/scopemail').strip() or 'ifinsta/scopemail'
+        return os.environ.get('UPDATE_REPO', 'ALEXKM-ALT/scopemail').strip() or 'ALEXKM-ALT/scopemail'
 
     @staticmethod
     def current() -> str:

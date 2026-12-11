@@ -7,7 +7,7 @@
   logo and mark replace the upstream house mark, and the brand is driven by
   `branding_overrides.json`.
 - **Deploy from the ScopeMail repository.** `bootstrap.sh`, `cloud-init.yaml`, the Compose
-  updater and the public install command now point at `ifinsta/scopemail`; set `UPDATE_REPO`
+  updater and the public install command now point at `ALEXKM-ALT/scopemail`; set `UPDATE_REPO`
   to use a fork.
 - **Hosting polish.** `robots.txt` and `sitemap.xml` describe the public pages and keep the
   signed-in surfaces out of search; the manifest and install pages carry the ScopeMail name.
