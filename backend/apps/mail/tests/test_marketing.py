@@ -38,7 +38,7 @@ from backend.apps.mail.services import (
 from backend.apps.mail.services.messages import SendRefused
 
 ADDRESS = 'Acme Ltd, 12 High Street, London N1 1AA, UK'
-SENDER = 'news@ifinmail.test'
+SENDER = 'news@scopemail.test'
 URL = '/api/v1/campaigns'
 
 
@@ -187,8 +187,8 @@ class KeyAndPluginTests(MarketingBase):
     def test_a_key_that_runs_campaigns_must_name_its_senders(self) -> None:
         with self.assertRaises(TokenError):
             TokenService.create(self.owner, 'k', ['marketing.send'], expires_in_days=30)
-        _, row = self.marketing_key(['*@ifinmail.test'])
-        self.assertEqual(row.allowed_senders, ['*@ifinmail.test'])
+        _, row = self.marketing_key(['*@scopemail.test'])
+        self.assertEqual(row.allowed_senders, ['*@scopemail.test'])
 
     def test_a_transactional_key_cannot_run_a_campaign_and_a_marketing_key_cannot_send_mail(
         self,
@@ -233,7 +233,7 @@ class CreateTests(MarketingBase):
             {'from': SENDER, 'subject': 'Secret sale', 'text': 'x', 'recipients': people(2)}
         )
         event = AuditEvent.objects.get(action='api_campaign_created')
-        self.assertIn('api:ifm_', event.user)
+        self.assertIn('api:spm_', event.user)
         self.assertNotIn('Secret sale', event.detail)
 
     def test_refusals(self) -> None:
@@ -244,7 +244,7 @@ class CreateTests(MarketingBase):
         Domain.objects.filter(name='gone.example').delete()  # the key outlived its domain
         narrow = self.marketing_key()[0]
         cases = [
-            ('a sender the key may not use', {'from': 'other@ifinmail.test'}, narrow, 403),
+            ('a sender the key may not use', {'from': 'other@scopemail.test'}, narrow, 403),
             ('a domain no longer hosted here', {'from': 'news@gone.example'}, removed, 403),
             ('no body', {'text': None, 'html': None}, narrow, 422),
             ('a subject with a line break', {'subject': 'a\nb'}, narrow, 422),
@@ -314,9 +314,9 @@ class CreateTests(MarketingBase):
 
     def test_who_is_left_out_and_why(self) -> None:
         Suppression.objects.create(
-            domain='ifinmail.test', address='gone@example.org', reason='bounced'
+            domain='scopemail.test', address='gone@example.org', reason='bounced'
         )
-        MarketingOptOut.objects.create(domain='ifinmail.test', address='no@example.org')
+        MarketingOptOut.objects.create(domain='scopemail.test', address='no@example.org')
         recipients = [
             *people(2),
             {'email': 'gone@example.org', 'merge': {'first_name': 'G'}},
@@ -344,7 +344,7 @@ class CreateTests(MarketingBase):
 
     def test_when_everyone_is_left_out_nothing_is_created(self) -> None:
         for p in people(2):
-            MarketingOptOut.objects.create(domain='ifinmail.test', address=p['email'])
+            MarketingOptOut.objects.create(domain='scopemail.test', address=p['email'])
         response = self.create(
             {'from': SENDER, 'subject': 'x', 'text': 'x', 'recipients': people(2)}
         )
@@ -412,7 +412,7 @@ class ReadAndControlTests(MarketingBase):
 
     def test_recipients_can_be_listed_by_status(self) -> None:
         auth = self.marketing_key()[0]
-        MarketingOptOut.objects.create(domain='ifinmail.test', address='p0@example.org')
+        MarketingOptOut.objects.create(domain='scopemail.test', address='p0@example.org')
         created = self.create(auth=auth).json()
         everything = self.call(
             'get', f'{URL}/{created["id"]}/recipients', key=auth['key'], secret=auth['secret']
@@ -450,7 +450,7 @@ class ReadAndControlTests(MarketingBase):
 
     def test_opt_outs_can_be_added_listed_and_only_a_manager_can_remove_one(self) -> None:
         auth = self.marketing_key()[0]
-        body = {'address': 'Ana@Example.org', 'domain': 'ifinmail.test'}
+        body = {'address': 'Ana@Example.org', 'domain': 'scopemail.test'}
         added = self.call(
             'post', '/api/v1/marketing/opt-outs', key=auth['key'], secret=auth['secret'], body=body
         )
@@ -475,7 +475,7 @@ class ReadAndControlTests(MarketingBase):
             'get', '/api/v1/marketing/opt-outs', key=auth['key'], secret=auth['secret']
         ).json()
         self.assertEqual(listing['count'], 1)
-        path = '/api/v1/marketing/opt-outs/ifinmail.test/ana@example.org'
+        path = '/api/v1/marketing/opt-outs/scopemail.test/ana@example.org'
         self.assertEqual(
             self.call('delete', path, key=auth['key'], secret=auth['secret']).status_code, 403
         )
@@ -635,9 +635,9 @@ class RunnerTests(MarketingBase):
 
     def test_an_unsubscribe_between_creation_and_sending_is_honoured(self) -> None:
         created = self.campaign_from(3)
-        marketing.opt_out('ifinmail.test', 'p1@example.org')
+        marketing.opt_out('scopemail.test', 'p1@example.org')
         Suppression.objects.create(
-            domain='ifinmail.test', address='p2@example.org', reason='bounced'
+            domain='scopemail.test', address='p2@example.org', reason='bounced'
         )
         result = self.run_once()
         self.assertEqual((result.sent, result.skipped), (1, 2))
@@ -670,7 +670,7 @@ class RunnerSafetyTests(MarketingBase):
         self.assertEqual((result.sent, result.paused), (0, 1))
         campaign = Campaign.objects.get(pk=created.campaign.pk)
         self.assertEqual(campaign.status, 'paused')
-        self.assertIn('paused for news@ifinmail.test', campaign.status_detail)
+        self.assertIn('paused for news@scopemail.test', campaign.status_detail)
         self.assertEqual(mail.outbox, [])
 
     def test_a_campaign_that_bounces_too_much_stops_itself(self) -> None:
@@ -910,7 +910,7 @@ class EventsAndBouncesTests(MarketingBase):
             )
         )
         gone = Suppression.objects.get(address='p0@example.org')
-        self.assertEqual((gone.domain, gone.reason), ('ifinmail.test', 'bounced'))
+        self.assertEqual((gone.domain, gone.reason), ('scopemail.test', 'bounced'))
         self.assertEqual(int(cache.get(f'marketing:bounced:{created.campaign.pk}')), 1)
         # ...and the next campaign to that list leaves them out
         again = self.campaign_from(2, name='again')
@@ -945,7 +945,7 @@ class EventsAndBouncesTests(MarketingBase):
 class UnsubscribeTests(MarketingBase):
     def link(self, address: str = 'ana@example.org') -> str:
         return reverse(
-            'marketing_unsubscribe', args=[marketing.optout_token('ifinmail.test', address)]
+            'marketing_unsubscribe', args=[marketing.optout_token('scopemail.test', address)]
         )
 
     def test_the_page_asks_and_a_scanner_opening_it_unsubscribes_no_one(self) -> None:
@@ -960,7 +960,8 @@ class UnsubscribeTests(MarketingBase):
         self.assertContains(response, 'receipts')
         row = MarketingOptOut.objects.get()
         self.assertEqual(
-            (row.domain, row.address, row.source), ('ifinmail.test', 'ana@example.org', 'one-click')
+            (row.domain, row.address, row.source),
+            ('scopemail.test', 'ana@example.org', 'one-click'),
         )
         self.assertFalse(Suppression.objects.exists())  # not the all-mail suppression list
         self.assertContains(self.client.get(self.link()), 'will not get marketing email')
@@ -1001,14 +1002,14 @@ class UnsubscribeTests(MarketingBase):
     def test_a_link_for_the_other_kind_of_unsubscribe_does_not_work_here(self) -> None:
         from backend.apps.mail.services import compliance
 
-        token = compliance.unsubscribe_token('news@ifinmail.test', 'ana@example.org')
+        token = compliance.unsubscribe_token('news@scopemail.test', 'ana@example.org')
         self.assertEqual(
             self.client.post(reverse('marketing_unsubscribe', args=[token])).status_code, 404
         )
 
     def test_an_opt_out_can_be_recorded_twice_without_harm(self) -> None:
-        self.assertTrue(marketing.opt_out('ifinmail.test', 'a@example.org'))
-        self.assertFalse(marketing.opt_out('IFINMAIL.test', 'A@example.org'))
+        self.assertTrue(marketing.opt_out('scopemail.test', 'a@example.org'))
+        self.assertFalse(marketing.opt_out('SCOPEMAIL.test', 'A@example.org'))
         self.assertEqual(MarketingOptOut.objects.count(), 1)
 
 

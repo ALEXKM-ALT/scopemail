@@ -7,33 +7,33 @@
 {% block header %}{% include "includes/header.html" %}{% endblock %}
 
 {% block content %}
-<section class="ifinmail-admin-content">
-    <div class="ifinmail-admin-page">
+<section class="scopemail-admin-content">
+    <div class="scopemail-admin-page">
         <!-- Page Header -->
-        <div class="ifinmail-page-header">
+        <div class="scopemail-page-header">
             <div>
-                <h1 class="ifinmail-page-title">{% trans 'Server Dashboard' %}</h1>
-                <p class="ifinmail-page-subtitle">{% trans 'Real-time infrastructure health and operational telemetry' %}</p>
+                <h1 class="scopemail-page-title">{% trans 'Server Dashboard' %}</h1>
+                <p class="scopemail-page-subtitle">{% trans 'Real-time infrastructure health and operational telemetry' %}</p>
             </div>
-            <div class="ifinmail-page-actions">
-                <button class="ifinmail-btn" data-action="rescan" data-url="{% url 'accounts:rescan' %}">{% trans 'Force Rescan' %}</button>
+            <div class="scopemail-page-actions">
+                <button class="scopemail-btn" data-action="rescan" data-url="{% url 'accounts:rescan' %}">{% trans 'Force Rescan' %}</button>
             </div>
         </div>
 
         {% if update_status.available %}
-        <div class="ifinmail-update-banner" role="status">
+        <div class="scopemail-update-banner" role="status">
             <span>{% blocktrans trimmed with latest=update_status.latest current=update_status.current %}<strong>{{ latest }}</strong> is available. This server runs {{ current }}.{% endblocktrans %}</span>
             <a href="{{ update_status.changes_url }}" target="_blank" rel="noopener">{% trans 'What changed' %}</a>
-            <a class="ifinmail-btn ifinmail-btn--primary" href="{% url 'accounts:system_health' %}">{% trans 'How to update' %}</a>
+            <a class="scopemail-btn scopemail-btn--primary" href="{% url 'accounts:system_health' %}">{% trans 'How to update' %}</a>
         </div>
         {% endif %}
 
         <!-- ROW A: Health Banner -->
-        <div class="ifinmail-health-banner">
-            <span class="ifinmail-overline">{% trans 'System status' %}</span>
-            <div class="ifinmail-health-pills">
+        <div class="scopemail-health-banner">
+            <span class="scopemail-overline">{% trans 'System status' %}</span>
+            <div class="scopemail-health-pills">
                 {% for key, service in services.items %}
-                <span class="ifinmail-health-pill ifinmail-health-pill--{{ service.status }}">
+                <span class="scopemail-health-pill scopemail-health-pill--{{ service.status }}">
                     {{ service.label }} · {{ service.detail }}
                 </span>
                 {% endfor %}
@@ -41,13 +41,13 @@
         </div>
 
         <!-- ROW B: Stat Row -->
-        <div class="ifinmail-stat-row">
+        <div class="scopemail-stat-row">
             {% for stat in stats %}
-            <div class="ifinmail-stat-cell">
-                <span class="ifinmail-stat-cell__label">{{ stat.label }}</span>
-                <div class="ifinmail-stat-cell__value-wrapper">
-                    <span class="ifinmail-stat-cell__dot ifinmail-stat-cell__dot--{{ stat.status }}"></span>
-                    <span class="ifinmail-stat-cell__value">{{ stat.value }}</span>
+            <div class="scopemail-stat-cell">
+                <span class="scopemail-stat-cell__label">{{ stat.label }}</span>
+                <div class="scopemail-stat-cell__value-wrapper">
+                    <span class="scopemail-stat-cell__dot scopemail-stat-cell__dot--{{ stat.status }}"></span>
+                    <span class="scopemail-stat-cell__value">{{ stat.value }}</span>
                 </div>
             </div>
             {% endfor %}
@@ -56,14 +56,14 @@
         {% if delivery %}{% include "admin/partials/delivery_panel.html" with delivery=delivery %}{% endif %}
 
         <!-- ROW C & D: Main Content Grid -->
-        <div class="ifinmail-admin-grid">
+        <div class="scopemail-admin-grid">
             <!-- ROW C: Domain Directory & Health (8 columns) -->
-            <article class="ifinmail-table-panel ifinmail-span-8" tabindex="0" role="region" aria-labelledby="dashboard-table-title">
-                <div class="ifinmail-table-panel-header">
-                    <h2 class="ifinmail-panel-title" id="dashboard-table-title">{% trans 'Domain Directory & Health' %}</h2>
-                    <span class="ifinmail-overline">{% trans 'Live Resolver Validation' %}</span>
+            <article class="scopemail-table-panel scopemail-span-8" tabindex="0" role="region" aria-labelledby="dashboard-table-title">
+                <div class="scopemail-table-panel-header">
+                    <h2 class="scopemail-panel-title" id="dashboard-table-title">{% trans 'Domain Directory & Health' %}</h2>
+                    <span class="scopemail-overline">{% trans 'Live Resolver Validation' %}</span>
                 </div>
-                <table class="ifinmail-admin-table">
+                <table class="scopemail-admin-table">
                     <thead>
                         <tr>
                             <th>{% trans 'Domain Name' %}</th>
@@ -76,10 +76,10 @@
                     <tbody>
                         {% for domain in domains %}
                         <tr>
-                            <td><strong class="ifinmail-link-strong">{{ domain.name }}</strong></td>
+                            <td><strong class="scopemail-link-strong">{{ domain.name }}</strong></td>
                             {% for check in domain.checks %}
                             <td>
-                                <span class="ifinmail-badge {% if check.status == 'pass' %}ifinmail-badge--success{% else %}ifinmail-badge--warning{% endif %}">
+                                <span class="scopemail-badge {% if check.status == 'pass' %}scopemail-badge--success{% else %}scopemail-badge--warning{% endif %}">
                                     {{ check.check|upper }}
                                 </span>
                             </td>
@@ -87,11 +87,11 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="5" class="ifinmail-admin-table-empty">
-                                <div class="ifinmail-empty-state">
-                                    <svg class="ifinmail-empty-state-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
+                            <td colspan="5" class="scopemail-admin-table-empty">
+                                <div class="scopemail-empty-state">
+                                    <svg class="scopemail-empty-state-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
                                     <p>{% trans 'No domains configured on this appliance.' %}</p>
-                                    <a class="ifinmail-link-strong" href="{% url 'dns:config' %}">{% trans 'Configure first domain →' %}</a>
+                                    <a class="scopemail-link-strong" href="{% url 'dns:config' %}">{% trans 'Configure first domain →' %}</a>
                                 </div>
                             </td>
                         </tr>
@@ -101,87 +101,87 @@
             </article>
 
             <!-- ROW C: Quick Actions (4 columns) -->
-            <section class="ifinmail-panel ifinmail-span-4">
-                <h2 class="ifinmail-panel-title">{% trans 'Quick Actions' %}</h2>
+            <section class="scopemail-panel scopemail-span-4">
+                <h2 class="scopemail-panel-title">{% trans 'Quick Actions' %}</h2>
                 <div>
-                    <a href="{% url 'accounts:user_management' %}" class="ifinmail-quick-action">
-                        <span class="ifinmail-icon-tile">+</span>
+                    <a href="{% url 'accounts:user_management' %}" class="scopemail-quick-action">
+                        <span class="scopemail-icon-tile">+</span>
                         <span>
                             <strong>{% trans 'Provision User' %}</strong>
-                            <small class="ifinmail-text--muted">{% trans 'Create new mailbox' %}</small>
+                            <small class="scopemail-text--muted">{% trans 'Create new mailbox' %}</small>
                         </span>
                     </a>
-                    <a href="#" class="ifinmail-quick-action" data-action="tls-info">
-                        <span class="ifinmail-icon-tile">↓</span>
+                    <a href="#" class="scopemail-quick-action" data-action="tls-info">
+                        <span class="scopemail-icon-tile">↓</span>
                         <span>
                             <strong>{% trans 'TLS Certificate' %}</strong>
-                            <small class="ifinmail-text--muted">{% trans 'View details & status' %}</small>
+                            <small class="scopemail-text--muted">{% trans 'View details & status' %}</small>
                         </span>
                     </a>
-                    <a href="#" class="ifinmail-quick-action" data-action="purge-logs" data-url="{% url 'accounts:log_purge' %}" data-confirm="{% trans 'Delete all archived audit logs, keeping the 500 most recent?' %}">
-                        <span class="ifinmail-icon-tile">⌁</span>
+                    <a href="#" class="scopemail-quick-action" data-action="purge-logs" data-url="{% url 'accounts:log_purge' %}" data-confirm="{% trans 'Delete all archived audit logs, keeping the 500 most recent?' %}">
+                        <span class="scopemail-icon-tile">⌁</span>
                         <span>
                             <strong>{% trans 'Purge Logs' %}</strong>
-                            <small class="ifinmail-text--muted">{% trans 'Clear archival data' %}</small>
+                            <small class="scopemail-text--muted">{% trans 'Clear archival data' %}</small>
                         </span>
                     </a>
                 </div>
             </section>
 
             <!-- ROW D: Recent Activity & Audits (7 columns) -->
-            <section class="ifinmail-panel ifinmail-span-7">
-                <h2 class="ifinmail-panel-title">{% trans 'Recent Activity & Audits' %}</h2>
-                <div class="ifinmail-timeline">
+            <section class="scopemail-panel scopemail-span-7">
+                <h2 class="scopemail-panel-title">{% trans 'Recent Activity & Audits' %}</h2>
+                <div class="scopemail-timeline">
                     {% for item in events %}
-                    <article class="ifinmail-timeline-item">
-                        <span class="ifinmail-status-dot {% if item.severity == 'error' or item.severity == 'err' %}ifinmail-status-dot--danger{% elif item.severity == 'warning' or item.severity == 'warn' %}ifinmail-status-dot--warning{% elif item.severity == 'success' %}ifinmail-status-dot--success{% else %}ifinmail-status-dot--info{% endif %}"></span>
+                    <article class="scopemail-timeline-item">
+                        <span class="scopemail-status-dot {% if item.severity == 'error' or item.severity == 'err' %}scopemail-status-dot--danger{% elif item.severity == 'warning' or item.severity == 'warn' %}scopemail-status-dot--warning{% elif item.severity == 'success' %}scopemail-status-dot--success{% else %}scopemail-status-dot--info{% endif %}"></span>
                         <small><strong>{{ item.user }}</strong><span>{{ item.time|slice:":16" }}</span></small>
                         <p>{{ item.description }}</p>
                     </article>
                     {% empty %}
-                    <div class="ifinmail-empty-state ifinmail-empty-state--compact">
+                    <div class="scopemail-empty-state scopemail-empty-state--compact">
                         <p>{% trans 'No audit entries yet.' %}</p>
                     </div>
                     {% endfor %}
                 </div>
-                <div class="ifinmail-audit-more">
-                    <a class="ifinmail-link-strong" href="{% url 'accounts:logs' %}">{% trans 'View All Logs →' %}</a>
+                <div class="scopemail-audit-more">
+                    <a class="scopemail-link-strong" href="{% url 'accounts:logs' %}">{% trans 'View All Logs →' %}</a>
                 </div>
             </section>
 
             <!-- ROW D: System Telemetry & SSL (5 columns) -->
-            <article class="ifinmail-panel ifinmail-span-5">
-                <h2 class="ifinmail-panel-title">{% trans 'System Telemetry & SSL' %}</h2>
-                <div class="ifinmail-telemetry-container">
+            <article class="scopemail-panel scopemail-span-5">
+                <h2 class="scopemail-panel-title">{% trans 'System Telemetry & SSL' %}</h2>
+                <div class="scopemail-telemetry-container">
                     <!-- Disk storage info -->
                     <div>
-                        <span class="ifinmail-overline">{% trans 'Disk Space' %}</span>
-                        <div class="ifinmail-telemetry-row">
+                        <span class="scopemail-overline">{% trans 'Disk Space' %}</span>
+                        <div class="scopemail-telemetry-row">
                             <strong>{{ storage_pct }} {% trans 'Used' %}</strong>
-                            <span class="ifinmail-text--muted">{{ storage_used }} / {{ storage_total }}</span>
+                            <span class="scopemail-text--muted">{{ storage_used }} / {{ storage_total }}</span>
                         </div>
-                        <div class="ifinmail-progress">
+                        <div class="scopemail-progress">
                             <span class="{% if storage_status == 'err' %}bg-danger{% elif storage_status == 'warn' %}bg-warning{% endif %}" style="width: {{ storage_pct }}"></span>
                         </div>
                     </div>
 
                     <!-- SSL/TLS certificate info -->
                     <div>
-                        <span class="ifinmail-overline">{% trans 'Active SSL/TLS Certificate' %}</span>
+                        <span class="scopemail-overline">{% trans 'Active SSL/TLS Certificate' %}</span>
                         {% if tls_info.issuer %}
-                        <div class="ifinmail-kv-list">
-                            <div><span class="ifinmail-text--muted">{% trans 'Host' %}:</span> <code>{{ mail_hostname|default:'Not configured' }}</code></div>
-                            <div><span class="ifinmail-text--muted">{% trans 'Issuer' %}:</span> <code>{{ tls_info.issuer }}</code></div>
+                        <div class="scopemail-kv-list">
+                            <div><span class="scopemail-text--muted">{% trans 'Host' %}:</span> <code>{{ mail_hostname|default:'Not configured' }}</code></div>
+                            <div><span class="scopemail-text--muted">{% trans 'Issuer' %}:</span> <code>{{ tls_info.issuer }}</code></div>
                             <div>
-                                <span class="ifinmail-text--muted">{% trans 'Expiry' %}:</span>
-                                <span class="ifinmail-badge {% if tls_info.expiry_status == 'ok' %}ifinmail-badge--success{% elif tls_info.expiry_status == 'warn' %}ifinmail-badge--warning{% else %}ifinmail-badge--danger{% endif %}">{{ tls_info.expiry_days }}d</span>
+                                <span class="scopemail-text--muted">{% trans 'Expiry' %}:</span>
+                                <span class="scopemail-badge {% if tls_info.expiry_status == 'ok' %}scopemail-badge--success{% elif tls_info.expiry_status == 'warn' %}scopemail-badge--warning{% else %}scopemail-badge--danger{% endif %}">{{ tls_info.expiry_days }}d</span>
                             </div>
                             {% if tls_info.sans %}
-                            <div class="ifinmail-break-all"><span class="ifinmail-text--muted">{% trans 'SANs' %}:</span> <code>{{ tls_info.sans|join:', ' }}</code></div>
+                            <div class="scopemail-break-all"><span class="scopemail-text--muted">{% trans 'SANs' %}:</span> <code>{{ tls_info.sans|join:', ' }}</code></div>
                             {% endif %}
                         </div>
                         {% else %}
-                        <div class="ifinmail-empty-state ifinmail-empty-state--compact ifinmail-empty-state--danger">
+                        <div class="scopemail-empty-state scopemail-empty-state--compact scopemail-empty-state--danger">
                             <p>{% trans 'No SSL/TLS certificate found on this server.' %}</p>
                         </div>
                         {% endif %}
@@ -196,5 +196,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/ifinmail-dashboard.js' %}"></script>
+<script src="{% static 'js/scopemail-dashboard.js' %}"></script>
 {% endblock %}

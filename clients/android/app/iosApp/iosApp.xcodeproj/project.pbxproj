@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		01DEADA891ED9DE6A6C54A79 /* Ifinmail.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ifinmail.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		01DEADA891ED9DE6A6C54A79 /* Scopemail.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Scopemail.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -59,7 +59,7 @@
 		DA44B9AE5C86F598560572C1 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				01DEADA891ED9DE6A6C54A79 /* Ifinmail.app */,
+				01DEADA891ED9DE6A6C54A79 /* Scopemail.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -87,7 +87,7 @@
 			packageProductDependencies = (
 			);
 			productName = iosApp;
-			productReference = 01DEADA891ED9DE6A6C54A79 /* Ifinmail.app */;
+			productReference = 01DEADA891ED9DE6A6C54A79 /* Scopemail.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */

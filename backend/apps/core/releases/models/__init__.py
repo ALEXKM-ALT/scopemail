@@ -25,7 +25,7 @@ class AppRelease(CoreModel):
     min_sdk = models.PositiveSmallIntegerField(default=0)
     notes = models.TextField(blank=True, default='')
     stored_file = models.ForeignKey(
-        'ifinmail_storage.StoredFile', on_delete=models.PROTECT, related_name='app_releases'
+        'scopemail_storage.StoredFile', on_delete=models.PROTECT, related_name='app_releases'
     )
     sha256 = models.CharField(max_length=64)
     size_bytes = models.BigIntegerField()

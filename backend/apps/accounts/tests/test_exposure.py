@@ -317,20 +317,20 @@ class SummaryAndPageTests(base.AssistantBase):
         self.assertContains(response, 'The exposure check is running')
         delay.assert_called_once()
         self.assertTrue(AuditEvent.objects.filter(action='exposure_check_requested').exists())
-        self.login('support@ifinmail.test', role='support')
+        self.login('support@scopemail.test', role='support')
         self.assertEqual(
             self.client.post(reverse('accounts:network_exposure_run')).status_code, 403
         )
 
     def test_it_only_ever_targets_this_servers_own_names(self) -> None:
         with patch.dict(
-            'os.environ', {'MAIL_HOSTNAME': 'mail.ifinmail.test', 'SERVER_IP': '203.0.113.5'}
+            'os.environ', {'MAIL_HOSTNAME': 'mail.scopemail.test', 'SERVER_IP': '203.0.113.5'}
         ):
             self.assertEqual(exposure.target_ip(), '203.0.113.5')
-            self.assertEqual(exposure.own_names()[0], 'mail.ifinmail.test')
+            self.assertEqual(exposure.own_names()[0], 'mail.scopemail.test')
         self.assertTrue(
             all(
-                name.endswith('ifinmail.test')
+                name.endswith('scopemail.test')
                 or name.split('.', 1)[0] in ('autodiscover', 'autoconfig', 'mta-sts')
                 for name in exposure.own_names()
             )

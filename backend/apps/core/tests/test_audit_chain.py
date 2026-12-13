@@ -28,7 +28,7 @@ MODEL_BACKEND = 'django.contrib.auth.backends.ModelBackend'
 
 def _record(count: int, action: str = 'test_event') -> None:
     for i in range(count):
-        AuditService.record(action=action, user='admin@ifinmail.test', detail=f'n={i}')
+        AuditService.record(action=action, user='admin@scopemail.test', detail=f'n={i}')
 
 
 class SeverityVocabularyTests(TestCase):
@@ -136,7 +136,7 @@ class ConsoleTests(MailTablesTestCase):
         super().setUp()
         SetupState.mark_complete()
         self.admin = MailUser.objects.create_user(
-            'root@ifinmail.test', 'Correct-Horse-9', is_staff=True, is_superuser=True
+            'root@scopemail.test', 'Correct-Horse-9', is_staff=True, is_superuser=True
         )
         self.client.force_login(self.admin, backend=MODEL_BACKEND)
         session = self.client.session

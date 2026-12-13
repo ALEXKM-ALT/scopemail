@@ -1,14 +1,14 @@
 {% load i18n %}
-<article class="ifinmail-table-panel{% if span is not None %} ifinmail-span-{{ span }}{% endif %}{% if extra_class %} {{ extra_class }}{% endif %}"{% if title or aria_label %} tabindex="0" role="region" aria-label="{{ title|default:aria_label }}"{% endif %}>
+<article class="scopemail-table-panel{% if span is not None %} scopemail-span-{{ span }}{% endif %}{% if extra_class %} {{ extra_class }}{% endif %}"{% if title or aria_label %} tabindex="0" role="region" aria-label="{{ title|default:aria_label }}"{% endif %}>
     {% if title or title_extra %}
-    <div class="ifinmail-table-panel-header">
+    <div class="scopemail-table-panel-header">
         {% if title %}
-        <h2 class="ifinmail-panel-title">{{ title }}</h2>
+        <h2 class="scopemail-panel-title">{{ title }}</h2>
         {% endif %}
         {% if title_extra %}{{ title_extra }}{% endif %}
     </div>
     {% endif %}
-    <table class="ifinmail-admin-table">
+    <table class="scopemail-admin-table">
         {% if headers %}
         <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
         {% endif %}
@@ -18,14 +18,14 @@
         {% empty %}
             {% if empty_message %}
             <tr>
-                <td colspan="{% if headers %}{{ headers|length }}{% else %}1{% endif %}" class="ifinmail-admin-table-empty">
-                    <div class="ifinmail-empty-state">
-                        <svg class="ifinmail-empty-state-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
+                <td colspan="{% if headers %}{{ headers|length }}{% else %}1{% endif %}" class="scopemail-admin-table-empty">
+                    <div class="scopemail-empty-state">
+                        <svg class="scopemail-empty-state-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
                         <p>{{ empty_message }}</p>
                         {% if empty_action_label and empty_action_data_action %}
-                        <button class="ifinmail-link-button" type="button" data-action="{{ empty_action_data_action }}">{{ empty_action_label }}</button>
+                        <button class="scopemail-link-button" type="button" data-action="{{ empty_action_data_action }}">{{ empty_action_label }}</button>
                         {% elif empty_action_label and empty_action_url %}
-                        <a class="ifinmail-link-strong" href="{{ empty_action_url }}">{{ empty_action_label }}</a>
+                        <a class="scopemail-link-strong" href="{{ empty_action_url }}">{{ empty_action_label }}</a>
                         {% endif %}
                     </div>
                 </td>

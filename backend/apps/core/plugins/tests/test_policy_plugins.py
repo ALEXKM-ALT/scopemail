@@ -372,7 +372,7 @@ class LifecycleTests(MailTablesTestCase):
             'outbound-policy',
             {
                 'partner_domains': 'Law.Example, bank.example',
-                'internal_only': 'Intern@ifinmail.test',
+                'internal_only': 'Intern@scopemail.test',
             },
             'a',
         )
@@ -383,7 +383,7 @@ class LifecycleTests(MailTablesTestCase):
         InstallationService.configure('outbound-policy', {'verify_certificate': 'on'}, 'a')
         self.assertEqual(self.file('postfix-tls-policy.conf')['level'], 'secure')
         self.assertEqual(
-            self.file('postfix-sender-policy.conf')['internal_only_logins'], 'intern@ifinmail.test'
+            self.file('postfix-sender-policy.conf')['internal_only_logins'], 'intern@scopemail.test'
         )
         for bad in (
             {'partner_domains': 'bank.example, localhost'},
@@ -433,7 +433,7 @@ class LifecycleTests(MailTablesTestCase):
             ('inbound-protection', {}),
             ('outbound-policy', {}),
             ('mailbox-care', {}),
-            ('compliance-journal', {'archive_address': 'journal@ifinmail.test'}),
+            ('compliance-journal', {'archive_address': 'journal@scopemail.test'}),
         ):
             try:
                 InstallationService.install(plugin_id, settings, 'a')
@@ -453,7 +453,7 @@ class _ScriptHarness(SimpleTestCase):
     def setUp(self) -> None:
         if not _bash_works():
             self.skipTest('needs bash and sha256sum')
-        self.work = Path(tempfile.mkdtemp(prefix='ifinmail-watch-'))
+        self.work = Path(tempfile.mkdtemp(prefix='scopemail-watch-'))
         self.addCleanup(shutil.rmtree, self.work, True)
         self.status = self.work / 'status'
         self.status.mkdir()
@@ -462,9 +462,9 @@ class _ScriptHarness(SimpleTestCase):
     def run_script(self, check_ok: bool = True, reload_ok: bool = True) -> str:
         env = {
             **os.environ,
-            f'IFINMAIL_{self.prefix}_PLUGINS_FILE': str(self.file),
-            f'IFINMAIL_{self.prefix}_PLUGINS_STATE': str(self.work / 'state'),
-            'IFINMAIL_STATUS_DIR': str(self.status),
+            f'SCOPEMAIL_{self.prefix}_PLUGINS_FILE': str(self.file),
+            f'SCOPEMAIL_{self.prefix}_PLUGINS_STATE': str(self.work / 'state'),
+            'SCOPEMAIL_STATUS_DIR': str(self.status),
             **self.extra_env(check_ok, reload_ok),
         }
         result = subprocess.run(
@@ -488,7 +488,7 @@ class RspamdWatcherTests(_ScriptHarness):
     def extra_env(self, check_ok: bool, reload_ok: bool) -> dict[str, str]:
         self.out = self.work / 'out'
         return {
-            'IFINMAIL_RSPAMD_OUT': str(self.out),
+            'SCOPEMAIL_RSPAMD_OUT': str(self.out),
             'RSPAMADM_BIN': 'true' if check_ok else 'false',
             'RSPAMD_RELOAD': 'true' if reload_ok else 'false',
         }
@@ -564,22 +564,22 @@ class RspamdWatcherTests(_ScriptHarness):
         rules = (self.out / 'multimap.conf').read_text()
         # Blocked in the envelope and in the From header; allow entries only score.
         for symbol in (
-            'IFINMAIL_BLOCK_ENV',
-            'IFINMAIL_BLOCK_HDR',
-            'IFINMAIL_BLOCK_ENV_DOMAIN',
-            'IFINMAIL_BLOCK_HDR_DOMAIN',
-            'IFINMAIL_ALLOW_ENV_DOMAIN',
-            'IFINMAIL_ALLOW_HDR_DOMAIN',
+            'SCOPEMAIL_BLOCK_ENV',
+            'SCOPEMAIL_BLOCK_HDR',
+            'SCOPEMAIL_BLOCK_ENV_DOMAIN',
+            'SCOPEMAIL_BLOCK_HDR_DOMAIN',
+            'SCOPEMAIL_ALLOW_ENV_DOMAIN',
+            'SCOPEMAIL_ALLOW_HDR_DOMAIN',
         ):
             self.assertIn(f'{symbol} {{', rules)
-        self.assertNotIn('IFINMAIL_ALLOW_ENV {', rules)  # no addresses, no rule
+        self.assertNotIn('SCOPEMAIL_ALLOW_ENV {', rules)  # no addresses, no rule
         self.assertEqual(rules.count('action = "reject";'), 4)
         self.assertEqual(rules.count('score = 0.0;'), 2)
         # An allow entry counts only with SPF or DKIM, and exempts the sender from greylisting.
         composite = (self.out / 'composites.conf').read_text()
         self.assertIn('& (R_DKIM_ALLOW | R_SPF_ALLOW)', composite)
         self.assertIn(
-            'whitelist_symbols = ["IFINMAIL_SENDER_ALLOWED"];',
+            'whitelist_symbols = ["SCOPEMAIL_SENDER_ALLOWED"];',
             (self.out / 'greylist.conf').read_text(),
         )
 
@@ -652,15 +652,15 @@ class RspamdWatcherTests(_ScriptHarness):
         )
         self.run_script()
         rbl = (self.out / 'rbl.conf').read_text()
-        self.assertIn('IFINMAIL_DNSBL_BL_EXAMPLE_ORG {', rbl)
+        self.assertIn('SCOPEMAIL_DNSBL_BL_EXAMPLE_ORG {', rbl)
         self.assertIn('rbl = "bl.example.org";', rbl)
         self.assertIn("checks = ['from', 'received'];", rbl)
         self.assertIn('is_whitelist = true;', rbl)
         self.assertIn("checks = ['urls'];", rbl)
         groups = (self.out / 'groups.conf').read_text()
-        self.assertIn('"IFINMAIL_DNSBL_BL_EXAMPLE_ORG" { weight = 3.0;', groups)
-        self.assertIn('"IFINMAIL_DNSWL_WL_EXAMPLE_ORG" { weight = -2.0;', groups)
-        self.assertIn('"IFINMAIL_URIBL_URI_EXAMPLE_NET" { weight = 3.0;', groups)
+        self.assertIn('"SCOPEMAIL_DNSBL_BL_EXAMPLE_ORG" { weight = 3.0;', groups)
+        self.assertIn('"SCOPEMAIL_DNSWL_WL_EXAMPLE_ORG" { weight = -2.0;', groups)
+        self.assertIn('"SCOPEMAIL_URIBL_URI_EXAMPLE_NET" { weight = 3.0;', groups)
         self.assertEqual(self.ack(), self.file_hash())
         self.file.write_text('dnsbl_providers = \n')
         self.run_script()
@@ -681,9 +681,9 @@ class DovecotWatcherTests(_ScriptHarness):
     ack_name = 'dovecot-plugins.applied'
 
     def extra_env(self, check_ok: bool, reload_ok: bool) -> dict[str, str]:
-        self.out = self.work / 'ifinmail-plugins.conf'
+        self.out = self.work / 'scopemail-plugins.conf'
         return {
-            'IFINMAIL_DOVECOT_OUT': str(self.out),
+            'SCOPEMAIL_DOVECOT_OUT': str(self.out),
             'DOVECONF_BIN': 'true' if check_ok else 'false',
             'DOVECOT_RELOAD': 'true' if reload_ok else 'false',
         }
@@ -714,7 +714,7 @@ class DovecotWatcherTests(_ScriptHarness):
         text = self.out.read_text()
         self.assertIn('quota_warning = storage=95%% quota-warning 95 %u', text)
         self.assertIn('quota_warning2 = storage=80%% quota-warning 80 %u', text)
-        self.assertIn('executable = script /usr/local/bin/ifinmail-quota-warning', text)
+        self.assertIn('executable = script /usr/local/bin/scopemail-quota-warning', text)
         self.assertIn('user = vmail\n    mode = 0600', text)
         for off in ('no', ''):
             self.file.write_text(f'quota_warnings = {off}\n')
@@ -739,7 +739,7 @@ class PostfixTlsWatcherTests(SimpleTestCase):
     def setUp(self) -> None:
         if not _bash_works():
             self.skipTest('needs bash and sha256sum')
-        self.work = Path(tempfile.mkdtemp(prefix='ifinmail-tls-'))
+        self.work = Path(tempfile.mkdtemp(prefix='scopemail-tls-'))
         self.addCleanup(shutil.rmtree, self.work, True)
         for name in ('postconf', 'postfix'):
             stub = self.work / name
@@ -754,12 +754,12 @@ class PostfixTlsWatcherTests(SimpleTestCase):
         log.unlink(missing_ok=True)
         env = {
             **os.environ,
-            'IFINMAIL_OVERRIDES_FILE': str(self.work / 'none'),
-            'IFINMAIL_PLUGINS_FILE': str(self.work / 'none'),
-            'IFINMAIL_TLS_POLICY_FILE': str(self.file),
-            'IFINMAIL_TLS_POLICY_STATE': str(self.work / 'state'),
-            'IFINMAIL_TLS_POLICY_MAP': str(self.map),
-            'IFINMAIL_STATUS_DIR': str(self.work / 'status'),
+            'SCOPEMAIL_OVERRIDES_FILE': str(self.work / 'none'),
+            'SCOPEMAIL_PLUGINS_FILE': str(self.work / 'none'),
+            'SCOPEMAIL_TLS_POLICY_FILE': str(self.file),
+            'SCOPEMAIL_TLS_POLICY_STATE': str(self.work / 'state'),
+            'SCOPEMAIL_TLS_POLICY_MAP': str(self.map),
+            'SCOPEMAIL_STATUS_DIR': str(self.work / 'status'),
             'POSTCONF_BIN': str(self.work / 'postconf'),
             'POSTFIX_BIN': str(self.work / 'postfix'),
         }
@@ -793,22 +793,24 @@ class WiringContractTests(SimpleTestCase):
         services = yaml.safe_load((DOCKER / 'docker-compose.yml').read_text())['services']
         for name in ('rspamd', 'dovecot', 'postfix'):
             volumes = services[name]['volumes']
-            self.assertIn('runtime_data:/var/lib/ifinmail/runtime:ro', volumes, name)
-            self.assertIn('mail_status:/var/lib/ifinmail/status', volumes, name)
+            self.assertIn('runtime_data:/var/lib/scopemail/runtime:ro', volumes, name)
+            self.assertIn('mail_status:/var/lib/scopemail/status', volumes, name)
 
     def test_images_install_and_start_the_watchers_safely(self) -> None:
         rspamd_entry = (DOCKER / 'rspamd' / 'entrypoint.sh').read_text()
         # The first pass runs before exec: it must not signal PID 1 (still the shell).
-        self.assertIn('RSPAMD_RELOAD=true /usr/local/bin/ifinmail-rspamd-sync --once', rspamd_entry)
-        self.assertLess(
-            rspamd_entry.index('ifinmail-rspamd-sync &'), rspamd_entry.index('exec rspamd')
+        self.assertIn(
+            'RSPAMD_RELOAD=true /usr/local/bin/scopemail-rspamd-sync --once', rspamd_entry
         )
-        self.assertIn('ifinmail-rspamd-sync', (DOCKER / 'rspamd' / 'Dockerfile').read_text())
+        self.assertLess(
+            rspamd_entry.index('scopemail-rspamd-sync &'), rspamd_entry.index('exec rspamd')
+        )
+        self.assertIn('scopemail-rspamd-sync', (DOCKER / 'rspamd' / 'Dockerfile').read_text())
         dovecot_entry = (DOCKER / 'dovecot' / 'entrypoint.sh').read_text()
         self.assertIn(
-            'DOVECOT_RELOAD=true /usr/local/bin/ifinmail-dovecot-sync --once', dovecot_entry
+            'DOVECOT_RELOAD=true /usr/local/bin/scopemail-dovecot-sync --once', dovecot_entry
         )
-        self.assertIn('ifinmail-dovecot-sync', (DOCKER / 'dovecot' / 'Dockerfile').read_text())
+        self.assertIn('scopemail-dovecot-sync', (DOCKER / 'dovecot' / 'Dockerfile').read_text())
 
     def test_configs_include_the_generated_fragments_optionally(self) -> None:
         for rel in (
@@ -822,7 +824,7 @@ class WiringContractTests(SimpleTestCase):
             self.assertIn('.include(try=true;', (DOCKER / rel).read_text(), rel)
         dovecot = (DOCKER / 'dovecot' / 'dovecot.conf').read_text()
         self.assertTrue(
-            dovecot.rstrip().endswith('!include_try /etc/dovecot/ifinmail-plugins.conf'),
+            dovecot.rstrip().endswith('!include_try /etc/dovecot/scopemail-plugins.conf'),
             'dovecot.conf must include the plugin file last so it overrides',
         )
 
@@ -830,17 +832,17 @@ class WiringContractTests(SimpleTestCase):
         # The sender-policy watcher rewrites this parameter; both submission services use it.
         master = (DOCKER / 'postfix' / 'master.cf').read_text()
         self.assertEqual(
-            master.count('-o smtpd_recipient_restrictions=$ifinmail_submission_restrictions'), 2
+            master.count('-o smtpd_recipient_restrictions=$scopemail_submission_restrictions'), 2
         )
         main = (DOCKER / 'postfix' / 'main.cf').read_text()
-        self.assertIn('ifinmail_submission_restrictions = permit_sasl_authenticated, reject', main)
-        self.assertIn('smtpd_restriction_classes = ifinmail_internal_only', main)
-        self.assertIn('ifinmail_internal_only = permit_auth_destination, ', main)
+        self.assertIn('scopemail_submission_restrictions = permit_sasl_authenticated, reject', main)
+        self.assertIn('smtpd_restriction_classes = scopemail_internal_only', main)
+        self.assertIn('scopemail_internal_only = permit_auth_destination, ', main)
         self.assertIn('message_size_limit = 52428800', main)  # what an uninstall restores
 
     def test_quota_warning_script_ships_in_the_image(self) -> None:
         dockerfile = (DOCKER / 'dovecot' / 'Dockerfile').read_text()
-        self.assertIn('/usr/local/bin/ifinmail-quota-warning', dockerfile)
+        self.assertIn('/usr/local/bin/scopemail-quota-warning', dockerfile)
         script = (DOCKER / 'dovecot' / 'quota-warning.sh').read_text()
         self.assertIn('plugin/quota=maildir:User quota:noenforcing', script)
 
@@ -851,7 +853,7 @@ class QuotaWarningScriptTests(SimpleTestCase):
     def deliver(self, *args: str) -> tuple[int, str]:
         if shutil.which('sh') is None:
             self.skipTest('needs sh')
-        work = Path(tempfile.mkdtemp(prefix='ifinmail-qw-'))
+        work = Path(tempfile.mkdtemp(prefix='scopemail-qw-'))
         self.addCleanup(shutil.rmtree, work, True)
         lda = work / 'lda'
         lda.write_text(f'#!/bin/sh\necho "$@" > "{work}/args"\ncat > "{work}/message"\n')
@@ -883,7 +885,7 @@ class ApplyStatusTests(MailTablesTestCase):
     def test_every_point_reports_status(self) -> None:
         status_dir = Path(self.tmp) / 'status'
         status_dir.mkdir()
-        with patch.dict(os.environ, {'IFINMAIL_STATUS_DIR': str(status_dir)}):
+        with patch.dict(os.environ, {'SCOPEMAIL_STATUS_DIR': str(status_dir)}):
             InstallationService.install('inbound-protection', {}, 'a')
             statuses = InstallationService.apply_status()
         self.assertEqual(

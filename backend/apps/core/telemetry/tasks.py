@@ -86,7 +86,7 @@ def weekly_report() -> dict[str, Any]:
     data = report.build('week')
     host = os.environ.get('MAIL_HOSTNAME', '')
     link = f'https://{host}/accounts/logs/report/?period=week' if host else ''
-    subject = 'ifinmail weekly report' + (
+    subject = 'scopemail weekly report' + (
         f': {data["sources_total"] - data["sources_ok"]} log source(s) need attention'
         if data['attention']
         else ''

@@ -3,10 +3,10 @@ plugins {
     alias(libs.plugins.ktor)
 }
 
-group = "com.ifinmail"
+group = "com.scopemail"
 version = "1.0.0"
 application {
-    mainClass = "com.ifinmail.ApplicationKt"
+    mainClass = "com.scopemail.ApplicationKt"
 }
 
 dependencies {

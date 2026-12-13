@@ -58,25 +58,25 @@ If you face any issues, please report them on [YouTrack](https://youtrack.jetbra
 `assembleRelease` minifies with R8 and shrinks resources. Signing material is never stored in the repository:
 
 1. Create a key once and back it up (losing it means you cannot ship updates):
-   `keytool -genkeypair -v -keystore ifinmail-release.jks -alias ifinmail -keyalg RSA -keysize 4096 -validity 10000`
+   `keytool -genkeypair -v -keystore scopemail-release.jks -alias scopemail -keyalg RSA -keysize 4096 -validity 10000`
 2. Copy `keystore.properties.example` to `keystore.properties` (git-ignored) and fill it in, or set
-   `IFINMAIL_KEYSTORE_FILE`, `IFINMAIL_KEYSTORE_PASSWORD`, `IFINMAIL_KEY_ALIAS`, `IFINMAIL_KEY_PASSWORD` on CI.
+   `SCOPEMAIL_KEYSTORE_FILE`, `SCOPEMAIL_KEYSTORE_PASSWORD`, `SCOPEMAIL_KEY_ALIAS`, `SCOPEMAIL_KEY_PASSWORD` on CI.
 3. `./gradlew :app:androidApp:assembleRelease`
 
 Without either, the build succeeds but produces an unsigned APK that cannot be installed.
 
 ### Updates (OTA)
 
-The app updates itself from your own ifinmail server; no app store is involved. The `:update` module holds the
+The app updates itself from your own scopemail server; no app store is involved. The `:update` module holds the
 protocol (manifest, resumable SHA-256-verified download) and `androidApp/.../update/` hands the file to
 `PackageInstaller`. Build-time settings (Gradle properties or `-P` flags):
 
 | Property | Default | Meaning |
 | --- | --- | --- |
-| `ifinmail.versionCode` | `1` | Whole number, must increase with every release |
-| `ifinmail.versionName` | `1.0` | Shown to people |
-| `ifinmail.updateBaseUrl` | `https://mail.ifinsta.online` | Server that hosts the manifest and APKs |
-| `ifinmail.updateChannel` | `stable` | `stable` or `beta` |
+| `scopemail.versionCode` | `1` | Whole number, must increase with every release |
+| `scopemail.versionName` | `1.0` | Shown to people |
+| `scopemail.updateBaseUrl` | `https://mail.scopemail.online` | Server that hosts the manifest and APKs |
+| `scopemail.updateChannel` | `stable` | `stable` or `beta` |
 
 Version, sign, build, verify and publish with `python scripts/release.py` (or the *Android release* GitHub
 workflow); the full workflow (channels, staged rollout, mandatory updates,

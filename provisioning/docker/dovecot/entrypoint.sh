@@ -22,7 +22,7 @@ chmod 640 /etc/dovecot/dovecot-sql.conf.ext
 : > /etc/dovecot/master-users
 if [ -n "${DOVECOT_MASTER_PASSWORD:-}" ]; then
     MASTER_HASH="$(doveadm pw -s SHA512-CRYPT -p "$DOVECOT_MASTER_PASSWORD")"
-    printf 'ifinmail-console:%s::::::allow_nets=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16\n' \
+    printf 'scopemail-console:%s::::::allow_nets=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16\n' \
         "$MASTER_HASH" > /etc/dovecot/master-users
 fi
 chown root:dovecot /etc/dovecot/master-users
@@ -41,16 +41,16 @@ ln -sfn "/etc/letsencrypt/live/${MAIL_HOSTNAME:?MAIL_HOSTNAME is required}" /etc
 # The log is a file on a volume the console reads (the threat digest counts failed sign-ins);
 # tail forwards it to the container output so docker logs shows the same lines. Without the
 # volume the default in dovecot.conf (the container output) stays in force.
-MAIL_LOG=/var/log/ifinmail/dovecot.log
+MAIL_LOG=/var/log/scopemail/dovecot.log
 if mkdir -p "$(dirname "$MAIL_LOG")" 2>/dev/null && touch "$MAIL_LOG" 2>/dev/null; then
     chmod 0644 "$MAIL_LOG"
-    printf 'log_path = %s\n' "$MAIL_LOG" > /etc/dovecot/ifinmail-log.conf
+    printf 'log_path = %s\n' "$MAIL_LOG" > /etc/dovecot/scopemail-log.conf
     tail -n 0 -F "$MAIL_LOG" &
-    /usr/local/bin/ifinmail-log-rotate "$MAIL_LOG" &
+    /usr/local/bin/scopemail-log-rotate "$MAIL_LOG" &
 fi
 
 # Plugin settings (dovecot.policy): apply once before Dovecot starts, then watch for changes.
-DOVECOT_RELOAD=true /usr/local/bin/ifinmail-dovecot-sync --once || true
-/usr/local/bin/ifinmail-dovecot-sync &
+DOVECOT_RELOAD=true /usr/local/bin/scopemail-dovecot-sync --once || true
+/usr/local/bin/scopemail-dovecot-sync &
 
 exec "$@"

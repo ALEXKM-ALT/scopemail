@@ -4,29 +4,29 @@
 {% block title %}{% blocktrans trimmed with name=brand.name %}Two-factor check — {{ name }}{% endblocktrans %}{% endblock %}
 
 {% block body_layout %}
-<main class="ifinmail-login">
+<main class="scopemail-login">
 
-  <div class="ifinmail-login-card">
+  <div class="scopemail-login-card">
     {% include "includes/card_brand.html" %}
 
-    <h1 class="ifinmail-login-card__title">{% trans 'Check your authenticator' %}</h1>
-    <p class="ifinmail-login-card__subtitle">{% blocktrans trimmed with email=email %}Signing in as {{ email }}. Enter the 6-digit code — or one of your recovery codes.{% endblocktrans %}</p>
+    <h1 class="scopemail-login-card__title">{% trans 'Check your authenticator' %}</h1>
+    <p class="scopemail-login-card__subtitle">{% blocktrans trimmed with email=email %}Signing in as {{ email }}. Enter the 6-digit code — or one of your recovery codes.{% endblocktrans %}</p>
 
     {% if error %}
-      <div class="ifinmail-login-error">{{ error }}</div>
+      <div class="scopemail-login-error">{{ error }}</div>
     {% endif %}
 
-    <form method="post" action="" class="ifinmail-login-form">
+    <form method="post" action="" class="scopemail-login-form">
       {% csrf_token %}
-      <div class="ifinmail-login-form__group">
-        <label class="ifinmail-login-form__label" for="id_code">{% trans 'Code' %}</label>
-        <input type="text" name="code" id="id_code" class="ifinmail-login-form__input" required minlength="6" maxlength="32" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">
+      <div class="scopemail-login-form__group">
+        <label class="scopemail-login-form__label" for="id_code">{% trans 'Code' %}</label>
+        <input type="text" name="code" id="id_code" class="scopemail-login-form__input" required minlength="6" maxlength="32" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">
       </div>
-      <button type="submit" class="ifinmail-btn ifinmail-btn--primary ifinmail-btn--full ifinmail-login-form__submit">{% trans 'Verify & sign in' %}</button>
+      <button type="submit" class="scopemail-btn scopemail-btn--primary scopemail-btn--full scopemail-login-form__submit">{% trans 'Verify & sign in' %}</button>
     </form>
   </div>
 
-  <p class="ifinmail-login-card__register">
+  <p class="scopemail-login-card__register">
     <a href="{% url 'accounts:login' %}">{% trans 'Back to sign in' %}</a>
   </p>
 

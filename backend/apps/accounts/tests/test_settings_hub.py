@@ -67,7 +67,7 @@ class ViewTests(TestCase):
         assert response.status_code == 200
         for item in SettingsCatalogue.items():
             assert SettingsCatalogue.url_for(item) in html, item.key
-        assert 'ifinmail-settings--hub' in html
+        assert 'scopemail-settings--hub' in html
 
     def test_every_generic_page_renders_with_active_nav(self) -> None:
         for slug in sorted(PAGE_SLUGS):

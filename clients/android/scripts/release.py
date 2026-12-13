@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ifinmail Android release tool: version, sign, build, verify and publish over the air.
+"""scopemail Android release tool: version, sign, build, verify and publish over the air.
 
 Standard library only; works on Windows, macOS and Linux.
 
@@ -13,9 +13,9 @@ Standard library only; works on Windows, macOS and Linux.
     release.py release --version X.Y.Z      build + verify + publish in one go
     release.py tag                          git-tag the current version (android-vX.Y.Z)
 
-Environment: IFINMAIL_API_TOKEN (API key with scope system.manage), IFINMAIL_SERVER (defaults to
-ifinmail.updateBaseUrl), signing from keystore.properties or IFINMAIL_KEYSTORE_FILE /
-IFINMAIL_KEYSTORE_PASSWORD / IFINMAIL_KEY_ALIAS / IFINMAIL_KEY_PASSWORD, IFINMAIL_GRADLE to use a
+Environment: SCOPEMAIL_API_TOKEN (API key with scope system.manage), SCOPEMAIL_SERVER (defaults to
+scopemail.updateBaseUrl), signing from keystore.properties or SCOPEMAIL_KEYSTORE_FILE /
+SCOPEMAIL_KEYSTORE_PASSWORD / SCOPEMAIL_KEY_ALIAS / SCOPEMAIL_KEY_PASSWORD, SCOPEMAIL_GRADLE to use a
 different Gradle than ./gradlew.
 
 versionCode is derived from the version name (MAJOR*10000 + MINOR*100 + PATCH), so it always rises
@@ -42,9 +42,9 @@ ROOT = Path(__file__).resolve().parent.parent  # clients/android
 REPO = ROOT.parent.parent
 PROPS = ROOT / 'gradle.properties'
 DIST = ROOT / 'dist'
-PACKAGE = 'com.ifinmail'
+PACKAGE = 'com.scopemail'
 APK_TYPE = 'application/vnd.android.package-archive'
-DEFAULT_KEYSTORE = Path.home() / '.ifinmail' / 'android' / 'ifinmail-release.jks'
+DEFAULT_KEYSTORE = Path.home() / '.scopemail' / 'android' / 'scopemail-release.jks'
 VERSION_RE = re.compile(r'^(\d{1,2})\.(\d{1,2})\.(\d{1,2})$')
 
 
@@ -95,7 +95,7 @@ def set_prop(key: str, value: str) -> None:
 
 
 def current_version() -> tuple[int, int, int]:
-    return parse_version(read_props().get('ifinmail.versionName', '1.0'))
+    return parse_version(read_props().get('scopemail.versionName', '1.0'))
 
 
 # ----------------------------------------------------------------------------- SDK + signing
@@ -125,9 +125,9 @@ def build_tool(name: str) -> str:
 
 
 def signing_env() -> dict[str, str]:
-    """Signing values from the environment, else keystore.properties, as IFINMAIL_* variables."""
+    """Signing values from the environment, else keystore.properties, as SCOPEMAIL_* variables."""
     env = {k: os.environ[k] for k in (
-        'IFINMAIL_KEYSTORE_FILE', 'IFINMAIL_KEYSTORE_PASSWORD', 'IFINMAIL_KEY_ALIAS', 'IFINMAIL_KEY_PASSWORD',
+        'SCOPEMAIL_KEYSTORE_FILE', 'SCOPEMAIL_KEYSTORE_PASSWORD', 'SCOPEMAIL_KEY_ALIAS', 'SCOPEMAIL_KEY_PASSWORD',
     ) if os.environ.get(k)}
     if len(env) == 4:
         return env
@@ -139,7 +139,7 @@ def signing_env() -> dict[str, str]:
         )
         if all(values.get(k) for k in ('storeFile', 'storePassword', 'keyAlias', 'keyPassword')):
             return {}  # gradle reads the file itself
-    raise ToolError('No signing key configured. Run "release.py keygen" or set IFINMAIL_KEYSTORE_*.')
+    raise ToolError('No signing key configured. Run "release.py keygen" or set SCOPEMAIL_KEYSTORE_*.')
 
 
 def run(cmd: list[str], *, cwd: Path | None = None, env: dict[str, str] | None = None, quiet: bool = False) -> str:
@@ -205,8 +205,8 @@ def describe(facts: dict[str, object]) -> str:
 # ----------------------------------------------------------------------------- server
 
 def server_url(args: argparse.Namespace) -> str:
-    url = (getattr(args, 'server', None) or os.environ.get('IFINMAIL_SERVER')
-           or read_props().get('ifinmail.updateBaseUrl', '')).rstrip('/')
+    url = (getattr(args, 'server', None) or os.environ.get('SCOPEMAIL_SERVER')
+           or read_props().get('scopemail.updateBaseUrl', '')).rstrip('/')
     local = re.match(r'^http://(localhost|127\.0\.0\.1)(:\d+)?$', url)  # a dev server on this machine
     if not url.startswith('https://') and not local:
         raise ToolError(f'The server must be an https:// address (got "{url or "nothing"}"). Use --server.')
@@ -235,9 +235,9 @@ def api(method: str, url: str, token: str, body: bytes | None = None, content_ty
 
 
 def token() -> str:
-    value = os.environ.get('IFINMAIL_API_TOKEN', '').strip()
+    value = os.environ.get('SCOPEMAIL_API_TOKEN', '').strip()
     if not value:
-        raise ToolError('Set IFINMAIL_API_TOKEN to an API key with the system.manage scope.')
+        raise ToolError('Set SCOPEMAIL_API_TOKEN to an API key with the system.manage scope.')
     return value
 
 
@@ -268,14 +268,14 @@ def cmd_status(args: argparse.Namespace) -> None:
     props = read_props()
     version = current_version()
     print(f'Local version : {version_name(version)} (build {version_code(version)})')
-    print(f'Channel       : {props.get("ifinmail.updateChannel", "stable")}')
-    print(f'Update server : {props.get("ifinmail.updateBaseUrl", "(none)")}')
+    print(f'Channel       : {props.get("scopemail.updateChannel", "stable")}')
+    print(f'Update server : {props.get("scopemail.updateBaseUrl", "(none)")}')
     try:
         signing_env()
         print('Signing key   : configured')
     except ToolError:
         print('Signing key   : not configured (release.py keygen)')
-    if os.environ.get('IFINMAIL_API_TOKEN'):
+    if os.environ.get('SCOPEMAIL_API_TOKEN'):
         try:
             for r in server_releases(args):
                 state = 'live' if r.get('is_published') else 'withdrawn'
@@ -283,7 +283,7 @@ def cmd_status(args: argparse.Namespace) -> None:
         except ToolError as err:
             print(f'Server        : {err}')
     else:
-        print('Server        : set IFINMAIL_API_TOKEN to list releases')
+        print('Server        : set SCOPEMAIL_API_TOKEN to list releases')
 
 
 def cmd_keygen(args: argparse.Namespace) -> None:
@@ -297,7 +297,7 @@ def cmd_keygen(args: argparse.Namespace) -> None:
         raise ToolError('keytool not found; install a JDK (17+) or set JAVA_HOME.')
     store.parent.mkdir(parents=True, exist_ok=True)
     password = secrets.token_urlsafe(24)
-    alias = 'ifinmail'
+    alias = 'scopemail'
     run([keytool, '-genkeypair', '-keystore', str(store), '-alias', alias, '-keyalg', 'RSA', '-keysize', '4096',
          '-validity', '10000', '-storepass', password, '-keypass', password,
          '-dname', args.dname], quiet=True)
@@ -330,8 +330,8 @@ def cmd_bump(args: argparse.Namespace) -> None:
         new = parse_version(target)
     if version_code(new) <= version_code((major, minor, patch)):
         raise ToolError(f'{version_name(new)} is not higher than {version_name((major, minor, patch))}.')
-    set_prop('ifinmail.versionName', version_name(new))
-    set_prop('ifinmail.versionCode', str(version_code(new)))
+    set_prop('scopemail.versionName', version_name(new))
+    set_prop('scopemail.versionCode', str(version_code(new)))
     print(f'{version_name((major, minor, patch))} -> {version_name(new)} (build {version_code(new)})')
     print('Review gradle.properties and commit it with the release notes.')
 
@@ -352,12 +352,12 @@ def cmd_notes(args: argparse.Namespace) -> None:
 
 def build(version: tuple[int, int, int], channel: str | None, server: str | None) -> Path:
     signing_env()
-    gradle = os.environ.get('IFINMAIL_GRADLE') or str(ROOT / ('gradlew.bat' if os.name == 'nt' else 'gradlew'))
-    flags = [f'-Pifinmail.versionCode={version_code(version)}', f'-Pifinmail.versionName={version_name(version)}']
+    gradle = os.environ.get('SCOPEMAIL_GRADLE') or str(ROOT / ('gradlew.bat' if os.name == 'nt' else 'gradlew'))
+    flags = [f'-Pscopemail.versionCode={version_code(version)}', f'-Pscopemail.versionName={version_name(version)}']
     if channel:
-        flags.append(f'-Pifinmail.updateChannel={channel}')
+        flags.append(f'-Pscopemail.updateChannel={channel}')
     if server:
-        flags.append(f'-Pifinmail.updateBaseUrl={server}')
+        flags.append(f'-Pscopemail.updateBaseUrl={server}')
     print(f'Building {version_name(version)} (build {version_code(version)})...')
     run([gradle, ':app:androidApp:assembleRelease', '--console=plain', '-q', *flags], cwd=ROOT, env=signing_env())
     built = ROOT / 'app' / 'androidApp' / 'build' / 'outputs' / 'apk' / 'release'
@@ -365,7 +365,7 @@ def build(version: tuple[int, int, int], channel: str | None, server: str | None
     if not signed.is_file():
         raise ToolError('Gradle produced no signed APK (only an unsigned one). Check the signing key.')
     DIST.mkdir(exist_ok=True)
-    out = DIST / f'ifinmail-{version_name(version)}-{version_code(version)}.apk'
+    out = DIST / f'scopemail-{version_name(version)}-{version_code(version)}.apk'
     shutil.copy2(signed, out)
     return out
 
@@ -390,7 +390,7 @@ def cmd_verify(args: argparse.Namespace) -> None:
     facts = inspect(Path(args.apk))
     check_facts(facts)
     print(describe(facts))
-    if os.environ.get('IFINMAIL_API_TOKEN'):
+    if os.environ.get('SCOPEMAIL_API_TOKEN'):
         preflight(args, facts)
     print('OK')
 
@@ -472,7 +472,7 @@ def parser() -> argparse.ArgumentParser:
     sub = top.add_subparsers(dest='command', required=True)
 
     def common(p: argparse.ArgumentParser) -> None:
-        p.add_argument('--server', help='https://your-server (default: ifinmail.updateBaseUrl)')
+        p.add_argument('--server', help='https://your-server (default: scopemail.updateBaseUrl)')
         p.add_argument('--channel', default='stable', choices=['stable', 'beta'])
 
     def publishing(p: argparse.ArgumentParser) -> None:
@@ -488,7 +488,7 @@ def parser() -> argparse.ArgumentParser:
     p = sub.add_parser('status', help='local version, key and server state'); common(p); p.set_defaults(fn=cmd_status)
     p = sub.add_parser('keygen', help='create the release signing key')
     p.add_argument('--keystore', default=str(DEFAULT_KEYSTORE))
-    p.add_argument('--dname', default='CN=ifinmail, O=ifinmail, C=KE')
+    p.add_argument('--dname', default='CN=scopemail, O=scopemail, C=KE')
     p.set_defaults(fn=cmd_keygen)
     p = sub.add_parser('bump', help='raise the version'); p.add_argument('to', help='major | minor | patch | X.Y.Z')
     p.set_defaults(fn=cmd_bump)

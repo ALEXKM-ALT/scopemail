@@ -104,7 +104,9 @@ class AutoBlockTests(AutoBase):
     def test_the_administrators_are_emailed(self) -> None:
         self.turn_on()
         finding()
-        with patch.dict('os.environ', {'ADMIN_EMAIL': 'owner@ifinmail.test', 'THREAT_ALERTS': '1'}):
+        with patch.dict(
+            'os.environ', {'ADMIN_EMAIL': 'owner@scopemail.test', 'THREAT_ALERTS': '1'}
+        ):
             autoblock.run(NOW)
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn('203.0.113.0/24', mail.outbox[0].body)
@@ -130,7 +132,7 @@ class AutoBlockTests(AutoBase):
         finding('203.0.113.0/24', severity=Severity.MEDIUM, key='d')  # not serious enough
         finding('203.0.114.0/24', status=ThreatFinding.ACKNOWLEDGED, key='e')  # someone looked
         finding('203.0.115.0/24', minutes=300, key='f')  # not seen lately
-        finding('owner@ifinmail.test', kind='account_attack', key='g')  # not a network
+        finding('owner@scopemail.test', kind='account_attack', key='g')  # not a network
         result = autoblock.run(NOW)
         self.assertEqual(result.blocked, [])
         self.assertEqual(EntryPointService.blocklist(), [])
@@ -140,16 +142,16 @@ class AutoBlockTests(AutoBase):
         finding('203.0.113.0/24')
         AuditEvent.objects.create(
             action='login_success',
-            user='someone@ifinmail.test',
+            user='someone@scopemail.test',
             detail='IP: 203.0.113.77',
             time=NOW - timedelta(days=2),
         )
         finding('198.51.100.0/24', key='k')
-        user = MailUser.objects.create_user('svc@ifinmail.test', base.GOOD)
+        user = MailUser.objects.create_user('svc@scopemail.test', base.GOOD)
         APIToken.objects.create(
             user=user,
             name='k',
-            prefix='ifm_abc',
+            prefix='spm_abc',
             token_hash=hashlib.sha256(b'x').hexdigest(),
             last_used_at=NOW - timedelta(days=3),
             last_used_ip='198.51.100.9',
@@ -164,7 +166,7 @@ class AutoBlockTests(AutoBase):
         finding('203.0.113.0/24', key='a')
         finding('198.51.100.0/24', key='b')
         KnownPlace.objects.create(
-            actor='bob@ifinmail.test',
+            actor='bob@scopemail.test',
             channel='mail',
             place='DE/AS1',
             country='DE',
@@ -178,13 +180,13 @@ class AutoBlockTests(AutoBase):
         import tempfile
         from pathlib import Path
 
-        d = Path(tempfile.mkdtemp(prefix='ifm-mail-'))
+        d = Path(tempfile.mkdtemp(prefix='spm-mail-'))
         stamp = _syslog(NOW - timedelta(minutes=5))
         (d / 'dovecot.log').write_text(
-            f'{stamp} imap-login: Info: Login: user=<amy@ifinmail.test>, method=PLAIN, '
+            f'{stamp} imap-login: Info: Login: user=<amy@scopemail.test>, method=PLAIN, '
             'rip=203.0.113.20, lip=192.0.2.10, TLS, session=<x>\n'
         )
-        with patch.dict(os.environ, {'IFINMAIL_MAIL_LOG_DIR': str(d)}):
+        with patch.dict(os.environ, {'SCOPEMAIL_MAIL_LOG_DIR': str(d)}):
             result = autoblock.run(NOW)
         self.assertEqual(result.blocked, [])
         self.assertEqual(result.skipped, 2)
@@ -341,7 +343,7 @@ class AutoProtectPageTests(AutoBase):
         self.assertIsNone(EntryPointService.flood_until())
 
     def test_it_takes_the_security_permission(self) -> None:
-        self.login('support@ifinmail.test', role='support')
+        self.login('support@scopemail.test', role='support')
         response = self.client.post(reverse('accounts:network_auto'), {'hours': '24'})
         self.assertEqual(response.status_code, 403)
         self.assertIsNone(SystemSettings.get(SettingKey.NETWORK_AUTOBLOCK, None))
@@ -378,7 +380,9 @@ class EscalationTests(AutoBase):
             time=NOW - timedelta(days=2),
         )
         finding()
-        with patch.dict('os.environ', {'ADMIN_EMAIL': 'owner@ifinmail.test', 'THREAT_ALERTS': '1'}):
+        with patch.dict(
+            'os.environ', {'ADMIN_EMAIL': 'owner@scopemail.test', 'THREAT_ALERTS': '1'}
+        ):
             autoblock.run(NOW)
         self.assertIn('203.0.113.0/24 for 48 hours (back again', mail.outbox[0].body)
 

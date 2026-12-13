@@ -164,7 +164,7 @@ handle_request() {
     esac
 }
 
-echo "=== ifinmail certbot ==="
+echo "=== scopemail certbot ==="
 echo "  Renewal check: every $RENEWAL_INTERVAL; hostname list: every ${SYNC_INTERVAL}s; console requests: every ${POLL_INTERVAL}s"
 
 renew_seconds=$(( $(echo "$RENEWAL_INTERVAL" | sed -e 's/h$/*3600/' -e 's/m$/*60/' -e 's/s$//') ))

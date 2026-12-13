@@ -1,19 +1,19 @@
 /**
- * Service Worker for ifinmail — offline read-only cache.
+ * Service Worker for scopemail — offline read-only cache.
  * Caches: CSS, JS, and static shell assets only.
  * Does NOT cache: authenticated API responses, POST requests, auth tokens, sensitive data.
  */
 const CSS_VERSION = new URL(self.location.href).searchParams.get('v') || 'dev';
-const CACHE_NAME = `ifinmail-css-${CSS_VERSION}`;
+const CACHE_NAME = `scopemail-css-${CSS_VERSION}`;
 const CSS_ASSETS = [
-    '/static/css/ifinmail-variables.css',
-    '/static/css/ifinmail-reset.css',
-    '/static/css/ifinmail-utilities.css',
-    '/static/css/ifinmail-layout.css',
-    '/static/css/ifinmail-components.css',
-    '/static/css/ifinmail-admin.css',
-    '/static/css/ifinmail-redesign.css',
-    '/static/css/ifinmail-smooth.css',
+    '/static/css/scopemail-variables.css',
+    '/static/css/scopemail-reset.css',
+    '/static/css/scopemail-utilities.css',
+    '/static/css/scopemail-layout.css',
+    '/static/css/scopemail-components.css',
+    '/static/css/scopemail-admin.css',
+    '/static/css/scopemail-redesign.css',
+    '/static/css/scopemail-smooth.css',
 ];
 const STATIC_ASSETS = CSS_ASSETS.map(
     (path) => `${path}?v=${encodeURIComponent(CSS_VERSION)}`

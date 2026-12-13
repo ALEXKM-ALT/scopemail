@@ -177,7 +177,7 @@ class DNSServiceBuildRecordsTests(SimpleTestCase):
         self.env_patcher = patch.dict(
             os.environ,
             {
-                'MAIL_HOSTNAME': 'mail.ifinmail.test',
+                'MAIL_HOSTNAME': 'mail.scopemail.test',
                 'DKIM_SELECTOR': 'default',
             },
             clear=True,
@@ -195,7 +195,7 @@ class DNSServiceBuildRecordsTests(SimpleTestCase):
         records = DNSService.build_records('example.com', '203.0.113.42')
         cnames = {r.name: r.value for r in records if r.type == 'CNAME'}
         self.assertEqual(
-            cnames, {'autoconfig': 'mail.ifinmail.test', 'autodiscover': 'mail.ifinmail.test'}
+            cnames, {'autoconfig': 'mail.scopemail.test', 'autodiscover': 'mail.scopemail.test'}
         )
 
     def test_placeholder_dkim_is_detected(self) -> None:
@@ -213,7 +213,7 @@ class DNSServiceBuildRecordsTests(SimpleTestCase):
         records = DNSService.build_records('example.com', '203.0.113.42')
         mx = next(r for r in records if r.type == 'MX')
         self.assertEqual(mx.name, '@')
-        self.assertEqual(mx.value, 'mail.ifinmail.test')
+        self.assertEqual(mx.value, 'mail.scopemail.test')
         self.assertEqual(mx.priority, 10)
 
     def test_build_records_spf(self) -> None:

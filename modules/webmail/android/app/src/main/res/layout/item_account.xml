@@ -13,8 +13,8 @@
         android:id="@+id/ivAccountIcon"
         android:layout_width="24dp"
         android:layout_height="24dp"
-        android:src="@drawable/ic_ifinmail_logo"
-        app:tint="@color/ifm_primary"/>
+        android:src="@drawable/ic_scopemail_logo"
+        app:tint="@color/spm_primary"/>
 
     <TextView
         android:id="@+id/tvAccountEmail"
@@ -23,7 +23,7 @@
         android:layout_weight="1"
         android:layout_marginStart="14dp"
         android:text="alex@domain.com"
-        android:textColor="@color/ifm_text_primary"
+        android:textColor="@color/spm_text_primary"
         android:textSize="15sp"/>
 
     <ImageView

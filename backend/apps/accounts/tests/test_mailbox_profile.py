@@ -25,7 +25,7 @@ class MailboxProfileTests(MailTablesTestCase):
         super().setUp()
         self.make_domain()
         self.admin = MailUser.objects.create_user(
-            'root@ifinmail.test', GOOD, is_staff=True, is_superuser=True
+            'root@scopemail.test', GOOD, is_staff=True, is_superuser=True
         )
         self.client.force_login(self.admin, backend=MODEL_BACKEND)
         from django.utils import timezone
@@ -41,11 +41,11 @@ class MailboxProfileTests(MailTablesTestCase):
         return reverse('accounts:mailbox_sessions_action', kwargs={'mailbox_id': mailbox_id})
 
     def test_profile_needs_an_administrator(self) -> None:
-        mailbox, _ = MailboxService.create('ifinmail.test', 'alice', GOOD)
+        mailbox, _ = MailboxService.create('scopemail.test', 'alice', GOOD)
         url = self.profile_url(mailbox.id)
         self.client.logout()
         self.assertEqual(self.client.get(url).status_code, 302)
-        plain = MailUser.objects.create_user('plain@ifinmail.test', GOOD)
+        plain = MailUser.objects.create_user('plain@scopemail.test', GOOD)
         self.client.force_login(plain, backend=MODEL_BACKEND)
         self.assertEqual(self.client.get(url).status_code, 302)
 
@@ -56,12 +56,12 @@ class MailboxProfileTests(MailTablesTestCase):
     def test_profile_shows_identity_security_activity_and_management(self) -> None:
         self.client.post(
             reverse('accounts:mailboxes_create'),
-            {'local_part': 'alice', 'domain': 'ifinmail.test'},
+            {'local_part': 'alice', 'domain': 'scopemail.test'},
         )
         mailbox = Mailbox.objects.get(local_part='alice')
         html = self.client.get(self.profile_url(mailbox.id)).content.decode()
         for section in (
-            'alice@ifinmail.test',
+            'alice@scopemail.test',
             'Overview',
             'Security & sessions',
             'Activity',
@@ -81,8 +81,8 @@ class MailboxProfileTests(MailTablesTestCase):
         self.assertIn('nothing to sign out', html)
 
     def test_revoke_one_session_and_revoke_all(self) -> None:
-        mailbox, _ = MailboxService.create('ifinmail.test', 'alice', GOOD)
-        address = 'alice@ifinmail.test'
+        mailbox, _ = MailboxService.create('scopemail.test', 'alice', GOOD)
+        address = 'alice@scopemail.test'
         alice_client = Client()
         alice = MailUser.objects.get(email=address)
         alice_client.force_login(alice, backend=MODEL_BACKEND)
@@ -123,20 +123,20 @@ class MailboxProfileTests(MailTablesTestCase):
         self.assertEqual(self.client.get(reverse('accounts:mailboxes')).status_code, 200)
 
     def test_grant_and_revoke_admin_rights(self) -> None:
-        mailbox, _ = MailboxService.create('ifinmail.test', 'alice', GOOD)
+        mailbox, _ = MailboxService.create('scopemail.test', 'alice', GOOD)
         act = reverse('accounts:mailboxes_action')
         self.client.post(
             act,
-            {'action': 'grant_admin', 'address': 'alice@ifinmail.test', 'confirm_password': GOOD},
+            {'action': 'grant_admin', 'address': 'alice@scopemail.test', 'confirm_password': GOOD},
         )
-        self.assertTrue(MailUser.objects.get(email='alice@ifinmail.test').is_staff)
+        self.assertTrue(MailUser.objects.get(email='alice@scopemail.test').is_staff)
         html = self.client.get(self.profile_url(mailbox.id)).content.decode()
         self.assertIn('Remove admin rights', html)
         self.client.post(
             act,
-            {'action': 'revoke_admin', 'address': 'alice@ifinmail.test', 'confirm_password': GOOD},
+            {'action': 'revoke_admin', 'address': 'alice@scopemail.test', 'confirm_password': GOOD},
         )
-        self.assertFalse(MailUser.objects.get(email='alice@ifinmail.test').is_staff)
+        self.assertFalse(MailUser.objects.get(email='alice@scopemail.test').is_staff)
 
     def test_last_admin_cannot_be_demoted(self) -> None:
         from backend.apps.mail.types.provisioning import MailboxError
@@ -146,16 +146,16 @@ class MailboxProfileTests(MailTablesTestCase):
         self.admin.save(update_fields=['is_superuser'])
         Mailbox.objects.create(domain=Domain.objects.get(), local_part='root')
         with self.assertRaises(MailboxError):
-            MailboxService.set_admin('root@ifinmail.test', False)
-        self.assertTrue(MailUser.objects.get(email='root@ifinmail.test').is_staff)
+            MailboxService.set_admin('root@scopemail.test', False)
+        self.assertTrue(MailUser.objects.get(email='root@scopemail.test').is_staff)
 
     def test_profile_invite_shows_copyable_panel_once(self) -> None:
-        mailbox, _ = MailboxService.create('ifinmail.test', 'alice', None)
+        mailbox, _ = MailboxService.create('scopemail.test', 'alice', None)
         response = self.client.post(
             reverse('accounts:mailboxes_action'),
             {
                 'action': 'invite',
-                'address': 'alice@ifinmail.test',
+                'address': 'alice@scopemail.test',
                 'return_to': 'profile',
             },
         )
@@ -169,25 +169,25 @@ class MailboxProfileTests(MailTablesTestCase):
         self.assertNotIn('id="invite-link-value"', refreshed)
 
     def test_table_invite_still_uses_flash_message(self) -> None:
-        MailboxService.create('ifinmail.test', 'alice', None)
+        MailboxService.create('scopemail.test', 'alice', None)
         response = self.client.post(
             reverse('accounts:mailboxes_action'),
-            {'action': 'invite', 'address': 'alice@ifinmail.test'},
+            {'action': 'invite', 'address': 'alice@scopemail.test'},
             follow=True,
         )
-        self.assertContains(response, 'Setup link for alice@ifinmail.test')
+        self.assertContains(response, 'Setup link for alice@scopemail.test')
         self.assertContains(response, '/accounts/mailbox-setup/')
 
     def test_setting_password_via_invite_clears_pending_on_profile(self) -> None:
         from backend.apps.mail.services import MailboxInviteService
 
-        mailbox, _ = MailboxService.create('ifinmail.test', 'alice', None)
-        uid, token = MailboxInviteService.make_token('alice@ifinmail.test')
+        mailbox, _ = MailboxService.create('scopemail.test', 'alice', None)
+        uid, token = MailboxInviteService.make_token('alice@scopemail.test')
         self.client.post(
             reverse('accounts:mailbox_setup', kwargs={'uidb64': uid, 'token': token}),
             {'password': GOOD, 'password2': GOOD},
         )
-        self.assertTrue(authenticate(username='alice@ifinmail.test', password=GOOD) is not None)
+        self.assertTrue(authenticate(username='alice@scopemail.test', password=GOOD) is not None)
         html = self.client.get(self.profile_url(mailbox.id)).content.decode()
         self.assertNotIn('Invite pending', html)
 
@@ -203,20 +203,20 @@ class StepUpTests(MailTablesTestCase):
 
         SetupState.mark_complete()
         self.admin = MailUser.objects.create_user(
-            'root@ifinmail.test', GOOD, is_staff=True, is_superuser=True
+            'root@scopemail.test', GOOD, is_staff=True, is_superuser=True
         )
         self.client.force_login(self.admin)
         session = self.client.session
         session['mfa_verified_at'] = timezone.now().isoformat()
         session.save()
-        domain = Domain.objects.create(name='ifinmail.test')
+        domain = Domain.objects.create(name='scopemail.test')
         self.mailbox = Mailbox.objects.create(domain=domain, local_part='alice')
-        MailUser.objects.create_user('alice@ifinmail.test', GOOD, is_staff=False)
+        MailUser.objects.create_user('alice@scopemail.test', GOOD, is_staff=False)
 
     def _act(self, action: str, **extra: str):
         return self.client.post(
             reverse('accounts:mailboxes_action'),
-            {'action': action, 'address': 'alice@ifinmail.test', **extra},
+            {'action': action, 'address': 'alice@scopemail.test', **extra},
             follow=True,
         )
 
@@ -228,18 +228,18 @@ class StepUpTests(MailTablesTestCase):
             self.assertContains(
                 self._act(action, confirm_password='not-it'), 'That password is not correct'
             )
-        alice = MailUser.objects.get(email='alice@ifinmail.test')
+        alice = MailUser.objects.get(email='alice@scopemail.test')
         self.assertFalse(alice.is_staff)
-        self.assertTrue(MailUser.objects.filter(email='alice@ifinmail.test').exists())
+        self.assertTrue(MailUser.objects.filter(email='alice@scopemail.test').exists())
         self.assertTrue(AuditService.has('stepup_failed', severity='warning'))
 
     def test_the_right_password_lets_it_through(self) -> None:
         self._act('grant_admin', confirm_password=GOOD)
-        self.assertTrue(MailUser.objects.get(email='alice@ifinmail.test').is_staff)
+        self.assertTrue(MailUser.objects.get(email='alice@scopemail.test').is_staff)
 
     def test_lower_risk_actions_do_not_ask(self) -> None:
         response = self._act('quota', quota_mb='10')
-        self.assertContains(response, 'Quota for alice@ifinmail.test')
+        self.assertContains(response, 'Quota for alice@scopemail.test')
 
     @override_settings(
         CACHES={'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}}
@@ -252,13 +252,13 @@ class StepUpTests(MailTablesTestCase):
             self._act('delete', confirm_password='nope')
         response = self._act('delete', confirm_password=GOOD)
         self.assertContains(response, 'Too many wrong passwords')
-        self.assertTrue(MailUser.objects.filter(email='alice@ifinmail.test').exists())
+        self.assertTrue(MailUser.objects.filter(email='alice@scopemail.test').exists())
         cache.clear()
 
     def test_tokens_are_capped_at_ninety_days(self) -> None:
         from backend.apps.accounts.services.tokens import MAX_TOKEN_DAYS, TokenError, TokenService
 
         self.assertEqual(MAX_TOKEN_DAYS, 90)
-        user = MailUser.objects.get(email='alice@ifinmail.test')
+        user = MailUser.objects.get(email='alice@scopemail.test')
         with self.assertRaises(TokenError):
             TokenService.create(user, 'x', ['console.access'], expires_in_days=91)

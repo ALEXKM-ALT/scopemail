@@ -44,34 +44,34 @@ def render() -> str:
     report = sh.SystemHealth.report()
     chain = _chain()
     lines = [
-        '# HELP ifinmail_up The console answered this scrape.',
-        '# TYPE ifinmail_up gauge',
-        'ifinmail_up 1',
-        '# HELP ifinmail_health_check_status System health check result: '
+        '# HELP scopemail_up The console answered this scrape.',
+        '# TYPE scopemail_up gauge',
+        'scopemail_up 1',
+        '# HELP scopemail_health_check_status System health check result: '
         '0 ok or info, 1 waiting or unknown, 2 warning, 3 error. Alert on 2 or more.',
-        '# TYPE ifinmail_health_check_status gauge',
+        '# TYPE scopemail_health_check_status gauge',
     ]
     for check in sorted(report.checks, key=lambda c: (c.group, c.key)):
         value = _STATE_VALUE.get(check.state, 1)
         lines.append(
-            f'ifinmail_health_check_status{{check="{_label(check.key)}",'
+            f'scopemail_health_check_status{{check="{_label(check.key)}",'
             f'group="{_label(check.group)}"}} {value}'
         )
     lines += [
-        '# HELP ifinmail_health_checked_timestamp_seconds When the checks last ran.',
-        '# TYPE ifinmail_health_checked_timestamp_seconds gauge',
-        f'ifinmail_health_checked_timestamp_seconds {int(report.checked_at.timestamp())}',
-        '# HELP ifinmail_audit_chain_ok 1 when the audit trail hash chain verifies.',
-        '# TYPE ifinmail_audit_chain_ok gauge',
-        f'ifinmail_audit_chain_ok {1 if chain["ok"] else 0}',
-        '# HELP ifinmail_audit_events Events held in the audit trail.',
-        '# TYPE ifinmail_audit_events gauge',
-        f'ifinmail_audit_events {chain["checked"]}',
-        '# HELP ifinmail_domains Domains served.',
-        '# TYPE ifinmail_domains gauge',
-        f'ifinmail_domains {DomainService.get_domain_count()}',
-        '# HELP ifinmail_mailboxes Mailboxes hosted.',
-        '# TYPE ifinmail_mailboxes gauge',
-        f'ifinmail_mailboxes {MailService.get_mailbox_count()}',
+        '# HELP scopemail_health_checked_timestamp_seconds When the checks last ran.',
+        '# TYPE scopemail_health_checked_timestamp_seconds gauge',
+        f'scopemail_health_checked_timestamp_seconds {int(report.checked_at.timestamp())}',
+        '# HELP scopemail_audit_chain_ok 1 when the audit trail hash chain verifies.',
+        '# TYPE scopemail_audit_chain_ok gauge',
+        f'scopemail_audit_chain_ok {1 if chain["ok"] else 0}',
+        '# HELP scopemail_audit_events Events held in the audit trail.',
+        '# TYPE scopemail_audit_events gauge',
+        f'scopemail_audit_events {chain["checked"]}',
+        '# HELP scopemail_domains Domains served.',
+        '# TYPE scopemail_domains gauge',
+        f'scopemail_domains {DomainService.get_domain_count()}',
+        '# HELP scopemail_mailboxes Mailboxes hosted.',
+        '# TYPE scopemail_mailboxes gauge',
+        f'scopemail_mailboxes {MailService.get_mailbox_count()}',
     ]
     return '\n'.join(lines) + '\n'

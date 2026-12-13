@@ -82,7 +82,7 @@ class Reply:
 class ExampleBase(base.ApiBase):
     def setUp(self) -> None:
         super().setUp()
-        self.module = load('ifinmail_client')
+        self.module = load('scopemail_client')
         self.session = DjangoSession(self.client)
         self.api = self.module.Client(
             'http://testserver', self.key, self.secret, session=self.session, max_retries=0
@@ -128,75 +128,75 @@ class ClientTests(ExampleBase):
         bad = self.module.Client(
             'http://testserver',
             self.key,
-            'ifs_wrong',
+            'sps_wrong',
             session=DjangoSession(self.client),
             max_retries=0,
         )
-        with self.assertRaises(self.module.IfinmailError) as caught:
+        with self.assertRaises(self.module.ScopemailError) as caught:
             bad.status()
         self.assertEqual(caught.exception.status, 401)
 
     def test_mailbox_lifecycle(self) -> None:
-        box = self.api.create_mailbox('ana@ifinmail.test')
+        box = self.api.create_mailbox('ana@scopemail.test')
         self.assertTrue(box['invite_pending'])
-        self.assertEqual(self.api.mailbox('ana@ifinmail.test')['address'], 'ana@ifinmail.test')
-        self.api.update_mailbox('ana@ifinmail.test', quota_bytes=1024 * 1024, is_active=False)
-        self.assertFalse(self.api.mailbox('ana@ifinmail.test')['is_active'])
-        with self.assertRaises(self.module.IfinmailError) as caught:
-            self.api.create_mailbox('ana@ifinmail.test')
+        self.assertEqual(self.api.mailbox('ana@scopemail.test')['address'], 'ana@scopemail.test')
+        self.api.update_mailbox('ana@scopemail.test', quota_bytes=1024 * 1024, is_active=False)
+        self.assertFalse(self.api.mailbox('ana@scopemail.test')['is_active'])
+        with self.assertRaises(self.module.ScopemailError) as caught:
+            self.api.create_mailbox('ana@scopemail.test')
         self.assertEqual(caught.exception.status, 409)
-        self.api.delete_mailbox('ana@ifinmail.test')
-        with self.assertRaises(self.module.IfinmailError) as missing:
-            self.api.mailbox('ana@ifinmail.test')
+        self.api.delete_mailbox('ana@scopemail.test')
+        with self.assertRaises(self.module.ScopemailError) as missing:
+            self.api.mailbox('ana@scopemail.test')
         self.assertEqual(missing.exception.status, 404)
 
     def test_paging_follows_every_page(self) -> None:
         for n in range(5):
-            self.api.create_mailbox(f'user{n}@ifinmail.test', 'Correct-Horse-9-pass')
+            self.api.create_mailbox(f'user{n}@scopemail.test', 'Correct-Horse-9-pass')
         with patch.object(self.module, 'PAGE_SIZE', 2):
-            seen = [b['address'] for b in self.api.mailboxes('ifinmail.test')]
+            seen = [b['address'] for b in self.api.mailboxes('scopemail.test')]
         self.assertEqual(len(seen), 5)
         self.assertEqual(len(set(seen)), 5)
         page_calls = [c for c in self.session.calls if c[0] == 'GET' and 'mailboxes' in c[1]]
         self.assertGreaterEqual(len(page_calls), 3)
 
     def test_aliases(self) -> None:
-        self.api.create_mailbox('ana@ifinmail.test')
-        alias = self.api.create_alias('sales@ifinmail.test', 'ana@ifinmail.test')
-        self.assertIn(alias['id'], [a['id'] for a in self.api.aliases('ifinmail.test')])
+        self.api.create_mailbox('ana@scopemail.test')
+        alias = self.api.create_alias('sales@scopemail.test', 'ana@scopemail.test')
+        self.assertIn(alias['id'], [a['id'] for a in self.api.aliases('scopemail.test')])
         self.api.delete_alias(alias['id'])
         self.assertNotIn(alias['id'], [a['id'] for a in self.api.aliases()])
 
     def test_domains(self) -> None:
         names = [d['name'] for d in self.api.domains()]
-        self.assertIn('ifinmail.test', names)
-        self.assertEqual(self.api.domain('ifinmail.test')['name'], 'ifinmail.test')
+        self.assertIn('scopemail.test', names)
+        self.assertEqual(self.api.domain('scopemail.test')['name'], 'scopemail.test')
 
     def test_sending_is_idempotent_and_reports_what_was_accepted(self) -> None:
-        sender = self.sender(['billing@ifinmail.test'])
+        sender = self.sender(['billing@scopemail.test'])
         first = sender.send(
-            'billing@ifinmail.test', ['ana@example.org'], 'Hi', text='Hello', idempotency_key='k-1'
+            'billing@scopemail.test', ['ana@example.org'], 'Hi', text='Hello', idempotency_key='k-1'
         )
         again = sender.send(
-            'billing@ifinmail.test', ['ana@example.org'], 'Hi', text='Hello', idempotency_key='k-1'
+            'billing@scopemail.test', ['ana@example.org'], 'Hi', text='Hello', idempotency_key='k-1'
         )
         self.assertEqual(first, again)
         self.assertEqual(first['status'], 'queued')
         self.assertEqual(len(mail.outbox), 1)  # the retry did not send a second message
-        with self.assertRaises(self.module.IfinmailError) as caught:
-            sender.send('someone-else@ifinmail.test', ['ana@example.org'], 'Hi', text='x')
+        with self.assertRaises(self.module.ScopemailError) as caught:
+            sender.send('someone-else@scopemail.test', ['ana@example.org'], 'Hi', text='x')
         self.assertEqual(caught.exception.status, 403)
 
     def test_sandbox_round_trip(self) -> None:
         from backend.apps.core.plugins.services import InstallationService
 
-        InstallationService.install('developer-sandbox', {}, 'root@ifinmail.test')
+        InstallationService.install('developer-sandbox', {}, 'root@scopemail.test')
         row, token = TokenService.create(
             self.owner,
             'ci',
             ['mail.send'],
             expires_in_days=30,
-            allowed_senders=['billing@ifinmail.test'],
+            allowed_senders=['billing@scopemail.test'],
             sandbox=True,
         )
         ci = self.module.Client(
@@ -207,7 +207,7 @@ class ClientTests(ExampleBase):
             max_retries=0,
         )
         ci.clear_sandbox()
-        result = ci.send('billing@ifinmail.test', ['ana@example.org'], 'Welcome', text='Hi')
+        result = ci.send('billing@scopemail.test', ['ana@example.org'], 'Welcome', text='Hi')
         self.assertEqual(result['status'], 'captured')
         self.assertEqual(mail.outbox, [])
         (captured,) = list(ci.sandbox_messages(to='ana@example.org'))
@@ -219,13 +219,13 @@ class ClientTests(ExampleBase):
         from backend.apps.core.plugins.services import InstallationService
         from backend.apps.mail.services import webhooks
 
-        InstallationService.install('delivery-events', {}, 'root@ifinmail.test')
+        InstallationService.install('delivery-events', {}, 'root@scopemail.test')
         row, token = TokenService.create(
             self.owner,
             'app',
             ['mail.send'],
             expires_in_days=30,
-            allowed_senders=['billing@ifinmail.test'],
+            allowed_senders=['billing@scopemail.test'],
         )
         app = self.module.Client(
             'http://testserver',
@@ -249,10 +249,10 @@ class ClientTests(ExampleBase):
         self.assertEqual(answer['status'], 'delivered')
         body, headers = received[0]
         self.assertTrue(
-            self.module.verify_webhook(hook['secret'], body, headers['X-Ifinmail-Signature'])
+            self.module.verify_webhook(hook['secret'], body, headers['X-Scopemail-Signature'])
         )
         self.assertFalse(
-            self.module.verify_webhook('whsec_other', body, headers['X-Ifinmail-Signature'])
+            self.module.verify_webhook('whsec_other', body, headers['X-Scopemail-Signature'])
         )
         self.assertEqual([w['id'] for w in app.webhooks()], [hook['id']])
         app.delete_webhook(hook['id'])
@@ -263,11 +263,11 @@ class ClientTests(ExampleBase):
         from backend.apps.mail.services import approvals
 
         InstallationService.install('human-approval', {'rule': 'all', 'applies_to': 'all'}, 'a')
-        sender = self.sender(['billing@ifinmail.test'])
-        held = sender.send('billing@ifinmail.test', ['ana@example.org'], 'Hi', text='Hello')
+        sender = self.sender(['billing@scopemail.test'])
+        held = sender.send('billing@scopemail.test', ['ana@example.org'], 'Hi', text='Hello')
         self.assertEqual(held['status'], 'pending_approval')
         self.assertEqual(sender.approval(held['id'])['status'], 'pending')
-        approvals.approve(held['id'], actor='root@ifinmail.test')
+        approvals.approve(held['id'], actor='root@scopemail.test')
         with patch.object(self.module.time, 'sleep'):
             self.assertEqual(sender.wait_for_approval(held['id'], timeout=1)['status'], 'sent')
 
@@ -305,11 +305,11 @@ class ClientTests(ExampleBase):
 
         self.session.request = unavailable  # type: ignore[method-assign]
         self.api.max_retries = 3
-        with patch.object(self.module.time, 'sleep'), self.assertRaises(self.module.IfinmailError):
-            self.api.create_mailbox('ana@ifinmail.test')
+        with patch.object(self.module.time, 'sleep'), self.assertRaises(self.module.ScopemailError):
+            self.api.create_mailbox('ana@scopemail.test')
         self.assertEqual(calls['n'], 1)
         calls['n'] = 0
-        with patch.object(self.module.time, 'sleep'), self.assertRaises(self.module.IfinmailError):
+        with patch.object(self.module.time, 'sleep'), self.assertRaises(self.module.ScopemailError):
             self.api.status()  # a read is retried
         self.assertEqual(calls['n'], 4)
 
@@ -318,7 +318,7 @@ class ClientTests(ExampleBase):
             raise ConnectionError('refused')
 
         self.session.request = down  # type: ignore[method-assign]
-        with self.assertRaises(self.module.IfinmailError) as caught:
+        with self.assertRaises(self.module.ScopemailError) as caught:
             self.api.status()
         self.assertEqual(caught.exception.status, 0)
         self.assertIn('could not reach', caught.exception.detail)
@@ -334,8 +334,8 @@ class AgentInboxClientTests(ExampleBase):
         from backend.apps.mail.services import imap_reader
         from backend.apps.mail.tests.fake_imap import PASSWORD, FakeStore
 
-        Domain.objects.create(name='agents.ifinmail.test')
-        InstallationService.install('agent-inboxes', {'domain': 'agents.ifinmail.test'}, 'a')
+        Domain.objects.create(name='agents.scopemail.test')
+        InstallationService.install('agent-inboxes', {'domain': 'agents.scopemail.test'}, 'a')
         self.store = FakeStore()
         for active in (
             patch.object(imap_reader.imaplib, 'IMAP4_SSL', side_effect=self.store.client),
@@ -405,20 +405,20 @@ class ScriptTests(ExampleBase):
     def test_domains_lists(self) -> None:
         code, out, _ = self.run_script('02_domains')
         self.assertEqual(code, 0)
-        self.assertIn('ifinmail.test', out)
+        self.assertIn('scopemail.test', out)
 
     def test_mailboxes_commands(self) -> None:
-        self.assertEqual(self.run_script('03_mailboxes', 'create', 'ana@ifinmail.test')[0], 0)
-        code, out, _ = self.run_script('03_mailboxes', 'list', '--domain', 'ifinmail.test')
-        self.assertIn('ana@ifinmail.test', out)
+        self.assertEqual(self.run_script('03_mailboxes', 'create', 'ana@scopemail.test')[0], 0)
+        code, out, _ = self.run_script('03_mailboxes', 'list', '--domain', 'scopemail.test')
+        self.assertIn('ana@scopemail.test', out)
         self.assertIn('invited', out)
         self.assertEqual(
-            self.run_script('03_mailboxes', 'quota', 'ana@ifinmail.test', '2048')[0], 0
+            self.run_script('03_mailboxes', 'quota', 'ana@scopemail.test', '2048')[0], 0
         )
-        self.assertEqual(self.run_script('03_mailboxes', 'pause', 'ana@ifinmail.test')[0], 0)
-        self.assertFalse(self.api.mailbox('ana@ifinmail.test')['is_active'])
-        self.assertEqual(self.run_script('03_mailboxes', 'delete', 'ana@ifinmail.test')[0], 0)
-        code, _, err = self.run_script('03_mailboxes', 'delete', 'ana@ifinmail.test')
+        self.assertEqual(self.run_script('03_mailboxes', 'pause', 'ana@scopemail.test')[0], 0)
+        self.assertFalse(self.api.mailbox('ana@scopemail.test')['is_active'])
+        self.assertEqual(self.run_script('03_mailboxes', 'delete', 'ana@scopemail.test')[0], 0)
+        code, _, err = self.run_script('03_mailboxes', 'delete', 'ana@scopemail.test')
         self.assertNotEqual(code, 0)
         self.assertIn('404', err)
 
@@ -427,17 +427,19 @@ class ScriptTests(ExampleBase):
 
         with tempfile.NamedTemporaryFile('w', suffix='.csv', delete=False) as handle:
             handle.write(
-                'address,quota_mb,password\nann@ifinmail.test,512,\nbo@ifinmail.test,,\n,,\n'
+                'address,quota_mb,password\nann@scopemail.test,512,\nbo@scopemail.test,,\n,,\n'
             )
         dry = self.run_script('04_bulk_provision', handle.name, '--dry-run')
         self.assertEqual(dry[0], 0)
-        self.assertEqual(list(self.api.mailboxes('ifinmail.test')), [])  # a dry run changes nothing
+        self.assertEqual(
+            list(self.api.mailboxes('scopemail.test')), []
+        )  # a dry run changes nothing
         first = self.run_script('04_bulk_provision', handle.name)
         self.assertIn('2 created, 0 already existed, 0 failed', first[1])
         second = self.run_script('04_bulk_provision', handle.name)
         self.assertIn('0 created, 2 already existed, 0 failed', second[1])
         self.assertEqual(second[0], 0)
-        self.assertEqual(self.api.mailbox('ann@ifinmail.test')['quota_bytes'], 512 * 1024 * 1024)
+        self.assertEqual(self.api.mailbox('ann@scopemail.test')['quota_bytes'], 512 * 1024 * 1024)
 
     def test_bulk_provision_reports_a_bad_row(self) -> None:
         import tempfile
@@ -449,10 +451,10 @@ class ScriptTests(ExampleBase):
         self.assertIn('FAILED', err)
 
     def test_send_message(self) -> None:
-        sender = self.sender(['billing@ifinmail.test'])
+        sender = self.sender(['billing@scopemail.test'])
         code, out, _ = self.run_script(
             '05_send_message',
-            'billing@ifinmail.test',
+            'billing@scopemail.test',
             'ana@example.org',
             'Hi',
             'Hello',
@@ -463,7 +465,7 @@ class ScriptTests(ExampleBase):
         self.assertEqual(len(mail.outbox), 1)
         code, _, err = self.run_script(
             '05_send_message',
-            'other@ifinmail.test',
+            'other@scopemail.test',
             'ana@example.org',
             'Hi',
             'Hello',
@@ -487,7 +489,7 @@ class ScriptTests(ExampleBase):
         }
 
         def unwell(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202
-            raise self.module.IfinmailError(503, 'unwell', body=report)
+            raise self.module.ScopemailError(503, 'unwell', body=report)
 
         with patch.object(self.api, 'health_full', side_effect=unwell):
             code, out, _ = self.run_script('07_monitor')
@@ -495,12 +497,12 @@ class ScriptTests(ExampleBase):
         self.assertIn('failing: database', out)
 
     def test_aliases_script(self) -> None:
-        self.api.create_mailbox('ana@ifinmail.test')
+        self.api.create_mailbox('ana@scopemail.test')
         self.assertEqual(
-            self.run_script('08_aliases', 'add', 'sales@ifinmail.test', 'ana@ifinmail.test')[0], 0
+            self.run_script('08_aliases', 'add', 'sales@scopemail.test', 'ana@scopemail.test')[0], 0
         )
         code, out, _ = self.run_script('08_aliases', 'list')
-        self.assertIn('sales@ifinmail.test -> ana@ifinmail.test', out)
+        self.assertIn('sales@scopemail.test -> ana@scopemail.test', out)
 
 
 class FilesTests(SimpleTestCase):
@@ -512,7 +514,7 @@ class FilesTests(SimpleTestCase):
             with self.subTest(script=path.name):
                 self.assertTrue(text.lstrip().startswith('"""'))
                 self.assertIn("if __name__ == '__main__':", text)
-                self.assertNotRegex(text, r'ifs_[A-Za-z0-9_-]{20,}')
+                self.assertNotRegex(text, r'sps_[A-Za-z0-9_-]{20,}')
 
     def test_the_readme_lists_every_script(self) -> None:
         readme = (EXAMPLES / 'README.md').read_text()

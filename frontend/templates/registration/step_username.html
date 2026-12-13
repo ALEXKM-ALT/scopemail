@@ -5,43 +5,43 @@
 {% block title %}{% blocktrans trimmed with name=brand.name %}Choose Your Email — {{ name }}{% endblocktrans %}{% endblock %}
 
 {% block body_layout %}
-<main class="ifinmail-reg">
+<main class="scopemail-reg">
 
-  <div class="ifinmail-reg-card ifinmail-fade-in">
+  <div class="scopemail-reg-card scopemail-fade-in">
     {% include "includes/card_brand.html" %}
     {% include "registration/_stepper.html" with current=4 %}
 
-    <h1 class="ifinmail-reg-card__title">{% trans 'Choose your email address' %}</h1>
-    <p class="ifinmail-reg-card__subtitle">{% trans 'Pick the local part for your new email address.' %}</p>
+    <h1 class="scopemail-reg-card__title">{% trans 'Choose your email address' %}</h1>
+    <p class="scopemail-reg-card__subtitle">{% trans 'Pick the local part for your new email address.' %}</p>
 
     {% if error %}
-      <div class="ifinmail-error-banner">{{ error }}</div>
+      <div class="scopemail-error-banner">{{ error }}</div>
     {% endif %}
 
     {% if domain %}
-    <div class="ifinmail-reg-username-preview">
-      <span class="ifinmail-reg-username-preview__part" id="preview-local">{{ chosen }}</span>
-      <span class="ifinmail-reg-username-preview__at">@</span>
-      <span class="ifinmail-reg-username-preview__domain">{{ domain }}</span>
+    <div class="scopemail-reg-username-preview">
+      <span class="scopemail-reg-username-preview__part" id="preview-local">{{ chosen }}</span>
+      <span class="scopemail-reg-username-preview__at">@</span>
+      <span class="scopemail-reg-username-preview__domain">{{ domain }}</span>
     </div>
     {% endif %}
 
-    <form method="post" action="{% url 'accounts:reg_username' %}" class="ifinmail-login-form ifinmail-form-submit">
+    <form method="post" action="{% url 'accounts:reg_username' %}" class="scopemail-login-form scopemail-form-submit">
       {% csrf_token %}
 
-      <div class="ifinmail-login-form__group">
-        <label class="ifinmail-login-form__label" for="username">{% trans 'Username' %}</label>
-        <div class="ifinmail-reg-username-input">
-          <input type="text" name="username" id="username" data-check-url="{% url 'accounts:reg_check_username' %}" class="ifinmail-login-form__input" required autofocus autocomplete="off" placeholder="{% trans 'Enter username' %}" value="{{ chosen }}" pattern="^[a-z0-9][a-z0-9._-]{1,30}[a-z0-9]$" maxlength="32">
-          <span class="ifinmail-reg-username-input__domain">@{{ domain|default:_('domain') }}</span>
+      <div class="scopemail-login-form__group">
+        <label class="scopemail-login-form__label" for="username">{% trans 'Username' %}</label>
+        <div class="scopemail-reg-username-input">
+          <input type="text" name="username" id="username" data-check-url="{% url 'accounts:reg_check_username' %}" class="scopemail-login-form__input" required autofocus autocomplete="off" placeholder="{% trans 'Enter username' %}" value="{{ chosen }}" pattern="^[a-z0-9][a-z0-9._-]{1,30}[a-z0-9]$" maxlength="32">
+          <span class="scopemail-reg-username-input__domain">@{{ domain|default:_('domain') }}</span>
         </div>
-        <div class="ifinmail-reg-availability" id="avail-indicator"></div>
-        <p class="ifinmail-setup-hint">{% trans 'Use letters, numbers, dots, hyphens, or underscores. 3-32 characters.' %}</p>
+        <div class="scopemail-reg-availability" id="avail-indicator"></div>
+        <p class="scopemail-setup-hint">{% trans 'Use letters, numbers, dots, hyphens, or underscores. 3-32 characters.' %}</p>
       </div>
 
-      <button type="submit" class="ifinmail-btn ifinmail-btn--primary ifinmail-btn--full ifinmail-login-form__submit" id="submit-btn">
-        <span class="ifinmail-btn__spinner"></span>
-        <span class="ifinmail-btn__text">{% trans 'Finish Setup' %}</span>
+      <button type="submit" class="scopemail-btn scopemail-btn--primary scopemail-btn--full scopemail-login-form__submit" id="submit-btn">
+        <span class="scopemail-btn__spinner"></span>
+        <span class="scopemail-btn__text">{% trans 'Finish Setup' %}</span>
       </button>
     </form>
   </div>
@@ -51,5 +51,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/ifinmail-registration.js' %}"></script>
+<script src="{% static 'js/scopemail-registration.js' %}"></script>
 {% endblock %}

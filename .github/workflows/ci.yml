@@ -13,9 +13,9 @@ on:
 env:
   DJANGO_SETTINGS_MODULE: backend.config.settings.testing
   DJANGO_SECRET_KEY: ci-only-insecure-key
-  DB_NAME: ci_ifinmail
-  DB_USER: ci_ifinmail
-  DB_PASSWORD: ci_ifinmail
+  DB_NAME: ci_scopemail
+  DB_USER: ci_scopemail
+  DB_PASSWORD: ci_scopemail
 
 jobs:
   backend:

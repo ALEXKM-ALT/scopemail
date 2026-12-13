@@ -31,7 +31,7 @@ LOOKUP = 'backend.apps.domains.services.verification._lookup'
 
 
 def _login(client) -> None:
-    admin = MailUser.objects.create_user('root@ifinmail.test', 'Correct-Horse-9', is_staff=True)
+    admin = MailUser.objects.create_user('root@scopemail.test', 'Correct-Horse-9', is_staff=True)
     client.force_login(admin, backend=MODEL_BACKEND)
     session = client.session
     session['mfa_verified_at'] = timezone.now().isoformat()
@@ -70,7 +70,7 @@ class DnsPageTests(MailTablesTestCase):
 
     def test_refresh_url_keeps_the_configured_domain(self) -> None:
         response = self.render_page()
-        self.assertContains(response, 'data-url="/dns/status/?domain=ifinmail.test"')
+        self.assertContains(response, 'data-url="/dns/status/?domain=scopemail.test"')
 
     def test_refresh_url_omits_an_empty_domain_instead_of_sending_blank(self) -> None:
         with patch.dict(os.environ, {'DOMAIN': '', 'MAIL_DOMAIN': ''}):
@@ -81,7 +81,7 @@ class DnsPageTests(MailTablesTestCase):
         from backend.apps.domains.models import Domain
 
         Domain.objects.create(
-            name='ifinmail.test',
+            name='scopemail.test',
             mx_verified=True,
             spf_verified=True,
             dmarc_verified=True,
@@ -96,7 +96,7 @@ class DnsPageTests(MailTablesTestCase):
         self.assertContains(response, 'No domains')
 
     def test_dnssec_stat_counts_hosted_zones(self) -> None:
-        DNSZone.objects.create(zone='ifinmail.test', mode='authoritative', dnssec=True)
+        DNSZone.objects.create(zone='scopemail.test', mode='authoritative', dnssec=True)
         DNSZone.objects.create(zone='legacy.test', mode='authoritative', dnssec=False)
         response = self.render_page()
         self.assertContains(response, '1/2 signed')
@@ -109,7 +109,7 @@ class DnsPageTests(MailTablesTestCase):
     def test_ssl_column_reports_missing_certificate_instead_of_placeholder(self) -> None:
         from backend.apps.domains.models import Domain
 
-        Domain.objects.create(name='ifinmail.test')
+        Domain.objects.create(name='scopemail.test')
         response = self.render_page()
         self.assertContains(response, 'No certificate')
         self.assertNotContains(response, 'See TLS health')
@@ -117,11 +117,11 @@ class DnsPageTests(MailTablesTestCase):
     def test_registry_rows_offer_verify_and_zone_actions(self) -> None:
         from backend.apps.domains.models import Domain
 
-        Domain.objects.create(name='ifinmail.test')
-        DNSZone.objects.create(zone='ifinmail.test', mode='authoritative')
+        Domain.objects.create(name='scopemail.test')
+        DNSZone.objects.create(zone='scopemail.test', mode='authoritative')
         response = self.render_page()
         self.assertContains(response, f'data-url="{reverse("dns:verify_domain")}"')
-        self.assertContains(response, f'href="{reverse("dns:zone", args=["ifinmail.test"])}"')
+        self.assertContains(response, f'href="{reverse("dns:zone", args=["scopemail.test"])}"')
 
 
 class DnsStatusEndpointTests(MailTablesTestCase):
@@ -134,7 +134,7 @@ class DnsStatusEndpointTests(MailTablesTestCase):
             response = self.client.get(reverse('dns:status'), {'domain': ''})
         data = json.loads(response.content)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(data['domain'], 'ifinmail.test')
+        self.assertEqual(data['domain'], 'scopemail.test')
 
     def test_no_domain_anywhere_is_a_clear_error_not_a_fake_check(self) -> None:
         with patch.dict(os.environ, {'DOMAIN': '', 'MAIL_DOMAIN': ''}):
@@ -165,17 +165,17 @@ class DnsVerifyDomainEndpointTests(MailTablesTestCase):
     def test_verifies_a_registered_domain_and_reports_the_outcome(self) -> None:
         from backend.apps.domains.models import Domain
 
-        Domain.objects.create(name='ifinmail.test')
+        Domain.objects.create(name='scopemail.test')
         result = VerificationResult(
-            domain='ifinmail.test',
-            mx=DNSCheck(CheckStatus.PASS, 'MX points at mail.ifinmail.test'),
+            domain='scopemail.test',
+            mx=DNSCheck(CheckStatus.PASS, 'MX points at mail.scopemail.test'),
             spf=DNSCheck(CheckStatus.PASS, 'SPF record found'),
             dkim=DNSCheck(CheckStatus.PASS, 'DKIM record matches the server key'),
             dmarc=DNSCheck(CheckStatus.PASS, 'DMARC record found'),
             accepts_mail=True,
         )
         with patch.object(DomainVerificationService, 'verify', return_value=result) as verify:
-            response = self.client.post(reverse('dns:verify_domain'), {'domain': 'ifinmail.test'})
+            response = self.client.post(reverse('dns:verify_domain'), {'domain': 'scopemail.test'})
         data = json.loads(response.content)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(data['status'], 'ok')
@@ -216,8 +216,8 @@ class TlsExpiryByDomainTests(SimpleTestCase):
     def _cert(days: int, sans: tuple[str, ...]) -> CertInfo:
         now = datetime.now(UTC)
         return CertInfo(
-            name='mail.ifinmail.test',
-            subject='mail.ifinmail.test',
+            name='mail.scopemail.test',
+            subject='mail.scopemail.test',
             issuer='Test CA',
             sans=sans,
             not_before=now - timedelta(days=1),
@@ -228,10 +228,10 @@ class TlsExpiryByDomainTests(SimpleTestCase):
 
     def test_covered_domain_reports_days_and_status(self) -> None:
         with patch.object(
-            TLSService, 'active_certificate', return_value=self._cert(45, ('ifinmail.test',))
+            TLSService, 'active_certificate', return_value=self._cert(45, ('scopemail.test',))
         ):
-            result = TLSService.expiry_by_domain(['ifinmail.test'])
-        info = result['ifinmail.test']
+            result = TLSService.expiry_by_domain(['scopemail.test'])
+        info = result['scopemail.test']
         self.assertTrue(info['covered'])
         self.assertIn(info['days'], (44, 45))
         self.assertEqual(info['status'], 'ok')
@@ -240,12 +240,12 @@ class TlsExpiryByDomainTests(SimpleTestCase):
         with patch.object(
             TLSService, 'active_certificate', return_value=self._cert(45, ('other.test',))
         ):
-            result = TLSService.expiry_by_domain(['ifinmail.test'])
-        self.assertFalse(result['ifinmail.test']['covered'])
-        self.assertEqual(result['ifinmail.test']['status'], 'warn')
+            result = TLSService.expiry_by_domain(['scopemail.test'])
+        self.assertFalse(result['scopemail.test']['covered'])
+        self.assertEqual(result['scopemail.test']['status'], 'warn')
 
     def test_missing_certificate_is_unknown(self) -> None:
         with patch.object(TLSService, 'active_certificate', return_value=None):
-            result = TLSService.expiry_by_domain(['ifinmail.test'])
-        self.assertIsNone(result['ifinmail.test']['covered'])
-        self.assertEqual(result['ifinmail.test']['status'], 'unknown')
+            result = TLSService.expiry_by_domain(['scopemail.test'])
+        self.assertIsNone(result['scopemail.test']['covered'])
+        self.assertEqual(result['scopemail.test']['status'], 'unknown')

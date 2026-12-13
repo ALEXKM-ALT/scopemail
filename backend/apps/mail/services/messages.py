@@ -84,7 +84,7 @@ class SendRequest:
 class SendingKey:
     """What the sender needs to know about the key making the call."""
 
-    key_id: str  # "ifm_<prefix>", for counters and the audit trail
+    key_id: str  # "spm_<prefix>", for counters and the audit trail
     allowed_senders: tuple[str, ...]
     daily_recipients: int | None  # None: the server default
     sandbox: bool = False  # capture instead of delivering (Developer sandbox)
@@ -424,7 +424,7 @@ class MessageService:
             cc=[address(a) for a in request.cc] or None,
             bcc=[address(a) for a in request.bcc] or None,
             reply_to=[reply_to] if reply_to else None,
-            headers={'Message-ID': message_id, 'X-Mailer': 'ifinmail-api', **extra_headers},
+            headers={'Message-ID': message_id, 'X-Mailer': 'scopemail-api', **extra_headers},
             connection=get_connection(fail_silently=False, timeout=SMTP_TIMEOUT_SECONDS),
         )
         if html.strip():

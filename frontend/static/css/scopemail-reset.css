@@ -1,0 +1,72 @@
+/* scopemail Reset — minimal, scoped under .scopemail-shell */
+
+.scopemail-shell *,
+.scopemail-shell *::before,
+.scopemail-shell *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+.scopemail-body {
+    font-family: var(--scopemail-font-ui);
+    font-size: var(--scopemail-font-size-body);
+    font-weight: var(--scopemail-font-weight-normal);
+    color: var(--scopemail-text);
+    background: var(--scopemail-bg);
+    line-height: var(--scopemail-line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+.scopemail-shell a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.scopemail-shell a:hover {
+    text-decoration: underline;
+}
+
+.scopemail-shell img,
+.scopemail-shell svg {
+    display: block;
+    max-width: 100%;
+}
+
+.scopemail-shell button {
+    font-family: inherit;
+}
+
+.scopemail-shell input,
+.scopemail-shell select,
+.scopemail-shell textarea {
+    font-family: inherit;
+}
+
+/* Smooth scrolling */
+.scopemail-body {
+    scroll-behavior: smooth;
+    transition: background var(--scopemail-transition),
+                color var(--scopemail-transition);
+}
+
+/* Selection styling */
+::selection {
+    background: var(--scopemail-secondary);
+    color: var(--scopemail-on-secondary);
+}
+
+/* Respect user motion preference */
+@media (prefers-reduced-motion: reduce) {
+    .scopemail-body,
+    .scopemail-body *,
+    .scopemail-body *::before,
+    .scopemail-body *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

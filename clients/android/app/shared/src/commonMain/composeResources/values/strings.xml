@@ -133,7 +133,7 @@
     <string name="export_failed_file">Export failed: could not create the file</string>
     <string name="export_failed">Export failed: %1$s</string>
     <string name="remove_account_title">Remove %1$s?</string>
-    <string name="remove_account_message">This disconnects the mailbox from ifinmail. Messages on the server are not deleted.</string>
+    <string name="remove_account_message">This disconnects the mailbox from scopemail. Messages on the server are not deleted.</string>
 
     <!-- Add account -->
     <string name="add_account_subtitle">Connect an existing mailbox via IMAP, POP3 or SMTP.</string>
@@ -149,7 +149,7 @@
     <string name="no_autoconfig">No automatic configuration found for this domain. Proton Mail requires their Bridge app; other custom servers must be entered manually.</string>
     <string name="use_manual">Use manual configuration for custom servers</string>
     <string name="detected_configuration">Detected configuration</string>
-    <string name="choose_connection">Choose how ifinmail should connect to %1$s.</string>
+    <string name="choose_connection">Choose how scopemail should connect to %1$s.</string>
     <string name="server_summary">Incoming  %1$s:%2$d · %3$s\nOutgoing  %4$s:%5$d · %6$s</string>
     <string name="security_none">None</string>
     <string name="sign_in_title">Sign in</string>
@@ -165,7 +165,7 @@
     <string name="account_added">Account added</string>
     <string name="verification_failed">Verification failed</string>
     <string name="cert_title">Trust this server&apos;s certificate?</string>
-    <string name="cert_message">%1$s is using a certificate that no public authority has signed. A new ifinmail server does this until it obtains a real one. Compare the fingerprint with the one on your server (Settings → TLS certificates) before continuing.</string>
+    <string name="cert_message">%1$s is using a certificate that no public authority has signed. A new scopemail server does this until it obtains a real one. Compare the fingerprint with the one on your server (Settings → TLS certificates) before continuing.</string>
     <string name="cert_trust">Trust and continue</string>
     <string name="cert_not_trusted">The server&apos;s certificate was not trusted.</string>
     <string name="manual_title">Manual server configuration</string>

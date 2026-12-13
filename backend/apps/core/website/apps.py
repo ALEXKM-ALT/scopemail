@@ -4,7 +4,7 @@ from django.apps import AppConfig
 class WebsiteConfig(AppConfig):
     default_auto_field: str = 'django.db.models.BigAutoField'
     name: str = 'backend.apps.core.website'
-    label: str = 'ifinmail_website'
+    label: str = 'scopemail_website'
     verbose_name: str = 'Website'
 
     def ready(self) -> None:

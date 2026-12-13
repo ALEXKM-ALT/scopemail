@@ -312,7 +312,7 @@ def as_text(data: dict[str, Any], link: str = '') -> str:
     """The report as a plain-text email: what a person needs to read in a minute."""
     web, mail, sec = data['web'], data['mail'], data['security']
     lines = [
-        f'ifinmail report: {data["label"].lower()}',
+        f'scopemail report: {data["label"].lower()}',
         '',
         f'Log sources healthy: {data["sources_ok"]} of {data["sources_total"]}'
         + (f' (needs attention: {", ".join(data["attention"])})' if data['attention'] else ''),

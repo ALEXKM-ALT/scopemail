@@ -18,7 +18,7 @@ from backend.apps.mail.services.mailboxes import MailboxService
 from backend.apps.mail.tests.fake_imap import PASSWORD, FakeStore, message
 from backend.apps.mail.tests.test_delivery_events import fake_dns
 
-BOX = 'support@ifinmail.test'
+BOX = 'support@scopemail.test'
 
 
 @override_settings(CACHES=base.LOCMEM)
@@ -28,7 +28,7 @@ class InboxEventsBase(base.ApiBase):
         from django.core.cache import cache
 
         cache.clear()
-        MailboxService.create('ifinmail.test', 'support', 'Correct-Horse-9-pass')
+        MailboxService.create('scopemail.test', 'support', 'Correct-Horse-9-pass')
         self.store = FakeStore()
         self.store.boxes[BOX] = []
         for active in (
@@ -39,7 +39,7 @@ class InboxEventsBase(base.ApiBase):
         ):
             active.start()
             self.addCleanup(active.stop)
-        InstallationService.install('inbox-webhooks', {}, 'root@ifinmail.test')
+        InstallationService.install('inbox-webhooks', {}, 'root@scopemail.test')
 
     def watch(self, boxes=(BOX,), **kw):  # noqa: ANN001, ANN201
         row, secret = webhooks.create_endpoint(
@@ -95,10 +95,10 @@ class ScanTests(InboxEventsBase):
         self.assertEqual(WebhookDelivery.objects.count(), 1)
 
     def test_only_webhooks_watching_that_mailbox_get_it(self) -> None:
-        MailboxService.create('ifinmail.test', 'sales', 'Correct-Horse-9-pass')
-        self.store.boxes['sales@ifinmail.test'] = []
+        MailboxService.create('scopemail.test', 'sales', 'Correct-Horse-9-pass')
+        self.store.boxes['sales@scopemail.test'] = []
         desk = self.watch()
-        sales = self.watch(boxes=('sales@ifinmail.test',), name='sales')
+        sales = self.watch(boxes=('sales@scopemail.test',), name='sales')
         inbox_events.scan()
         self.store.deliver(BOX, message('For support', to=BOX))
         inbox_events.scan()
@@ -113,13 +113,13 @@ class ScanTests(InboxEventsBase):
 
     def test_only_existing_mailboxes(self) -> None:
         with self.assertRaisesMessage(webhooks.WebhookError, 'not a mailbox'):
-            self.watch(boxes=('ghost@ifinmail.test',))
+            self.watch(boxes=('ghost@scopemail.test',))
 
 
 class KeyPermissionTests(InboxEventsBase):
     def make_key(self, scopes):  # noqa: ANN001, ANN201
         row, token = TokenService.create(
-            self.owner, 'k', list(scopes), expires_in_days=30, allowed_senders=['*@ifinmail.test']
+            self.owner, 'k', list(scopes), expires_in_days=30, allowed_senders=['*@scopemail.test']
         )
         return {'key': key_id(row.prefix), 'secret': token.split('.', 2)[2]}
 
@@ -138,7 +138,7 @@ class KeyPermissionTests(InboxEventsBase):
         )
 
     def test_sending_rights_do_not_grant_reading_people_mail(self) -> None:
-        sender = self.make_key(['mail.send'])  # may send as *@ifinmail.test
+        sender = self.make_key(['mail.send'])  # may send as *@scopemail.test
         self.assertEqual(self.create(sender, [BOX]).status_code, 403)
 
     def test_mail_managers_may_watch_mailboxes(self) -> None:
@@ -146,8 +146,8 @@ class KeyPermissionTests(InboxEventsBase):
         self.assertEqual(self.create(manager, [BOX]).status_code, 201)
 
     def test_a_key_may_watch_its_own_agent_inbox(self) -> None:
-        Domain.objects.create(name='agents.ifinmail.test')
-        InstallationService.install('agent-inboxes', {'domain': 'agents.ifinmail.test'}, 'a')
+        Domain.objects.create(name='agents.scopemail.test')
+        InstallationService.install('agent-inboxes', {'domain': 'agents.scopemail.test'}, 'a')
         row, token = TokenService.create(
             self.owner, 'agent', ['agents.manage', 'mail.send'], expires_in_days=30
         )

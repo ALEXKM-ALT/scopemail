@@ -1,6 +1,6 @@
 """The look the console and the public site start with, until a person chooses their own.
 
-A person's choice is kept in their browser (``ifinmail-theme-init.js``). This is only the default
+A person's choice is kept in their browser (``scopemail-theme-init.js``). This is only the default
 for browsers that have not chosen: one setting, read through the cache because every page asks.
 """
 

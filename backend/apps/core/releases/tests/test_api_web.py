@@ -26,7 +26,7 @@ def apk_file(**kwargs: object) -> SimpleUploadedFile:
 class ReleaseHttpBase(ApiBase):
     def setUp(self) -> None:
         super().setUp()
-        self.media = Path(tempfile.mkdtemp(prefix='ifinmail-releases-api-'))
+        self.media = Path(tempfile.mkdtemp(prefix='scopemail-releases-api-'))
         override = override_settings(MEDIA_ROOT=self.media)
         override.enable()
         self.addCleanup(override.disable)

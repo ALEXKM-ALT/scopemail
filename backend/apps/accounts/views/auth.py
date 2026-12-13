@@ -271,7 +271,9 @@ def login_view(request: HttpRequest) -> HttpResponse:
         {
             'error': error,
             'first_signin_email': first_signin_email,
-            'install_dir': os.environ.get('IFINMAIL_INSTALL_DIR', '') if first_signin_email else '',
+            'install_dir': os.environ.get('SCOPEMAIL_INSTALL_DIR', '')
+            if first_signin_email
+            else '',
         },
     )
 

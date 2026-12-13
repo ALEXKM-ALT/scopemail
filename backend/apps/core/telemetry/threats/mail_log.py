@@ -24,7 +24,7 @@ from .access_log import _tail, network_of
 from .classify import clean
 from .types import MailEvent
 
-DEFAULT_DIR = '/var/log/ifinmail-mail'
+DEFAULT_DIR = '/var/log/scopemail-mail'
 FILES = ('postfix.log', 'dovecot.log', 'rspamd.log')
 SERVICE_OF = {'postfix.log': 'postfix', 'dovecot.log': 'dovecot', 'rspamd.log': 'rspamd'}
 MAX_BYTES = 12 * 1024 * 1024  # per file, across the file and its rotated copy
@@ -81,7 +81,7 @@ _BLOCKED_DNS = re.compile(r'DNS query blocked on (?P<zone>[a-z0-9.-]+)')
 
 
 def log_dir() -> Path:
-    return Path(os.environ.get('IFINMAIL_MAIL_LOG_DIR', DEFAULT_DIR))
+    return Path(os.environ.get('SCOPEMAIL_MAIL_LOG_DIR', DEFAULT_DIR))
 
 
 def _when(match: re.Match[str], now: datetime) -> datetime | None:

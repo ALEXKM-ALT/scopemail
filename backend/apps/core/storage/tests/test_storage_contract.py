@@ -54,7 +54,7 @@ class KeyRuleTests(SimpleTestCase):
 
 class LocalDriverTests(SimpleTestCase):
     def setUp(self) -> None:
-        self.root = Path(tempfile.mkdtemp(prefix='ifm-store-'))
+        self.root = Path(tempfile.mkdtemp(prefix='spm-store-'))
         self.store = LocalStore(self.root)
 
     def test_round_trip_list_delete_and_probe(self) -> None:
@@ -155,7 +155,7 @@ class RoutedBase(base.AssistantBase):
 
     def setUp(self) -> None:
         super().setUp()
-        self.media_dir = Path(tempfile.mkdtemp(prefix='ifm-media-'))
+        self.media_dir = Path(tempfile.mkdtemp(prefix='spm-media-'))
         media = override_settings(MEDIA_ROOT=str(self.media_dir))
         media.enable()
         self.addCleanup(media.disable)
@@ -205,7 +205,7 @@ class RoutingTests(RoutedBase):
             {
                 'endpoint': 'https://s3.eu-central-1.amazonaws.com/',
                 'region': 'eu-central-1',
-                'bucket': 'ifinmail-media',
+                'bucket': 'scopemail-media',
                 'access_key': 'AKIAEXAMPLE',
                 'secret_key': 'plain-secret-value',
                 'store_media': True,
@@ -223,7 +223,7 @@ class RoutingTests(RoutedBase):
         self.assertIsInstance(store, S3Store)
         self.assertEqual(
             (store.bucket, store.region, store.prefix),
-            ('ifinmail-media', 'eu-central-1', 'ifinmail'),
+            ('scopemail-media', 'eu-central-1', 'scopemail'),
         )
         self.assertIs(config.store_for('backups'), store)  # one configuration, one client
 
@@ -342,29 +342,30 @@ class CommandTests(RoutedBase):
         self.route('media', 'backups')
         archive = os.urandom(5000)
         out = self.run_command(
-            'upload', '--purpose', 'backups', 'ifinmail_backup_1.tar.gz.gpg', stdin=archive
+            'upload', '--purpose', 'backups', 'scopemail_backup_1.tar.gz.gpg', stdin=archive
         )
         self.assertIn(hashlib.sha256(archive).hexdigest(), out)
-        self.assertEqual(self.memory.get('backups/ifinmail_backup_1.tar.gz.gpg'), archive)
+        self.assertEqual(self.memory.get('backups/scopemail_backup_1.tar.gz.gpg'), archive)
         with self.assertRaises(CommandError):
             self.run_command('upload', '--purpose', 'backups', 'plain.tar.gz', stdin=b'x')
         self.assertIn(
-            'backups/ifinmail_backup_1.tar.gz.gpg', self.run_command('list', '--purpose', 'backups')
+            'backups/scopemail_backup_1.tar.gz.gpg',
+            self.run_command('list', '--purpose', 'backups'),
         )
         from datetime import UTC, datetime, timedelta
 
-        data, kind, _ = self.memory.objects['backups/ifinmail_backup_1.tar.gz.gpg']
-        self.memory.objects['backups/ifinmail_backup_1.tar.gz.gpg'] = (
+        data, kind, _ = self.memory.objects['backups/scopemail_backup_1.tar.gz.gpg']
+        self.memory.objects['backups/scopemail_backup_1.tar.gz.gpg'] = (
             data,
             kind,
             datetime.now(UTC) - timedelta(days=40),
         )
-        self.memory.put('backups/ifinmail_backup_2.tar.gz.gpg', b'new')
+        self.memory.put('backups/scopemail_backup_2.tar.gz.gpg', b'new')
         self.assertIn(
             'Removed 1', self.run_command('prune', '--purpose', 'backups', '--days', '30')
         )
         self.assertEqual(
-            [o.key for o in self.memory.list('backups/')], ['backups/ifinmail_backup_2.tar.gz.gpg']
+            [o.key for o in self.memory.list('backups/')], ['backups/scopemail_backup_2.tar.gz.gpg']
         )
 
     def test_check_and_status(self) -> None:
@@ -434,5 +435,5 @@ class HealthAndPageTests(RoutedBase):
             reverse('accounts:file_storage'),
             self.client.get(reverse('accounts:settings')).content.decode(),
         )
-        self.login('support@ifinmail.test', role='support')
+        self.login('support@scopemail.test', role='support')
         self.assertEqual(self.client.get(reverse('accounts:file_storage')).status_code, 403)

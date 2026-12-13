@@ -7,7 +7,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ('ifinmail_telemetry', '0002_threat_digest'),
+        ('scopemail_telemetry', '0002_threat_digest'),
     ]
 
     operations = [
@@ -35,7 +35,7 @@ class Migration(migrations.Migration):
                 ('count', models.PositiveIntegerField(default=1)),
             ],
             options={
-                'db_table': 'ifinmail_known_place',
+                'db_table': 'scopemail_known_place',
                 'constraints': [
                     models.UniqueConstraint(
                         fields=('actor', 'channel', 'place'), name='known_place_unique'

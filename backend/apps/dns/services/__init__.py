@@ -32,7 +32,7 @@ _DEFAULT_DNS_TTL = int(os.environ.get('DNS_TTL', '3600'))
 _DKIM_KEY_DIR = os.environ.get('DKIM_KEY_DIR', '/etc/dkim')
 _CRED_PREFIX = 'fernet:'
 DKIM_PLACEHOLDER = '<add-dkim-key>'
-_SERVER_IP_CACHE_KEY = 'ifinmail:dns:server-ip'
+_SERVER_IP_CACHE_KEY = 'scopemail:dns:server-ip'
 _SERVER_IP_CACHE_TTL = int(os.environ.get('SERVER_IP_CACHE_TTL', '600'))
 
 

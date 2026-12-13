@@ -22,7 +22,7 @@ class SmoothStylesheetTests(SimpleTestCase):
         """Otherwise Light, Dark and High contrast would change with it. Oceanic shares the look."""
         unscoped = []
         scope = 'html:is([data-scheme="smooth"], [data-scheme="oceanic"])'
-        for selector, _ in rules((CSS / 'ifinmail-smooth.css').read_text(encoding='utf-8')):
+        for selector, _ in rules((CSS / 'scopemail-smooth.css').read_text(encoding='utf-8')):
             for part in selector.replace(scope, 'SCOPE').split(','):
                 if not part.strip().startswith('SCOPE'):
                     unscoped.append(part.strip())
@@ -30,7 +30,7 @@ class SmoothStylesheetTests(SimpleTestCase):
 
     def test_no_gradients_literal_colours_or_important_glow(self) -> None:
         css = re.sub(
-            r'/\*.*?\*/', '', (CSS / 'ifinmail-smooth.css').read_text(encoding='utf-8'), flags=re.S
+            r'/\*.*?\*/', '', (CSS / 'scopemail-smooth.css').read_text(encoding='utf-8'), flags=re.S
         )
         self.assertNotRegex(css, r'(linear|radial|conic)-gradient')
         self.assertNotRegex(css, r'#[0-9a-fA-F]{3,8}\b', 'use tokens, not literal colours')
@@ -39,11 +39,11 @@ class SmoothStylesheetTests(SimpleTestCase):
         )
 
     def test_no_dark_scheme_in_the_smooth_look(self) -> None:
-        css = (CSS / 'ifinmail-smooth.css').read_text(encoding='utf-8')
+        css = (CSS / 'scopemail-smooth.css').read_text(encoding='utf-8')
         self.assertNotIn('prefers-color-scheme', css)
         block = re.search(
             r'html\[data-scheme="smooth"\],\s*html\[data-scheme="oceanic"\]\s*\{(.*?)\n\}',
-            (CSS / 'ifinmail-variables.css').read_text(encoding='utf-8'),
+            (CSS / 'scopemail-variables.css').read_text(encoding='utf-8'),
             re.S,
         )
         assert block is not None
@@ -52,19 +52,19 @@ class SmoothStylesheetTests(SimpleTestCase):
     def test_the_brand_colour_is_left_to_the_organisation(self) -> None:
         block = re.search(
             r'html\[data-scheme="smooth"\],\s*html\[data-scheme="oceanic"\]\s*\{(.*?)\n\}',
-            (CSS / 'ifinmail-variables.css').read_text(encoding='utf-8'),
+            (CSS / 'scopemail-variables.css').read_text(encoding='utf-8'),
             re.S,
         )
         assert block is not None
         for token in (
-            '--ifinmail-color-primary:',
-            '--ifinmail-color-brand:',
-            '--ifinmail-on-primary:',
+            '--scopemail-color-primary:',
+            '--scopemail-color-brand:',
+            '--scopemail-on-primary:',
         ):
             self.assertNotIn(token, block.group(1))
 
     def test_radii_are_softer_than_the_standard_look(self) -> None:
-        css = (CSS / 'ifinmail-variables.css').read_text(encoding='utf-8')
+        css = (CSS / 'scopemail-variables.css').read_text(encoding='utf-8')
         root = re.search(r':root\s*\{(.*?)\n\}', css, re.S).group(1)  # type: ignore[union-attr]
         smooth = re.search(
             r'html\[data-scheme="smooth"\],\s*html\[data-scheme="oceanic"\]\s*\{(.*?)\n\}',
@@ -73,19 +73,19 @@ class SmoothStylesheetTests(SimpleTestCase):
         ).group(1)  # type: ignore[union-attr]
 
         def rem(block: str, name: str) -> float:
-            return float(re.search(rf'--ifinmail-{name}:\s*([\d.]+)rem', block).group(1))  # type: ignore[union-attr]
+            return float(re.search(rf'--scopemail-{name}:\s*([\d.]+)rem', block).group(1))  # type: ignore[union-attr]
 
         for name in ('radius', 'radius-lg', 'radius-dialog'):
             self.assertGreater(rem(smooth, name), rem(root, name), name)
 
     def test_keyboard_focus_stays_visible(self) -> None:
-        css = (CSS / 'ifinmail-smooth.css').read_text(encoding='utf-8')
+        css = (CSS / 'scopemail-smooth.css').read_text(encoding='utf-8')
         self.assertNotRegex(css, r'outline:\s*(none|0)\b')
 
 
 class ThemeBootstrapTests(SimpleTestCase):
     def test_smooth_is_the_default_and_never_resolves_to_dark(self) -> None:
-        source = (JS / 'ifinmail-theme-init.js').read_text(encoding='utf-8')
+        source = (JS / 'scopemail-theme-init.js').read_text(encoding='utf-8')
         self.assertIn("CHOICES = ['smooth',", source)
         self.assertIn(': configured;', source)
         self.assertIn("'smooth' : configured", source)
@@ -103,33 +103,33 @@ class ThemeBootstrapTests(SimpleTestCase):
             / 'admin'
             / 'settings_appearance.html'
         ).read_text(encoding='utf-8')
-        values = re.findall(r'name="ifinmail-theme" value="(\w+)"', html)
+        values = re.findall(r'name="scopemail-theme" value="(\w+)"', html)
         self.assertEqual(values, ['smooth', 'oceanic', 'light', 'dark', 'auto', 'contrast'])
 
 
 class PhoneTablesTests(SimpleTestCase):
     def test_tables_become_labelled_cards_on_a_phone(self) -> None:
-        script = (JS / 'ifinmail-tables.js').read_text(encoding='utf-8')
+        script = (JS / 'scopemail-tables.js').read_text(encoding='utf-8')
         self.assertIn("'data-label'", script)
         self.assertIn("classList.add('is-stacked')", script)
         self.assertIn('MutationObserver', script)  # tables filled in by other scripts
         base = (Path(settings.BASE_DIR) / 'frontend' / 'templates' / 'base.html').read_text(
             encoding='utf-8'
         )
-        self.assertIn('js/ifinmail-tables.js', base)
-        css = (CSS / 'ifinmail-smooth.css').read_text(encoding='utf-8')
-        self.assertIn('.ifinmail-admin-table.is-stacked td::before', css)
+        self.assertIn('js/scopemail-tables.js', base)
+        css = (CSS / 'scopemail-smooth.css').read_text(encoding='utf-8')
+        self.assertIn('.scopemail-admin-table.is-stacked td::before', css)
         self.assertIn('content: attr(data-label)', css)
         self.assertIn('td:empty::after', css)  # an empty value must not let labels overlap
 
     def test_an_unlabelled_table_scrolls_in_its_card_and_is_never_clipped(self) -> None:
-        css = (CSS / 'ifinmail-smooth.css').read_text(encoding='utf-8')
-        self.assertIn('.ifinmail-admin-table:not(.is-stacked)', css)
+        css = (CSS / 'scopemail-smooth.css').read_text(encoding='utf-8')
+        self.assertIn('.scopemail-admin-table:not(.is-stacked)', css)
         panel = [
             body
             for sel, body in rules(css)
             if sel.strip()
-            == 'html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .ifinmail-table-panel'
+            == 'html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-table-panel'
         ]
         self.assertTrue(any('overflow-x: auto' in b for b in panel))
         self.assertFalse(any('overflow: hidden' in b for b in panel))

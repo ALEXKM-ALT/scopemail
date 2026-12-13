@@ -474,7 +474,7 @@ class TelemetryService:
     def _is_throttled(fingerprint_hash: str) -> bool:
         """Per-fingerprint rate limit: >20 events/min → sample (count-only)."""
         try:
-            key = f'ifinmail:telemetry:throttle:{fingerprint_hash}'
+            key = f'scopemail:telemetry:throttle:{fingerprint_hash}'
             count = cache.get(key, 0)
             if count >= _THROTTLE_PER_MINUTE:
                 return True

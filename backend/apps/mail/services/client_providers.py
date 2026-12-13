@@ -26,7 +26,7 @@ OAUTH_STATE_SALT = 'webmail-client-oauth'
 OAUTH_STATE_MAX_AGE = 900
 
 PROVIDERS: dict[str, dict[str, Any]] = {
-    'ifinmail': {
+    'scopemail': {
         'label': 'ScopeMail',
         'hint': 'Your ScopeMail mailbox. Sign in with the same email and password.',
         'imap_port': 993,

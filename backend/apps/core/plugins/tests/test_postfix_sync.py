@@ -27,7 +27,7 @@ SCRIPT = (
 )
 
 RESTORE_SIZE = 'postconf -e message_size_limit=52428800'
-RESTORE_LIMIT = 'postconf -e ifinmail_recipient_limit=100'
+RESTORE_LIMIT = 'postconf -e scopemail_recipient_limit=100'
 BLOCKED = '554 5.7.1 Your organisation does not allow sending to this destination.'
 
 
@@ -37,7 +37,7 @@ def _bash_works() -> bool:
 
 class _Harness:
     def __init__(self) -> None:
-        self.work = tempfile.mkdtemp(prefix='ifinmail-sync-')
+        self.work = tempfile.mkdtemp(prefix='scopemail-sync-')
         for name in ('postconf', 'postfix'):
             path = Path(self.work, name)
             path.write_text(f'#!/bin/sh\necho "{name} $*" >> "{self.work}/calls.log"\n')
@@ -48,7 +48,7 @@ class _Harness:
         self.core = Path(self.work, 'postfix-overrides.conf')
         self.template = Path(self.work, 'main.cf.template')
         self.template.write_text(
-            'message_size_limit = 52428800\r\nifinmail_recipient_limit = 100\r\n'
+            'message_size_limit = 52428800\r\nscopemail_recipient_limit = 100\r\n'
         )
         self.sender = Path(self.work, 'postfix-sender-policy.conf')
         self.sender_map = Path(self.work, 'internal_only')
@@ -59,17 +59,17 @@ class _Harness:
         log.unlink(missing_ok=True)
         env = {
             **os.environ,
-            'IFINMAIL_OVERRIDES_FILE': str(self.core),
-            'IFINMAIL_OVERRIDES_STATE': str(Path(self.work, 'core.state')),
-            'IFINMAIL_PLUGINS_FILE': str(self.plugins),
-            'IFINMAIL_PLUGINS_STATE': str(Path(self.work, 'plugins.state')),
-            'IFINMAIL_STATUS_DIR': str(self.status),
-            'IFINMAIL_MAIN_CF_TEMPLATE': str(self.template),
-            'IFINMAIL_TLS_POLICY_FILE': str(Path(self.work, 'none')),
-            'IFINMAIL_SENDER_POLICY_FILE': str(self.sender),
-            'IFINMAIL_SENDER_POLICY_STATE': str(Path(self.work, 'sender.state')),
-            'IFINMAIL_SENDER_POLICY_MAP': str(self.sender_map),
-            'IFINMAIL_BLOCKED_DESTINATIONS_MAP': str(self.dest_map),
+            'SCOPEMAIL_OVERRIDES_FILE': str(self.core),
+            'SCOPEMAIL_OVERRIDES_STATE': str(Path(self.work, 'core.state')),
+            'SCOPEMAIL_PLUGINS_FILE': str(self.plugins),
+            'SCOPEMAIL_PLUGINS_STATE': str(Path(self.work, 'plugins.state')),
+            'SCOPEMAIL_STATUS_DIR': str(self.status),
+            'SCOPEMAIL_MAIN_CF_TEMPLATE': str(self.template),
+            'SCOPEMAIL_TLS_POLICY_FILE': str(Path(self.work, 'none')),
+            'SCOPEMAIL_SENDER_POLICY_FILE': str(self.sender),
+            'SCOPEMAIL_SENDER_POLICY_STATE': str(Path(self.work, 'sender.state')),
+            'SCOPEMAIL_SENDER_POLICY_MAP': str(self.sender_map),
+            'SCOPEMAIL_BLOCKED_DESTINATIONS_MAP': str(self.dest_map),
             'POSTCONF_BIN': str(Path(self.work, 'postconf')),
             'POSTFIX_BIN': str(Path(self.work, 'postfix')),
         }
@@ -151,14 +151,14 @@ class WatcherTests(SimpleTestCase):
         self.assertEqual(
             self.h.run(),
             [
-                'postconf -e ifinmail_submission_restrictions=check_sasl_access '
+                'postconf -e scopemail_submission_restrictions=check_sasl_access '
                 f'texthash:{self.h.sender_map}, permit_sasl_authenticated, reject',
                 'postfix reload',
             ],
         )
         self.assertEqual(
             self.h.sender_map.read_text(),
-            'intern@x.test ifinmail_internal_only\ntemp@x.test ifinmail_internal_only\n',
+            'intern@x.test scopemail_internal_only\ntemp@x.test scopemail_internal_only\n',
         )
         digest = hashlib.sha256(self.h.sender.read_bytes()).hexdigest()
         self.assertEqual(self.h.ack('postfix-sender-policy.applied'), digest)
@@ -166,7 +166,7 @@ class WatcherTests(SimpleTestCase):
         self.assertEqual(
             self.h.run(),
             [
-                'postconf -e ifinmail_submission_restrictions=permit_sasl_authenticated, reject',
+                'postconf -e scopemail_submission_restrictions=permit_sasl_authenticated, reject',
                 'postfix reload',
             ],
         )
@@ -174,14 +174,14 @@ class WatcherTests(SimpleTestCase):
 
     def restrictions(self) -> str:
         calls = self.h.run()
-        line = next(c for c in calls if 'ifinmail_submission_restrictions=' in c)
-        return line.split('ifinmail_submission_restrictions=', 1)[1]
+        line = next(c for c in calls if 'scopemail_submission_restrictions=' in c)
+        return line.split('scopemail_submission_restrictions=', 1)[1]
 
     def test_recipient_limit_is_set_for_the_submission_ports_only(self) -> None:
         self.h.plugins.write_text('recipient_limit = 250\n')
         # The parameter master.cf hands to the submission services; port 25 is untouched.
         self.assertEqual(
-            self.h.run(), ['postconf -e ifinmail_recipient_limit=250', 'postfix reload']
+            self.h.run(), ['postconf -e scopemail_recipient_limit=250', 'postfix reload']
         )
         for bad in ('0', '1001', '12x', '-5', '1e2'):
             with self.subTest(bad=bad):
@@ -189,7 +189,7 @@ class WatcherTests(SimpleTestCase):
                 self.assertEqual(self.h.run(), [])
         self.h.plugins.write_text('recipient_limit = \n')
         self.assertEqual(
-            self.h.run(), ['postconf -e ifinmail_recipient_limit=100', 'postfix reload']
+            self.h.run(), ['postconf -e scopemail_recipient_limit=100', 'postfix reload']
         )
 
     def test_blocked_destinations_come_before_every_other_check(self) -> None:
@@ -221,7 +221,7 @@ class WatcherTests(SimpleTestCase):
         self.assertEqual(
             lines,
             [
-                'boss@x.test ifinmail_internal_only',
+                'boss@x.test scopemail_internal_only',
                 'intern@x.test 554 5.7.1 Sending from this mailbox is paused. '
                 'Contact your administrator.',
             ],
@@ -271,7 +271,7 @@ class WatcherTests(SimpleTestCase):
         self.assertEqual(
             self.h.run(),
             [
-                'postconf -e ifinmail_submission_restrictions=permit_sasl_authenticated, reject',
+                'postconf -e scopemail_submission_restrictions=permit_sasl_authenticated, reject',
                 'postfix reload',
             ],
         )
@@ -286,7 +286,7 @@ class EndToEndTests(MailTablesTestCase):
             self.skipTest('needs bash and sha256sum')
         self.h = _Harness()
         self.addCleanup(self.h.cleanup)
-        patcher = patch.dict(os.environ, {'IFINMAIL_STATUS_DIR': str(self.h.status)})
+        patcher = patch.dict(os.environ, {'SCOPEMAIL_STATUS_DIR': str(self.h.status)})
         patcher.start()
         self.addCleanup(patcher.stop)
         Mailbox.objects.create(domain=self.make_domain(), local_part='journal')
@@ -298,13 +298,13 @@ class EndToEndTests(MailTablesTestCase):
     def test_install_apply_disable_apply(self) -> None:
         point = registry.get_target('postfix.main')
         InstallationService.install(
-            'compliance-journal', {'archive_address': 'journal@ifinmail.test'}, 'a'
+            'compliance-journal', {'archive_address': 'journal@scopemail.test'}, 'a'
         )
         self.assertNotEqual(point.applied_status(), ApplyStatus.APPLIED)
         self.assertEqual(
             self.sync(),
             [
-                'postconf -e always_bcc=journal@ifinmail.test',
+                'postconf -e always_bcc=journal@scopemail.test',
                 RESTORE_SIZE,
                 RESTORE_LIMIT,
                 'postfix reload',

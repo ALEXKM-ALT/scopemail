@@ -1,20 +1,20 @@
-# Python examples for the ifinmail API
+# Python examples for the scopemail API
 
 Small, readable programs for the things integrations usually do: provision mailboxes, send mail,
 watch deliverability. They share one client file you can copy into your own project.
 
 ```
 pip install requests
-export IFINMAIL_URL=https://mail.example.com
-export IFINMAIL_KEY=ifm_xxxxxxxxxxxx
-export IFINMAIL_SECRET=ifs_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+export SCOPEMAIL_URL=https://mail.example.com
+export SCOPEMAIL_KEY=spm_xxxxxxxxxxxx
+export SCOPEMAIL_SECRET=sps_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 python 01_hello.py
 ```
 
 ## Get a key
 
 In the console open **Settings → API keys**, create a key, and pick only the scopes the program
-needs. The key (`ifm_…`) is safe to log; the secret (`ifs_…`) is shown **once**. Put both in
+needs. The key (`spm_…`) is safe to log; the secret (`sps_…`) is shown **once**. Put both in
 your secret store or environment, never in the code. For mail sending, add the addresses the key
 may send as (`billing@example.com`, or `*@example.com`).
 
@@ -36,7 +36,7 @@ narrows the key at once.
 
 | File | What it shows |
 | --- | --- |
-| `ifinmail_client.py` | The client: auth, errors, rate limits, safe retries, paging |
+| `scopemail_client.py` | The client: auth, errors, rate limits, safe retries, paging |
 | `01_hello.py` | Check the server and your key |
 | `02_domains.py` | List and add domains, ask for a DNS check |
 | `03_mailboxes.py` | Create (invited or with a password), list, quota, pause, delete |
@@ -54,7 +54,7 @@ narrows the key at once.
 ## Using the client in your code
 
 ```python
-from ifinmail_client import Client, IfinmailError
+from scopemail_client import Client, ScopemailError
 
 api = Client.from_env()                     # or Client("https://mail.example.com", key, secret)
 
@@ -63,7 +63,7 @@ for box in api.mailboxes(domain="example.com"):      # pages are followed for yo
 
 try:
     api.create_mailbox("ana@example.com")            # no password: she is invited to set one
-except IfinmailError as exc:
+except ScopemailError as exc:
     if exc.status == 409:
         print("already exists")
     else:
@@ -77,7 +77,7 @@ api.send("billing@example.com", ["ana@example.org"], "Your invoice", text="Thank
 If your agent framework speaks the Model Context Protocol (Claude, ChatGPT connectors, Cursor,
 the OpenAI Agents SDK, LangChain), you may not need this client at all: install the *Agent
 gateway* plugin and connect the framework to `https://mail.yourdomain.com/mcp` with
-`Authorization: Bearer ifm.<prefix>.<secret>`. It gets the same inbox, code and sending tools,
+`Authorization: Bearer spm.<prefix>.<secret>`. It gets the same inbox, code and sending tools,
 with the same rules.
 
 ## Things worth knowing

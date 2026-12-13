@@ -1,1 +1,1 @@
-# ifinmail core application — foundational cross-cutting capabilities.
+# scopemail core application — foundational cross-cutting capabilities.

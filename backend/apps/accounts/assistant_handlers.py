@@ -75,8 +75,8 @@ def _api_overview(arguments: dict[str, Any], context: Any) -> dict[str, Any]:
         'index': '/api/',
         'contract': f'/api/{CURRENT}/openapi.json',
         'authentication': {
-            'http_basic': 'curl -u ifm_<key>:ifs_<value> https://<mail host>/api/v1/status',
-            'bearer': 'Authorization: Bearer ifm.<key>.ifs_<value>',
+            'http_basic': 'curl -u spm_<key>:sps_<value> https://<mail host>/api/v1/status',
+            'bearer': 'Authorization: Bearer spm.<key>.sps_<value>',
             'create_a_key': 'Settings > API keys in the console (needs users.manage); the '
             'value is shown once, a lost one is replaced by rotating the key',
         },

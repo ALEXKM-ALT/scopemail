@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ifinmail Health Monitor — collects metrics for the deliverability dashboard.
+scopemail Health Monitor — collects metrics for the deliverability dashboard.
 Runs as a cron job every 5 minutes. Pushes metrics to Redis for the API to read.
 """
 
@@ -25,7 +25,7 @@ QUEUE_WARN = int(os.environ.get('MONITOR_QUEUE_WARN', '50'))
 QUEUE_CRITICAL = int(os.environ.get('MONITOR_QUEUE_CRITICAL', '200'))
 
 # Track alert state to avoid repeated notifications
-ALERT_STATE_FILE = os.environ.get('ALERT_STATE_FILE', '/var/lib/ifinmail/alert_state')
+ALERT_STATE_FILE = os.environ.get('ALERT_STATE_FILE', '/var/lib/scopemail/alert_state')
 
 try:
     import redis
@@ -287,7 +287,7 @@ def check_backup_freshness() -> dict[str, Any]:
             [
                 f
                 for f in os.listdir(backup_dir)
-                if f.startswith('ifinmail_backup_')
+                if f.startswith('scopemail_backup_')
                 and (f.endswith('.tar.gz') or f.endswith('.tar.gz.gpg'))
             ],
             reverse=True,
@@ -427,9 +427,9 @@ def run_all_checks() -> dict[str, Any]:
     # Store in Redis if available
     if redis_client:
         try:
-            redis_client.setex('ifinmail:monitor:latest', 600, json.dumps(report))
-            redis_client.lpush('ifinmail:monitor:history', json.dumps(report))
-            redis_client.ltrim('ifinmail:monitor:history', 0, 287)
+            redis_client.setex('scopemail:monitor:latest', 600, json.dumps(report))
+            redis_client.lpush('scopemail:monitor:history', json.dumps(report))
+            redis_client.ltrim('scopemail:monitor:history', 0, 287)
         except Exception:
             pass
 
@@ -442,7 +442,7 @@ def run_all_checks() -> dict[str, Any]:
 if __name__ == '__main__':
     import fcntl
 
-    LOCKFILE = '/var/lock/ifinmail_monitor.lock'
+    LOCKFILE = '/var/lock/scopemail_monitor.lock'
     lock_dir = os.path.dirname(LOCKFILE)
     if lock_dir:
         os.makedirs(lock_dir, exist_ok=True)

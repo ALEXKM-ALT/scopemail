@@ -3,7 +3,7 @@
 **Use for every ScopeMail release.** A release is not "done" because the tests pass locally; it is
 done when the artifact is tagged, CI has run, the deploy is verified and the evidence is filed.
 
-**Current release:** `v0.1.0` · **Prepared:** 2026-12-10 · **Owner:** `[SIGNATORY]`
+**Current release:** `v0.1.0` · **Prepared:** 2026-12-11 · **Owner:** `[SIGNATORY]`
 
 ---
 

@@ -6,23 +6,23 @@
 
 {% block content %}
 {% if previewing %}
-<div class="ifinmail-site-wrap ifinmail-site-wrap--page">
-    <p class="ifinmail-site-note" role="status">{% trans 'Preview: this page is not shown to visitors until its mode is set to Custom in the Website pages plugin.' %}</p>
+<div class="scopemail-site-wrap scopemail-site-wrap--page">
+    <p class="scopemail-site-note" role="status">{% trans 'Preview: this page is not shown to visitors until its mode is set to Custom in the Website pages plugin.' %}</p>
 </div>
 {% endif %}
-<section class="ifinmail-site-pagehead">
-    <div class="ifinmail-site-wrap ifinmail-site-wrap--page">
+<section class="scopemail-site-pagehead">
+    <div class="scopemail-site-wrap scopemail-site-wrap--page">
         {% if text.heading %}<h1>{{ text.heading }}</h1>{% else %}<h1>{{ page.label }}</h1>{% endif %}
-        {% if text.lede %}<p class="ifinmail-site-lede">{{ text.lede }}</p>{% endif %}
+        {% if text.lede %}<p class="scopemail-site-lede">{{ text.lede }}</p>{% endif %}
         {% if text.cta_label and text.cta_url %}
-        <div class="ifinmail-site-actions-row"><a class="ifinmail-btn ifinmail-btn--primary ifinmail-btn--lg" href="{{ text.cta_url }}"{% if text.cta_url|slice:':4' == 'http' %} rel="noopener noreferrer"{% endif %}>{{ text.cta_label }}</a></div>
+        <div class="scopemail-site-actions-row"><a class="scopemail-btn scopemail-btn--primary scopemail-btn--lg" href="{{ text.cta_url }}"{% if text.cta_url|slice:':4' == 'http' %} rel="noopener noreferrer"{% endif %}>{{ text.cta_label }}</a></div>
         {% endif %}
     </div>
 </section>
 
 {% if text.body %}
-<div class="ifinmail-site-wrap ifinmail-site-wrap--page">
-    <article class="ifinmail-site-prose">{{ text.body_html }}</article>
+<div class="scopemail-site-wrap scopemail-site-wrap--page">
+    <article class="scopemail-site-prose">{{ text.body_html }}</article>
 </div>
 {% endif %}
 {% endblock %}

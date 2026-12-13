@@ -11,7 +11,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ('ifinmail_storage', '0003_alter_storedfile_entity_type'),
+        ('scopemail_storage', '0003_alter_storedfile_entity_type'),
     ]
 
     operations = [
@@ -88,7 +88,7 @@ class Migration(migrations.Migration):
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.PROTECT,
                         related_name='app_releases',
-                        to='ifinmail_storage.storedfile',
+                        to='scopemail_storage.storedfile',
                     ),
                 ),
             ],

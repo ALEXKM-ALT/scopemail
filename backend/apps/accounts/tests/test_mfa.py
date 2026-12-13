@@ -56,7 +56,7 @@ class TOTPMathTests(SimpleTestCase):
 class MFAEnrollmentTests(MailTablesTestCase):
     def setUp(self) -> None:
         super().setUp()
-        self.user = MailUser.objects.create_user('admin@ifinmail.test', GOOD, is_staff=True)
+        self.user = MailUser.objects.create_user('admin@scopemail.test', GOOD, is_staff=True)
 
     def test_start_confirm_and_login_with_totp(self) -> None:
         uri, secret = TOTPService.start_enrollment(self.user)
@@ -99,7 +99,7 @@ class MFAEnrollmentTests(MailTablesTestCase):
 class MFASecondFactorOffTests(MailTablesTestCase):
     def setUp(self) -> None:
         super().setUp()
-        self.user = MailUser.objects.create_user('admin@ifinmail.test', GOOD, is_staff=True)
+        self.user = MailUser.objects.create_user('admin@scopemail.test', GOOD, is_staff=True)
         _, secret = TOTPService.start_enrollment(self.user)
         self.secret = secret
         TOTPService.confirm_enrollment(self.user, _code_now(secret))
@@ -155,7 +155,7 @@ class MFASecondFactorOffTests(MailTablesTestCase):
 class MFALoginFlowTests(MailTablesTestCase):
     def setUp(self) -> None:
         super().setUp()
-        self.user = MailUser.objects.create_user('admin@ifinmail.test', GOOD, is_staff=True)
+        self.user = MailUser.objects.create_user('admin@scopemail.test', GOOD, is_staff=True)
 
     def _staff_session(self) -> None:
         session = self.client.session
@@ -237,14 +237,14 @@ class MFALoginFlowTests(MailTablesTestCase):
     def test_admin_can_reset_another_profiles_factor(self) -> None:
         from backend.apps.domains.models import Domain
 
-        domain = Domain.objects.create(name='ifinmail.test')
+        domain = Domain.objects.create(name='scopemail.test')
         mailbox = Mailbox.objects.create(domain=domain, local_part='alice')
-        MailUser.objects.create_user('alice@ifinmail.test', GOOD)
+        MailUser.objects.create_user('alice@scopemail.test', GOOD)
         self.client.force_login(self.user, backend=MODEL_BACKEND)
         self._staff_session()
-        _, secret = TOTPService.start_enrollment(MailUser.objects.get(email='alice@ifinmail.test'))
+        _, secret = TOTPService.start_enrollment(MailUser.objects.get(email='alice@scopemail.test'))
         TOTPService.confirm_enrollment(
-            MailUser.objects.get(email='alice@ifinmail.test'), _code_now(secret)
+            MailUser.objects.get(email='alice@scopemail.test'), _code_now(secret)
         )
         response = self.client.post(
             reverse('accounts:mailbox_mfa_reset', kwargs={'mailbox_id': mailbox.id}),
@@ -252,14 +252,14 @@ class MFALoginFlowTests(MailTablesTestCase):
         )
         self.assertContains(response, 'Second factor removed')
         self.assertFalse(
-            TOTPService.has_verified_device(MailUser.objects.get(email='alice@ifinmail.test'))
+            TOTPService.has_verified_device(MailUser.objects.get(email='alice@scopemail.test'))
         )
 
     def test_cannot_reset_your_own_factor(self) -> None:
         from backend.apps.domains.models import Domain
 
-        # admin@ifinmail.test is both viewer and target here.
-        domain = Domain.objects.create(name='ifinmail.test')
+        # admin@scopemail.test is both viewer and target here.
+        domain = Domain.objects.create(name='scopemail.test')
         mailbox = Mailbox.objects.create(domain=domain, local_part='admin')
         self.client.force_login(self.user, backend=MODEL_BACKEND)
         self._staff_session()
@@ -273,7 +273,7 @@ class MFALoginFlowTests(MailTablesTestCase):
 class SessionIdleTests(MailTablesTestCase):
     def setUp(self) -> None:
         super().setUp()
-        self.user = MailUser.objects.create_user('admin@ifinmail.test', GOOD, is_staff=True)
+        self.user = MailUser.objects.create_user('admin@scopemail.test', GOOD, is_staff=True)
         self.client.force_login(self.user, backend=MODEL_BACKEND)
         session = self.client.session
         session['mfa_verified_at'] = timezone.now().isoformat()
@@ -297,7 +297,7 @@ class SessionIdleTests(MailTablesTestCase):
     def test_non_staff_sessions_expire_too(self) -> None:
         import time
 
-        plain = MailUser.objects.create_user('plain@ifinmail.test', GOOD)
+        plain = MailUser.objects.create_user('plain@scopemail.test', GOOD)
         self.client.force_login(plain, backend=MODEL_BACKEND)
         session = self.client.session
         session['last_activity'] = time.time() - 3700
@@ -310,26 +310,26 @@ class SessionInventoryTests(MailTablesTestCase):
     def test_live_counts_attribute_sessions_to_users(self) -> None:
         from backend.apps.accounts.services.sessions import UserSessionService
 
-        admin = MailUser.objects.create_user('root@ifinmail.test', GOOD, is_staff=True)
+        admin = MailUser.objects.create_user('root@scopemail.test', GOOD, is_staff=True)
         self.client.force_login(admin, backend=MODEL_BACKEND)
         self.client.get(reverse('accounts:dashboard'))
         counts = UserSessionService.live_counts()
-        self.assertGreaterEqual(counts.get('root@ifinmail.test', 0), 1)
+        self.assertGreaterEqual(counts.get('root@scopemail.test', 0), 1)
 
     def test_users_page_lists_live_sessions(self) -> None:
-        admin = MailUser.objects.create_user('root@ifinmail.test', GOOD, is_staff=True)
+        admin = MailUser.objects.create_user('root@scopemail.test', GOOD, is_staff=True)
         self.client.force_login(admin, backend=MODEL_BACKEND)
         session = self.client.session
         session['mfa_verified_at'] = timezone.now().isoformat()
         session.save()
         html = self.client.get(reverse('accounts:user_management')).content.decode()
-        self.assertIn('root@ifinmail.test', html)
+        self.assertIn('root@scopemail.test', html)
 
 
 class PasswordResetAuditTests(MailTablesTestCase):
     def test_reset_request_and_completion_are_audited(self) -> None:
         from backend.apps.core.platform.services.audit import AuditService
 
-        MailUser.objects.create_user('admin@ifinmail.test', GOOD, is_staff=True)
-        self.client.post(reverse('accounts:password_reset'), {'email': 'admin@ifinmail.test'})
+        MailUser.objects.create_user('admin@scopemail.test', GOOD, is_staff=True)
+        self.client.post(reverse('accounts:password_reset'), {'email': 'admin@scopemail.test'})
         self.assertTrue(AuditService.has('password_reset_requested'))

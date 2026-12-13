@@ -35,7 +35,7 @@ fi
 TARGET="${BACKUP_OFFSITE_TARGET:-}"
 PORT="${BACKUP_OFFSITE_PORT:-22}"
 SSH_KEY="${BACKUP_OFFSITE_SSH_KEY:-}"
-KNOWN_HOSTS="${BACKUP_OFFSITE_KNOWN_HOSTS:-/root/.ssh/ifinmail_offsite_known_hosts}"
+KNOWN_HOSTS="${BACKUP_OFFSITE_KNOWN_HOSTS:-/root/.ssh/scopemail_offsite_known_hosts}"
 RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-30}"
 RECIPIENT="${BACKUP_GPG_RECIPIENT:-}"
 NOTIFY_URL="${BACKUP_NOTIFY_URL:-}"
@@ -167,7 +167,7 @@ cmd_send() {
     fi
     # Same retention as the local copies, applied on the far side.
     ssh "${SSH_OPTS[@]}" "$REMOTE_HOST" \
-        "find '$REMOTE_DIR' -maxdepth 1 -name 'ifinmail_backup_*.gpg' -mtime +$RETENTION_DAYS -delete" \
+        "find '$REMOTE_DIR' -maxdepth 1 -name 'scopemail_backup_*.gpg' -mtime +$RETENTION_DAYS -delete" \
         || echo "  (could not prune old copies on $REMOTE_HOST)"
     record_status offsite-status "ok $(now) $REMOTE_HOST"
     echo "  Off-site copy: verified (sha256 matches)"
@@ -183,7 +183,7 @@ cmd_check() {
     parse_target
     local tmp name
     tmp="$(mktemp)"
-    name="ifinmail_offsite_check_$$.txt"
+    name="scopemail_offsite_check_$$.txt"
     # shellcheck disable=SC2064
     trap "rm -f '$tmp'" EXIT
     echo "ScopeMail off-site check $(now)" > "$tmp"
@@ -197,7 +197,7 @@ cmd_check() {
 # Decrypt the newest backup with ONLY the given key, in a throwaway keyring.
 prove_key() { # <key.asc> <passphrase-file>
     local key="$1" passfile="$2" newest
-    newest="$(ls -t "$BACKUP_DIR"/ifinmail_backup_*.tar.gz.gpg 2>/dev/null | head -1 || true)"
+    newest="$(ls -t "$BACKUP_DIR"/scopemail_backup_*.tar.gz.gpg 2>/dev/null | head -1 || true)"
     [ -n "$newest" ] || die "no encrypted backup in $BACKUP_DIR to test the key against (run: make backup)"
     # A subshell so the throwaway keyring is removed however this ends.
     (
@@ -221,18 +221,18 @@ cmd_export_key() {
     [ -n "$pass" ] || die "BACKUP_GPG_PASSPHRASE is not set in $ENV_FILE"
     mkdir -p "$dir"
     umask 077
-    printf '%s' "$pass" > "$dir/ifinmail-backup-key.passphrase"
-    gpg --batch --quiet --pinentry-mode=loopback --passphrase-file "$dir/ifinmail-backup-key.passphrase" \
-        --armor --export-secret-keys "$RECIPIENT" > "$dir/ifinmail-backup-key.asc" \
+    printf '%s' "$pass" > "$dir/scopemail-backup-key.passphrase"
+    gpg --batch --quiet --pinentry-mode=loopback --passphrase-file "$dir/scopemail-backup-key.passphrase" \
+        --armor --export-secret-keys "$RECIPIENT" > "$dir/scopemail-backup-key.asc" \
         || die "could not export the key for $RECIPIENT"
-    chmod 600 "$dir/ifinmail-backup-key.asc" "$dir/ifinmail-backup-key.passphrase"
-    prove_key "$dir/ifinmail-backup-key.asc" "$dir/ifinmail-backup-key.passphrase"
+    chmod 600 "$dir/scopemail-backup-key.asc" "$dir/scopemail-backup-key.passphrase"
+    prove_key "$dir/scopemail-backup-key.asc" "$dir/scopemail-backup-key.passphrase"
     record_status backup-key-exported-at "$(now)"
     cat <<EOF
 
 Written to $dir:
-  ifinmail-backup-key.asc          the backup key (protected by the passphrase)
-  ifinmail-backup-key.passphrase   its passphrase
+  scopemail-backup-key.asc          the backup key (protected by the passphrase)
+  scopemail-backup-key.passphrase   its passphrase
 
 Move BOTH off this server now (a password manager, or an encrypted USB drive in a safe),
 then delete them from $dir. Without them the backups cannot be opened after this server is lost.

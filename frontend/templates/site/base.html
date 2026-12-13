@@ -2,7 +2,7 @@
 {% load i18n static_versioning %}
 {% comment %}
 Shell of the public site. Pages fill `page_title`, `meta_description` and `content`.
-Fonts are served from this server (see ifinmail-site.css), so the Google Fonts block is dropped.
+Fonts are served from this server (see scopemail-site.css), so the Google Fonts block is dropped.
 {% endcomment %}
 
 {% block title %}{% block page_title %}{% endblock %} — {{ brand.name }}{% endblock %}
@@ -10,14 +10,14 @@ Fonts are served from this server (see ifinmail-site.css), so the Google Fonts b
 
 {% block head %}
     <meta name="description" content="{% block meta_description %}{% endblock %}">
-    <link rel="stylesheet" href="{% versioned_css 'css/ifinmail-site.css' %}">
+    <link rel="stylesheet" href="{% versioned_css 'css/scopemail-site.css' %}">
 {% endblock %}
 
 {% block body_layout %}
-<div class="ifinmail-site">
-    <a class="ifinmail-site-skip" href="#content">{% trans 'Skip to content' %}</a>
+<div class="scopemail-site">
+    <a class="scopemail-site-skip" href="#content">{% trans 'Skip to content' %}</a>
     {% include "site/_nav.html" %}
-    <main class="ifinmail-site-main" id="content">
+    <main class="scopemail-site-main" id="content">
         {% block content %}{% endblock %}
     </main>
     {% include "site/_footer.html" %}

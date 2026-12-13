@@ -89,7 +89,7 @@ class _Converter(HTMLParser):
         if self.skip:
             return
         classes = a.get('class', '')
-        if tag == 'a' and 'ifinmail-btn' in classes:
+        if tag == 'a' and 'scopemail-btn' in classes:
             self.skip_btn += 1
             return
         if self.skip_btn:
@@ -114,7 +114,7 @@ class _Converter(HTMLParser):
             self.kind = 'dt'
         elif tag == 'blockquote':
             self.kind = 'quote'
-        elif tag == 'p' and 'ifinmail-site-lede' in classes:
+        elif tag == 'p' and 'scopemail-site-lede' in classes:
             self.kind = 'lede'
         elif tag in ('td', 'th'):
             self.in_cell = True

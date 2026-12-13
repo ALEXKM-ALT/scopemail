@@ -147,7 +147,7 @@ class RunnerTests(ScheduleBase):
     def test_the_lists_are_checked_when_it_is_sent_not_when_it_was_created(self) -> None:
         when = self.later(days=3)
         campaign = self.campaign(self.schedule(when))
-        MarketingOptOut.objects.create(domain='ifinmail.test', address='p1@example.org')
+        MarketingOptOut.objects.create(domain='scopemail.test', address='p1@example.org')
         result = campaign_runner.run(now=when + timedelta(seconds=1))
         self.assertEqual((result.sent, result.skipped), (2, 1))
         self.assertEqual(campaign.recipients.get(address='p1@example.org').status, 'skipped')

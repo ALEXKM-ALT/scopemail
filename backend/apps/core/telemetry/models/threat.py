@@ -25,7 +25,7 @@ class ThreatDigest(CoreModel):
     summarised_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        db_table = 'ifinmail_threat_digest'
+        db_table = 'scopemail_threat_digest'
         ordering = ['-hour']
 
     def __str__(self) -> str:
@@ -53,7 +53,7 @@ class ThreatFinding(CoreModel):
     notified_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        db_table = 'ifinmail_threat_finding'
+        db_table = 'scopemail_threat_finding'
         ordering = ['-severity', '-last_seen']
 
     def __str__(self) -> str:
@@ -81,7 +81,7 @@ class KnownPlace(CoreModel):
     count = models.PositiveIntegerField(default=1)
 
     class Meta:
-        db_table = 'ifinmail_known_place'
+        db_table = 'scopemail_known_place'
         constraints = [
             models.UniqueConstraint(fields=['actor', 'channel', 'place'], name='known_place_unique')
         ]

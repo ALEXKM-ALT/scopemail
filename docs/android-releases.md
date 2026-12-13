@@ -1,6 +1,6 @@
 # Android releases and over-the-air updates
 
-How ifinmail ships its own Android app to its own devices without an app store. The server hosts the
+How scopemail ships its own Android app to its own devices without an app store. The server hosts the
 APK, a public download page and a small update manifest; the app checks the manifest, downloads the
 build, verifies it and hands it to Android's installer.
 
@@ -28,7 +28,7 @@ python clients/android/scripts/release.py status            # local version, key
 python clients/android/scripts/release.py keygen            # once: create the signing key (then back it up)
 python clients/android/scripts/release.py bump minor        # or major | patch | 1.4.2 -> gradle.properties
 python clients/android/scripts/release.py notes             # draft notes from the commits since the last tag
-export IFINMAIL_API_TOKEN=ifm.<key>.<secret>               # API key with scope system.manage
+export SCOPEMAIL_API_TOKEN=spm.<key>.<secret>               # API key with scope system.manage
 python clients/android/scripts/release.py release --version 1.1.0     --notes-file clients/android/release-notes/1.1.0.md
 python clients/android/scripts/release.py tag               # android-v1.1.0, then push the tag
 ```
@@ -42,8 +42,8 @@ python clients/android/scripts/release.py tag               # android-v1.1.0, th
   `--dry-run` stops before the upload. `--rollout 20`, `--channel beta`, `--no-publish` (store, offer later) and
   `--mandatory --yes` work as described below.
 - **`release`** is `build` + `publish` for a given `--version`, without editing any file.
-- Servers must be `https://` (a dev server on `localhost` may use `http://`). `--server` or `IFINMAIL_SERVER`
-  overrides `ifinmail.updateBaseUrl`.
+- Servers must be `https://` (a dev server on `localhost` may use `http://`). `--server` or `SCOPEMAIL_SERVER`
+  overrides `scopemail.updateBaseUrl`.
 
 Other routes, all running the same server-side checks:
 
@@ -61,10 +61,10 @@ the APK as a build artifact. Set these once under *Settings → Secrets and vari
 
 | Name | Kind | Value |
 | --- | --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | secret | `base64 -w0 ifinmail-release.jks` |
+| `ANDROID_KEYSTORE_BASE64` | secret | `base64 -w0 scopemail-release.jks` |
 | `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | secrets | from `keystore.properties` |
-| `IFINMAIL_API_TOKEN` | secret | API key with scope `system.manage` |
-| `IFINMAIL_SERVER` | variable | `https://mail.example.org` |
+| `SCOPEMAIL_API_TOKEN` | secret | API key with scope `system.manage` |
+| `SCOPEMAIL_SERVER` | variable | `https://mail.example.org` |
 
 The job uses an `android-release` environment; add required reviewers to it if a second person should approve
 every release.
@@ -72,7 +72,7 @@ every release.
 ### What the server checks on upload
 
 The server reads the APK itself (it does not trust form fields): it must be the right application
-(`com.ifinmail`), signed, a new version code for that channel, and signed with the **same certificate**
+(`com.scopemail`), signed, a new version code for that channel, and signed with the **same certificate**
 as earlier releases. A key change would make every installed copy refuse the update, so it is
 rejected up front. `minSdk` and `targetSdk` are recorded.
 
@@ -86,7 +86,7 @@ and the publish script refuses them.
 ## Channels, rollout, mandatory, rollback
 
 - **Channels:** `stable` (default) and `beta`. A build chooses its channel at compile time
-  (`ifinmail.updateChannel`) and only ever follows that channel, so publish to `beta` first and
+  (`scopemail.updateChannel`) and only ever follows that channel, so publish to `beta` first and
   to `stable` once it has proved itself (a beta build keeps getting beta builds).
 - **Staged rollout:** `rollout_percent` 0–100. Each device lands in a fixed bucket (SHA-256 of its
   random install id modulo 100), so raising 10 → 50 → 100 only ever adds devices; nobody flips back.
@@ -109,11 +109,11 @@ and the publish script refuses them.
 
 ### First-time permission and Play Protect
 
-- Android requires the one-time **Install unknown apps** permission for ifinmail. The app takes the
+- Android requires the one-time **Install unknown apps** permission for scopemail. The app takes the
   person to the right system screen and returns when it is granted.
 - Google Play Protect may show **App scan recommended** for builds it has not seen. The person taps
   *Install* (or *Scan*). If they choose *Don't install*, the app says so plainly and offers *Try again*;
-  it never retries on its own. This prompt comes from Google's service, not from ifinmail, and is
+  it never retries on its own. This prompt comes from Google's service, not from scopemail, and is
   shown to any app installed outside Google Play.
 - The app itself runs on Android 7.0+ (API 24); the manifest never offers a build whose `minSdk` is above the
   device's SDK level.

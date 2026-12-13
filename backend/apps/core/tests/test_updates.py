@@ -25,7 +25,7 @@ class VersionParsingTests(SimpleTestCase):
     def test_available_only_for_a_newer_release(self) -> None:
         def status(current: str, latest: str) -> UpdateStatus:
             return UpdateStatus(
-                enabled=True, current=current, latest=latest, repo='ifinsta/ifinmail'
+                enabled=True, current=current, latest=latest, repo='ALEXKM-ALT/scopemail'
             )
 
         self.assertTrue(status('v0.0.3', 'v0.0.4').available)
@@ -35,12 +35,12 @@ class VersionParsingTests(SimpleTestCase):
         self.assertFalse(status('dev', 'v0.0.4').available)  # unknown build: never nag
         self.assertEqual(
             status('v0.0.3-2-gabc1234', 'v0.0.4').changes_url,
-            'https://github.com/ifinsta/ifinmail/compare/v0.0.3...v0.0.4',
+            'https://github.com/ALEXKM-ALT/scopemail/compare/v0.0.3...v0.0.4',
         )
 
 
 class UpdateCheckTests(MailTablesTestCase):
-    env = {'APP_VERSION': 'v0.0.3', 'UPDATE_REPO': 'ifinsta/ifinmail'}
+    env = {'APP_VERSION': 'v0.0.3', 'UPDATE_REPO': 'ALEXKM-ALT/scopemail'}
 
     def _github(self, names: list[str]) -> MagicMock:
         response = MagicMock()
@@ -83,7 +83,7 @@ class UpdateBannerTests(MailTablesTestCase):
         from backend.apps.accounts.services.setup_state import SetupState
 
         SetupState.mark_complete()
-        admin = MailUser.objects.create_superuser('admin@ifinmail.test', 'Correct-Horse-9')
+        admin = MailUser.objects.create_superuser('admin@scopemail.test', 'Correct-Horse-9')
         self.client.force_login(admin)
         session = self.client.session
         session['mfa_verified_at'] = timezone.now().isoformat()

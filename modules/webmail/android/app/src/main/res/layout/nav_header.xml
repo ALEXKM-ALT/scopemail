@@ -3,13 +3,13 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@color/ifm_primary"
+    android:background="@color/spm_primary"
     android:padding="16dp">
 
     <ImageView
         android:layout_width="24dp"
         android:layout_height="24dp"
-        android:src="@drawable/ic_ifinmail_logo"/>
+        android:src="@drawable/ic_scopemail_logo"/>
 
     <TextView
         android:layout_width="wrap_content"

@@ -1,7 +1,7 @@
-# ifinmail for developers and AI agents: proposition, gaps, plugins, partners
+# scopemail for developers and AI agents: proposition, gaps, plugins, partners
 
 Status: proposal, 2026-10-15. Market research is from public 2026 sources (mostly vendor blogs;
-weigh them accordingly). Everything said about ifinmail is from this repository.
+weigh them accordingly). Everything said about scopemail is from this repository.
 
 ## 1. The unique proposition
 
@@ -11,7 +11,7 @@ weigh them accordingly). Everything said about ifinmail is from this repository.
 
 No one else combines these four things today:
 
-| | Hosted agent-mail APIs (AgentMail, Resend, Postmark) | Self-hosted stacks (mailcow, Mailu, Stalwart) | ifinmail |
+| | Hosted agent-mail APIs (AgentMail, Resend, Postmark) | Self-hosted stacks (mailcow, Mailu, Stalwart) | scopemail |
 | --- | --- | --- | --- |
 | You own the data and the domain reputation | No | Yes | Yes |
 | Per-inbox / per-message fees | Yes | No | No |
@@ -23,7 +23,7 @@ Why it matters now:
 
 - **Agents need inboxes.** 2026 buyer guides split the market into send-only APIs (Resend,
   Postmark) and agent-native inboxes (AgentMail). An address an agent owns is used for sign-ups,
-  OTP codes and agent-to-agent messages. ifinmail already creates a real mailbox in one API call.
+  OTP codes and agent-to-agent messages. scopemail already creates a real mailbox in one API call.
 - **Inbox access is now an attack surface.** Email-borne prompt injection is documented
   (EchoLeak, CVE-2025-32711, in Microsoft 365 Copilot; ShadowLeak in ChatGPT), and OWASP ranks prompt
   injection first for LLM apps. A mail server can defend at the boundary, before any agent reads a
@@ -33,7 +33,7 @@ Why it matters now:
   one-server, one-console mail system answers that directly.
 - **Senders are policed.** Gmail, Yahoo and Microsoft enforce SPF/DKIM/DMARC, one-click
   unsubscribe (RFC 8058) and complaint rates (Gmail stepped up enforcement in November 2025,
-  Microsoft in May 2025). Programs that send mail need guard rails; ifinmail already has most of them.
+  Microsoft in May 2025). Programs that send mail need guard rails; scopemail already has most of them.
 
 ## 2. What already exists to build on
 
@@ -70,7 +70,7 @@ Ranked by impact for developers and agents divided by effort.
 
 | # | Plugin | What it does | Kind | Why it wins |
 | --- | --- | --- | --- | --- |
-| 1 | **Agent Gateway (MCP)** | An MCP server built into the console: tools `list_messages`, `read_message`, `search`, `send` (propose or direct, by policy), `create_inbox`, `extract_code`. Each agent gets its own API key and scopes, and every call is audited. | Core | Puts ifinmail one config line away from every agent framework. The audit, scopes and containment are already there. |
+| 1 | **Agent Gateway (MCP)** | An MCP server built into the console: tools `list_messages`, `read_message`, `search`, `send` (propose or direct, by policy), `create_inbox`, `extract_code`. Each agent gets its own API key and scopes, and every call is audited. | Core | Puts scopemail one config line away from every agent framework. The audit, scopes and containment are already there. |
 | 2 | **Inbox Webhooks** | Each received message is delivered to a URL as signed JSON (HMAC, retries, idempotent ids): headers, text, HTML, sanitised attachments as signed links. Rules per mailbox or `+tag`. | Capability (Dovecot/Sieve or LMTP hook) | Closes the biggest gap against AgentMail and Postmark inbound. |
 | 3 | **Agent Inboxes** | One-call inboxes with a TTL, plus-address routing (`agent+task123@`), catch-all to an agent, and an `extract_code` endpoint for OTPs and magic links. | Core + Manifest | The agent sign-up and verification use case, self-hosted, with no per-inbox fee. |
 | 4 | **Injection Shield** | Before an agent sees a message: flag or strip hidden text (zero-size, white-on-white, HTML comments, invisible Unicode), add an `X-Agent-Risk` score, and quarantine risky mail for agent mailboxes. The MCP tools return text with the flags attached. | Capability (Rspamd rules + sanitiser) | The differentiator nobody else ships at the server. |

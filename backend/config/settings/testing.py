@@ -4,9 +4,9 @@
 import os
 
 os.environ.setdefault('DJANGO_SECRET_KEY', 'test-key-not-used-in-production')
-os.environ.setdefault('DB_NAME', 'test_ifinmail')
-os.environ.setdefault('DB_USER', 'test_ifinmail')
-os.environ.setdefault('DB_PASSWORD', 'test_ifinmail')
+os.environ.setdefault('DB_NAME', 'test_scopemail')
+os.environ.setdefault('DB_USER', 'test_scopemail')
+os.environ.setdefault('DB_PASSWORD', 'test_scopemail')
 
 from .base import *
 

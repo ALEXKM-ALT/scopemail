@@ -28,7 +28,7 @@
               <span class="text-label-md text-on-surface block">{{ brandName(p) }}</span>
               <span class="text-[11px] leading-4 text-muted block">{{ brandSub(p.id) }}</span>
             </span>
-            <span v-if="p.id === 'ifinmail'" class="text-[11px] leading-4 font-medium text-primary bg-primary-tint rounded-pill px-1.5">Recommended</span>
+            <span v-if="p.id === 'scopemail'" class="text-[11px] leading-4 font-medium text-primary bg-primary-tint rounded-pill px-1.5">Recommended</span>
             <MIcon name="chevron_right" :size="16" class="text-muted shrink-0" />
           </button>
         </div>
@@ -186,14 +186,14 @@ function friendlyError(raw) {
 }
 
 const BRANDS = {
-    ifinmail: { name: 'ScopeMail', sub: 'ScopeMail mailbox', icon: 'mail', bg: '#0B57D0' },
+    scopemail: { name: 'ScopeMail', sub: 'ScopeMail mailbox', icon: 'mail', bg: '#0B57D0' },
   gmail: { name: 'Gmail', sub: 'Google account', icon: 'brand_g', bg: '#DB4437' },
   outlook: { name: 'Outlook', sub: 'Microsoft account', icon: 'brand_o', bg: '#0F6CBD' },
   icloud: { name: 'iCloud', sub: 'Apple iCloud Mail', icon: 'cloud', bg: '#111111' },
   yahoo: { name: 'Yahoo', sub: 'Yahoo Mail', icon: 'brand_y', bg: '#6001D2' },
   other: { name: 'Other', sub: 'IMAP / SMTP', icon: 'settings', bg: '#5F6368' },
 }
-const ORDER = ['ifinmail', 'gmail', 'outlook', 'icloud', 'yahoo', 'other']
+const ORDER = ['scopemail', 'gmail', 'outlook', 'icloud', 'yahoo', 'other']
 
 const orderedProviders = computed(() => {
   const list = [...accountsStore.providers]

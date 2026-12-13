@@ -6,7 +6,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-TEST_DIR="/backups/ifinmail_restore_test_$$"
+TEST_DIR="/backups/scopemail_restore_test_$$"
 COMPOSE_FILE="${PROJECT_ROOT}/provisioning/docker/docker-compose.yml"
 ENV_FILE="${PROJECT_ROOT}/provisioning/.env"
 
@@ -29,15 +29,15 @@ notify_failure() {
             -d "{\"text\":\"ScopeMail restore drill FAILED: $msg\"}" "$NOTIFY_URL" || true
     fi
 }
-trap 'notify_failure "see /var/log/ifinmail-restore-test.log"' ERR
+trap 'notify_failure "see /var/log/scopemail-restore-test.log"' ERR
 
-echo "=== ifinmail Restore Test ==="
+echo "=== scopemail Restore Test ==="
 mkdir -p "$TEST_DIR"
 
 # Find latest backup (unencrypted or encrypted)
-LATEST=$(ls -t /backups/ifinmail_backup_*.tar.gz 2>/dev/null | head -1)
+LATEST=$(ls -t /backups/scopemail_backup_*.tar.gz 2>/dev/null | head -1)
 if [ -z "$LATEST" ]; then
-    LATEST=$(ls -t /backups/ifinmail_backup_*.tar.gz.gpg 2>/dev/null | head -1)
+    LATEST=$(ls -t /backups/scopemail_backup_*.tar.gz.gpg 2>/dev/null | head -1)
 fi
 
 if [ -z "$LATEST" ]; then
@@ -82,8 +82,8 @@ fi
 
 # 2. Check PostgreSQL dump validity
 echo -n "  PostgreSQL dump validity: "
-if [ -f "$TEST_DIR/postgresql/ifinmail.dump" ]; then
-    if pg_restore -l "$TEST_DIR/postgresql/ifinmail.dump" > /dev/null 2>&1; then
+if [ -f "$TEST_DIR/postgresql/scopemail.dump" ]; then
+    if pg_restore -l "$TEST_DIR/postgresql/scopemail.dump" > /dev/null 2>&1; then
         echo "PASS"
         PASS=$((PASS+1))
     else
@@ -97,18 +97,18 @@ fi
 
 # 3. Test actual restore to a temporary test database
 echo -n "  Test database restore: "
-if [ -f "$TEST_DIR/postgresql/ifinmail.dump" ] && docker compose -f "$COMPOSE_FILE" exec -T postgres psql -U ifinmail -c "SELECT 1" > /dev/null 2>&1; then
+if [ -f "$TEST_DIR/postgresql/scopemail.dump" ] && docker compose -f "$COMPOSE_FILE" exec -T postgres psql -U scopemail -c "SELECT 1" > /dev/null 2>&1; then
     # Create a temporary test database
     docker compose -f "$COMPOSE_FILE" exec -T postgres \
-        psql -U ifinmail -c "DROP DATABASE IF EXISTS ifinmail_restore_test" > /dev/null 2>&1 || true
+        psql -U scopemail -c "DROP DATABASE IF EXISTS scopemail_restore_test" > /dev/null 2>&1 || true
     if docker compose -f "$COMPOSE_FILE" exec -T postgres \
-        psql -U ifinmail -c "CREATE DATABASE ifinmail_restore_test" > /dev/null 2>&1; then
+        psql -U scopemail -c "CREATE DATABASE scopemail_restore_test" > /dev/null 2>&1; then
         # Restore the dump to the test database
         if docker compose -f "$COMPOSE_FILE" exec -T postgres \
-            pg_restore -U ifinmail -d ifinmail_restore_test "$TEST_DIR/postgresql/ifinmail.dump" > /dev/null 2>&1; then
+            pg_restore -U scopemail -d scopemail_restore_test "$TEST_DIR/postgresql/scopemail.dump" > /dev/null 2>&1; then
             # Verify table count
             TABLE_COUNT=$(docker compose -f "$COMPOSE_FILE" exec -T postgres \
-                psql -U ifinmail -d ifinmail_restore_test -tAc \
+                psql -U scopemail -d scopemail_restore_test -tAc \
                 "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public'" 2>/dev/null || echo "0")
             echo "PASS ($TABLE_COUNT tables restored)"
             PASS=$((PASS+1))
@@ -118,7 +118,7 @@ if [ -f "$TEST_DIR/postgresql/ifinmail.dump" ] && docker compose -f "$COMPOSE_FI
         fi
         # Clean up test database
         docker compose -f "$COMPOSE_FILE" exec -T postgres \
-            psql -U ifinmail -c "DROP DATABASE IF EXISTS ifinmail_restore_test" > /dev/null 2>&1 || true
+            psql -U scopemail -c "DROP DATABASE IF EXISTS scopemail_restore_test" > /dev/null 2>&1 || true
     else
         echo "FAIL (could not create test database)"
         FAIL=$((FAIL+1))
@@ -178,7 +178,7 @@ echo ""
 echo "  Results: $PASS passed, $FAIL failed"
 if [ "$FAIL" -gt 0 ]; then
     echo "=== RESTORE TEST FAILED — INVESTIGATE IMMEDIATELY ==="
-    notify_failure "$FAIL check(s) failed — see /var/log/ifinmail-restore-test.log"
+    notify_failure "$FAIL check(s) failed — see /var/log/scopemail-restore-test.log"
     exit 1
 else
     echo "=== Restore test passed ==="

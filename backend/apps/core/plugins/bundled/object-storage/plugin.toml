@@ -4,7 +4,7 @@ manifest_version = 2
 id = "object-storage"
 name = "Object storage (S3-compatible)"
 version = "1.0.0"
-publisher = "ifinmail"
+publisher = "scopemail"
 category = "operations"
 summary = "Keep uploaded media and encrypted backups in S3-compatible object storage (AWS, R2, B2, Wasabi, Hetzner, Ceph, Garage and more)."
 requires_core = "0.0.40"
@@ -45,7 +45,7 @@ type = "text"
 label = "Folder in the bucket"
 help = "Lets several servers share one bucket. Leave as is unless you have a reason."
 max_length = 200
-default = "ifinmail"
+default = "scopemail"
 
 [[settings]]
 key = "access_key"

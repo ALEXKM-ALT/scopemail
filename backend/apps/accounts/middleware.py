@@ -139,7 +139,9 @@ class ApiResponseHeadersMiddleware:
         if retry_after is not None and response.status_code == 429:
             response['Retry-After'] = str(int(retry_after))  # e.g. a daily cap: until midnight UTC
         if response.status_code == 401:
-            response['WWW-Authenticate'] = 'Basic realm="ifinmail API", Bearer realm="ifinmail API"'
+            response['WWW-Authenticate'] = (
+                'Basic realm="scopemail API", Bearer realm="scopemail API"'
+            )
         return response
 
 

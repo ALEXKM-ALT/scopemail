@@ -32,7 +32,7 @@ from backend.apps.mail.models import Suppression
 logger = logging.getLogger('backend')
 
 CAPABILITY = 'developer.compliance'
-_SALT = 'ifinmail.unsubscribe.v1'
+_SALT = 'scopemail.unsubscribe.v1'
 _GUARD_MIN_MESSAGES = 50
 _HARD_CATEGORIES = {'unknown_recipient'}  # the address does not exist: it never will by retrying
 
@@ -212,7 +212,7 @@ def _check_guard(prefix: str) -> None:
         AuditService.record(
             action='api_key_paused_for_bounces',
             user='compliance',
-            detail=f'ifm_{prefix}: {rate}% of {total} messages bounced',
+            detail=f'spm_{prefix}: {rate}% of {total} messages bounced',
         )
 
 

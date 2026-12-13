@@ -1,6 +1,6 @@
-# ifinmail 0.0.1 — Backend App Architecture
+# scopemail 0.0.1 — Backend App Architecture
 
-**Purpose:** High-level architectural standards and governance for ifinmail applications.  
+**Purpose:** High-level architectural standards and governance for scopemail applications.  
 
 ## 🏗️ Core Architecture
 
@@ -141,10 +141,10 @@ manifest) use `backend.config.site_url` (`origin(request)`, `absolute_url(...)`,
 Scripts get URLs from `data-*` attributes rendered with `{% url %}`. `test_url_contract.py`
 enforces this.
 
-# ifinmail - Frontend Design Guide (Remediation)
+# scopemail - Frontend Design Guide (Remediation)
 - Please refer to [DESIGN.md] for any new design or remediation of existing design when checking against compliance requirements for frontend designs.
-- Agent skills in `.agents/skills/` encode the approved template redesign. Load `ifinmail-design-system` before any UI work, follow `ifinmail-template-builder` when touching `frontend/templates` or `frontend/static`, and finish with `ifinmail-design-audit`. The template-to-board map is in `docs/html_templates.md`.
-- Plugins (manifests, extension points, lifecycle, Marketplace): load `ifinmail-plugins` before changing `backend/apps/core/plugins/`, `backend/apps/mail/services/plugin_points.py`, the Marketplace views or `provisioning/docker/postfix/sync-overrides.sh`.
+- Agent skills in `.agents/skills/` encode the approved template redesign. Load `scopemail-design-system` before any UI work, follow `scopemail-template-builder` when touching `frontend/templates` or `frontend/static`, and finish with `scopemail-design-audit`. The template-to-board map is in `docs/html_templates.md`.
+- Plugins (manifests, extension points, lifecycle, Marketplace): load `scopemail-plugins` before changing `backend/apps/core/plugins/`, `backend/apps/mail/services/plugin_points.py`, the Marketplace views or `provisioning/docker/postfix/sync-overrides.sh`.
 
 
 

@@ -69,7 +69,7 @@
 | C11 | Step-up authentication | Yes | Password re-confirmation, rate limited and audited, for role grants, admin rights, token creation and mailbox deletion. |
 | C12 | Break-glass | Yes | `reset_mfa` management command for a locked-out administrator; requires host access and is audited. |
 | C13 | Login rate limiting | Yes | 10 attempts per 5 minutes per login path; failures are audited. |
-| C14 | API authentication | Yes | Bearer `ifm.<prefix>.<secret>`; SHA-256 hash stored; constant-time comparison; scoped keys; plaintext shown once. |
+| C14 | API authentication | Yes | Bearer `spm.<prefix>.<secret>`; SHA-256 hash stored; constant-time comparison; scoped keys; plaintext shown once. |
 | C15 | API token lifetime | Yes | Maximum 90 days; rotation with an optional overlap of up to 7 days; immediate revoke. |
 | C16 | Mailbox authentication | Yes | Dovecot; TLS required for submission; per-login sender restrictions. |
 | C17 | Least privilege | Partial | Roles and scopes are enforced; there is no per-domain delegation or per-mailbox administrative boundary. |
@@ -146,7 +146,7 @@
 
 | # | Question | Answer | Detail / evidence |
 |---|---|---|---|
-| G1 | Open source | Yes | MIT; public source; upstream `ifinsta/ifinmail` credited. |
+| G1 | Open source | Yes | MIT; public source at `ALEXKM-ALT/scopemail`. |
 | G2 | Build reproducibility | Partial | Hashed dependency lock and container build; no reproducible-build attestation. |
 | G3 | CI/CD | Yes | GitHub Actions: backend tests, audit, type/lint, Compose, gitleaks, shellcheck. Branch protection is **unverified** (repository setting). |
 | G4 | Secrets in CI | Partial | No secrets committed; gitleaks runs. Release/publishing credentials, if any, are repository secrets. |

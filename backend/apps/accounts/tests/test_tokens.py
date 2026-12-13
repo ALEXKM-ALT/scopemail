@@ -30,20 +30,20 @@ def _verified_session(client) -> None:
 
 class TokenFormatTests(MailTablesTestCase):
     def test_round_trip_and_malformed_rejected(self) -> None:
-        self.assertEqual(split_token('ifm.abc123def456.' + 's' * 43), ('abc123def456', 's' * 43))
-        for bad in ('', 'Bearer x', 'ifm.onlyone', 'xxx.a.b', 'ifm..secret', 'ifm.a.'):
+        self.assertEqual(split_token('spm.abc123def456.' + 's' * 43), ('abc123def456', 's' * 43))
+        for bad in ('', 'Bearer x', 'spm.onlyone', 'xxx.a.b', 'spm..secret', 'spm.a.'):
             self.assertIsNone(split_token(bad))
 
     def test_format_helper(self) -> None:
-        self.assertEqual(format_token('prefix', 'secret'), 'ifm.prefix.secret')
+        self.assertEqual(format_token('prefix', 'secret'), 'spm.prefix.secret')
 
 
 class TokenServiceTests(MailTablesTestCase):
     def setUp(self) -> None:
         super().setUp()
         RoleService.ensure_seed()
-        MailUser.objects.create_user('root@ifinmail.test', GOOD, is_staff=True, is_superuser=True)
-        self.user = MailUser.objects.create_user('api@ifinmail.test', GOOD, is_staff=True)
+        MailUser.objects.create_user('root@scopemail.test', GOOD, is_staff=True, is_superuser=True)
+        self.user = MailUser.objects.create_user('api@scopemail.test', GOOD, is_staff=True)
 
     def test_create_verify_rotate_revoke(self) -> None:
         row, plain = TokenService.create(
@@ -54,7 +54,7 @@ class TokenServiceTests(MailTablesTestCase):
         verified = TokenService.verify(plain)
         self.assertIsNotNone(verified)
         assert verified is not None
-        self.assertEqual(verified.user.email, 'api@ifinmail.test')
+        self.assertEqual(verified.user.email, 'api@scopemail.test')
         self.assertIsNotNone(verified.row.last_used_at)
         # Rotation kills the old secret, keeps the prefix.
         _, rotated = TokenService.rotate(self.user, str(row.id))
@@ -102,8 +102,8 @@ class TokenEndpointTests(MailTablesTestCase):
     def setUp(self) -> None:
         super().setUp()
         RoleService.ensure_seed()
-        Domain.objects.create(name='ifinmail.test')
-        self.user = MailUser.objects.create_user('api@ifinmail.test', GOOD, is_staff=True)
+        Domain.objects.create(name='scopemail.test')
+        self.user = MailUser.objects.create_user('api@scopemail.test', GOOD, is_staff=True)
         _, self.plain = TokenService.create(
             self.user, 'reader', ['console.access', 'dns.manage'], expires_in_days=30
         )
@@ -115,7 +115,7 @@ class TokenEndpointTests(MailTablesTestCase):
     def test_anonymous_and_malformed_are_401(self) -> None:
         self.assertEqual(self._get('/api/v1/status', None).status_code, 401)
         self.assertEqual(self._get('/api/v1/status', 'junk').status_code, 401)
-        self.assertEqual(self._get('/api/v1/status', 'ifm.nope.secret').status_code, 401)
+        self.assertEqual(self._get('/api/v1/status', 'spm.nope.secret').status_code, 401)
 
     def test_scoped_calls_succeed_and_cross_scope_is_403(self) -> None:
         response = self._get('/api/v1/status', self.plain)
@@ -128,7 +128,7 @@ class TokenEndpointTests(MailTablesTestCase):
     def test_role_narrowing_shrinks_live_tokens(self) -> None:
         # Token holds dns.manage, but the owner's role loses it mid-flight.
         other = MailUser.objects.create_user(
-            'root@ifinmail.test', GOOD, is_staff=True, is_superuser=True
+            'root@scopemail.test', GOOD, is_staff=True, is_superuser=True
         )
         RoleService.assign(self.user, 'support')
         self.assertEqual(self._get('/api/v1/domains', self.plain).status_code, 403)
@@ -141,7 +141,7 @@ class TokenEndpointTests(MailTablesTestCase):
             set(body[0]),
             {'name', 'verified', 'mx_verified', 'spf_verified', 'dkim_verified', 'dmarc_verified'},
         )
-        self.assertEqual(body[0]['name'], 'ifinmail.test')
+        self.assertEqual(body[0]['name'], 'scopemail.test')
 
     def test_openapi_contract_exists_docs_ui_does_not(self) -> None:
         self.assertEqual(self.client.get('/api/v1/openapi.json').status_code, 200)
@@ -152,9 +152,9 @@ class TokenProfileFlowTests(MailTablesTestCase):
     def setUp(self) -> None:
         super().setUp()
         RoleService.ensure_seed()
-        Domain.objects.create(name='ifinmail.test')
+        Domain.objects.create(name='scopemail.test')
         self.admin = MailUser.objects.create_user(
-            'root@ifinmail.test', GOOD, is_staff=True, is_superuser=True
+            'root@scopemail.test', GOOD, is_staff=True, is_superuser=True
         )
         self.client.force_login(self.admin, backend=MODEL_BACKEND)
         _verified_session(self.client)
@@ -162,7 +162,7 @@ class TokenProfileFlowTests(MailTablesTestCase):
     def _profile(self, local: str):
         from backend.apps.mail.services import MailboxService
 
-        mailbox, _ = MailboxService.create('ifinmail.test', local, GOOD, is_admin=True)
+        mailbox, _ = MailboxService.create('scopemail.test', local, GOOD, is_admin=True)
         return mailbox
 
     def test_create_shows_secret_once_then_lists(self) -> None:
@@ -171,7 +171,7 @@ class TokenProfileFlowTests(MailTablesTestCase):
         response = self.client.post(
             reverse('accounts:mailbox_token_create', kwargs={'mailbox_id': mailbox.id}),
             {
-                'address': 'alice@ifinmail.test',
+                'address': 'alice@scopemail.test',
                 'name': 'monitor',
                 'scopes': ['console.access'],
                 'expires_in_days': '90',
@@ -181,7 +181,7 @@ class TokenProfileFlowTests(MailTablesTestCase):
         self.assertRedirects(response, url, fetch_redirect_response=False)
         html = self.client.get(url).content.decode()
         self.assertIn('id="api-token-value"', html)
-        self.assertIn('ifm.', html)
+        self.assertIn('spm.', html)
         refreshed = self.client.get(url).content.decode()
         self.assertNotIn('id="api-token-value"', refreshed)
         self.assertIn('monitor', refreshed)
@@ -194,7 +194,7 @@ class TokenProfileFlowTests(MailTablesTestCase):
         self.client.post(
             reverse('accounts:mailbox_token_create', kwargs={'mailbox_id': mailbox.id}),
             {
-                'address': 'alice@ifinmail.test',
+                'address': 'alice@scopemail.test',
                 'name': 'monitor',
                 'scopes': ['console.access'],
                 'expires_in_days': '90',
@@ -203,17 +203,17 @@ class TokenProfileFlowTests(MailTablesTestCase):
         )
         from backend.apps.accounts.models import APIToken
 
-        row = APIToken.objects.get(user__email='alice@ifinmail.test')
+        row = APIToken.objects.get(user__email='alice@scopemail.test')
         action_url = reverse('accounts:mailbox_token_action', kwargs={'mailbox_id': mailbox.id})
         self.client.post(
             action_url,
-            {'address': 'alice@ifinmail.test', 'token_id': str(row.id), 'action': 'rotate'},
+            {'address': 'alice@scopemail.test', 'token_id': str(row.id), 'action': 'rotate'},
         )
         html = self.client.get(url).content.decode()
         self.assertIn('id="api-token-value"', html)
         self.client.post(
             action_url,
-            {'address': 'alice@ifinmail.test', 'token_id': str(row.id), 'action': 'revoke'},
+            {'address': 'alice@scopemail.test', 'token_id': str(row.id), 'action': 'revoke'},
             follow=True,
         )
         self.assertFalse(APIToken.objects.filter(pk=row.id).exists())
@@ -223,7 +223,7 @@ class TokenProfileFlowTests(MailTablesTestCase):
     def test_non_staff_profile_cannot_mint_tokens(self) -> None:
         from backend.apps.mail.services import MailboxService
 
-        mailbox, _ = MailboxService.create('ifinmail.test', 'bob', GOOD)
+        mailbox, _ = MailboxService.create('scopemail.test', 'bob', GOOD)
         html = self.client.get(
             reverse('accounts:mailbox_profile', kwargs={'mailbox_id': mailbox.id})
         ).content.decode()
@@ -231,7 +231,7 @@ class TokenProfileFlowTests(MailTablesTestCase):
         response = self.client.post(
             reverse('accounts:mailbox_token_create', kwargs={'mailbox_id': mailbox.id}),
             {
-                'address': 'bob@ifinmail.test',
+                'address': 'bob@scopemail.test',
                 'name': 'x',
                 'scopes': ['console.access'],
                 'expires_in_days': '30',

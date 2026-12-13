@@ -49,7 +49,7 @@ class DashboardViewTests(TransactionTestCase):
     def setUp(self) -> None:
         super().setUp()
         self.user = MailUser.objects.create_user(
-            email='admin@ifinmail.test',
+            email='admin@scopemail.test',
             password='testpass123',
             is_staff=True,
         )
@@ -129,13 +129,13 @@ class LoginViewTests(TransactionTestCase):
 
         SetupState.mark_complete()
         MailUser.objects.create_user(
-            email='admin@ifinmail.test',
+            email='admin@scopemail.test',
             password='testpass123',
             is_staff=True,
         )
         response = self.client.post(
             reverse('accounts:login'),
-            {'email': 'admin@ifinmail.test', 'password': 'testpass123'},
+            {'email': 'admin@scopemail.test', 'password': 'testpass123'},
         )
         # Password done, no second factor yet: enrollment is next.
         self.assertRedirects(response, reverse('accounts:mfa_setup'))
@@ -143,13 +143,13 @@ class LoginViewTests(TransactionTestCase):
     def test_first_admin_login_goes_to_setup_wizard(self) -> None:
         """Until setup is finished the administrator lands in the wizard, not the dashboard."""
         MailUser.objects.create_user(
-            email='admin@ifinmail.test',
+            email='admin@scopemail.test',
             password='testpass123',
             is_staff=True,
         )
         response = self.client.post(
             reverse('accounts:login'),
-            {'email': 'admin@ifinmail.test', 'password': 'testpass123'},
+            {'email': 'admin@scopemail.test', 'password': 'testpass123'},
         )
         self.assertRedirects(
             response, reverse('accounts:setup_wizard'), fetch_redirect_response=False
@@ -158,14 +158,14 @@ class LoginViewTests(TransactionTestCase):
     def test_login_invalid_credentials(self) -> None:
         response = self.client.post(
             reverse('accounts:login'),
-            {'email': 'admin@ifinmail.test', 'password': 'wrong'},
+            {'email': 'admin@scopemail.test', 'password': 'wrong'},
         )
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Invalid email or password')
 
     def test_logout(self) -> None:
         user = MailUser.objects.create_user(
-            email='admin@ifinmail.test',
+            email='admin@scopemail.test',
             password='testpass123',
         )
         self.client.force_login(user)

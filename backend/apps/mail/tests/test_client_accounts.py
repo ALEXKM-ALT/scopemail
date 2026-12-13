@@ -16,7 +16,7 @@ from backend.apps.mail.services import client_providers
 from backend.apps.mail.services.account_vault import PREFIX, decrypt, encrypt
 from backend.apps.mail.services.mailboxes import MailboxService
 
-DOMAIN = 'gateway.ifinmail.test'
+DOMAIN = 'gateway.scopemail.test'
 EMAIL = f'alice@{DOMAIN}'
 PASSWORD_VALUE = 'correct-horse-battery'
 
@@ -86,8 +86,8 @@ class ClientAccountTests(MailTablesTestCase):
         response = self.api('get', '/mail-gateway/providers')
         self.assertEqual(response.status_code, 200)
         rows = {row['id']: row for row in response.json()}
-        self.assertEqual(rows['ifinmail']['label'], 'ScopeMail')
-        self.assertEqual(rows['ifinmail']['imap_host'], 'mail.ifinmail.test')
+        self.assertEqual(rows['scopemail']['label'], 'ScopeMail')
+        self.assertEqual(rows['scopemail']['imap_host'], 'mail.scopemail.test')
         self.assertIn('gmail', rows)
         self.assertIn('outlook', rows)
         self.assertIn('other', rows)

@@ -20,8 +20,8 @@ _APP_DIR = os.environ.get('APP_DIR', '/app')
 
 
 class MonitoringService:
-    CACHE_KEY_LATEST = 'ifinmail:monitor:latest'
-    CACHE_KEY_DNS = 'ifinmail:monitor:dns'
+    CACHE_KEY_LATEST = 'scopemail:monitor:latest'
+    CACHE_KEY_DNS = 'scopemail:monitor:dns'
     CACHE_TIMEOUT = 600
 
     @staticmethod

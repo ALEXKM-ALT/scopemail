@@ -30,12 +30,12 @@ class _Base(MailTablesTestCase):
         RoleService.ensure_seed()
         self.status_dir = os.path.join(self.tmp, 'status')
         os.makedirs(self.status_dir)
-        patcher = patch.dict(os.environ, {'IFINMAIL_STATUS_DIR': self.status_dir})
+        patcher = patch.dict(os.environ, {'SCOPEMAIL_STATUS_DIR': self.status_dir})
         patcher.start()
         self.addCleanup(patcher.stop)
         domain = self.make_domain()
         Mailbox.objects.create(domain=domain, local_part='journal')
-        self.admin = self.login('root@ifinmail.test', superuser=True)
+        self.admin = self.login('root@scopemail.test', superuser=True)
 
     def login(self, email: str, *, superuser: bool = False, role: str | None = None) -> MailUser:
         user = MailUser.objects.create_user(email, GOOD, is_staff=True, is_superuser=superuser)
@@ -113,10 +113,10 @@ class BrowseTests(_Base):
 
 class InstallJourneyTests(_Base):
     def test_install_configure_disable_enable_uninstall(self) -> None:
-        response = self.act('install', setting__archive_address='journal@ifinmail.test')
+        response = self.act('install', setting__archive_address='journal@scopemail.test')
         self.assertContains(response, 'installed and enabled')
         self.assertEqual(PluginInstallation.objects.get().state, InstallationState.ENABLED)
-        self.assertEqual(self.bcc(), 'journal@ifinmail.test')
+        self.assertEqual(self.bcc(), 'journal@scopemail.test')
         self.assertContains(response, 'Save settings')
         self.assertContains(response, 'Disable')
 
@@ -124,7 +124,7 @@ class InstallJourneyTests(_Base):
         self.assertContains(response, 'disabled')
         self.assertEqual(self.bcc(), '')
         response = self.act('enable')
-        self.assertEqual(self.bcc(), 'journal@ifinmail.test')
+        self.assertEqual(self.bcc(), 'journal@scopemail.test')
 
         response = self.act('uninstall')
         self.assertRedirects(response, reverse('accounts:marketplace') + '?tab=installed')
@@ -134,16 +134,16 @@ class InstallJourneyTests(_Base):
 
     def test_bad_settings_show_on_the_field_and_keep_the_input(self) -> None:
         response = self.act(
-            'install', follow=False, setting__archive_address='nobody@ifinmail.test'
+            'install', follow=False, setting__archive_address='nobody@scopemail.test'
         )
         self.assertEqual(response.status_code, 400)
         self.assertContains(response, 'not a mailbox on this server', status_code=400)
-        self.assertContains(response, 'value="nobody@ifinmail.test"', status_code=400)
+        self.assertContains(response, 'value="nobody@scopemail.test"', status_code=400)
         self.assertContains(response, 'aria-invalid="true"', status_code=400)
         self.assertFalse(PluginInstallation.objects.exists())
 
     def test_a_stale_form_is_refused_with_a_reload_hint(self) -> None:
-        self.act('install', setting__archive_address='journal@ifinmail.test')
+        self.act('install', setting__archive_address='journal@scopemail.test')
         old = PluginInstallation.objects.get().revision
         self.act('disable')
         response = self.act('enable', revision=str(old))
@@ -151,8 +151,8 @@ class InstallJourneyTests(_Base):
         self.assertEqual(PluginInstallation.objects.get().state, InstallationState.DISABLED)
 
     def test_a_repeated_post_is_refused_not_repeated(self) -> None:
-        self.act('install', setting__archive_address='journal@ifinmail.test')
-        response = self.act('install', setting__archive_address='journal@ifinmail.test')
+        self.act('install', setting__archive_address='journal@scopemail.test')
+        response = self.act('install', setting__archive_address='journal@scopemail.test')
         self.assertContains(response, 'Cannot install')
         self.assertEqual(PluginInstallation.objects.count(), 1)
 
@@ -163,7 +163,7 @@ class InstallJourneyTests(_Base):
         self.assertNotEqual(self.client.get(url, HTTP_ACCEPT='text/html').status_code, 500)
 
     def test_installed_tab_and_health_report_the_plugin(self) -> None:
-        self.act('install', setting__archive_address='journal@ifinmail.test')
+        self.act('install', setting__archive_address='journal@scopemail.test')
         response = self.client.get(reverse('accounts:marketplace'), {'tab': 'installed'})
         self.assertContains(response, 'Compliance journal')
         self.assertContains(response, 'Enabled')
@@ -182,7 +182,7 @@ class InstallJourneyTests(_Base):
 class PermissionTests(_Base):
     def test_support_role_can_browse_but_not_change_or_review(self) -> None:
         self.client.logout()
-        self.login('support@ifinmail.test', role='support')
+        self.login('support@scopemail.test', role='support')
         page = self.client.get(
             reverse('accounts:marketplace_plugin', kwargs={'plugin_id': JOURNAL})
         )
@@ -191,7 +191,7 @@ class PermissionTests(_Base):
         self.assertContains(page, 'needs the system.manage permission')
         self.assertEqual(
             self.act(
-                'install', follow=False, setting__archive_address='journal@ifinmail.test'
+                'install', follow=False, setting__archive_address='journal@scopemail.test'
             ).status_code,
             403,
         )
@@ -211,7 +211,7 @@ class PermissionTests(_Base):
 class SubmissionFlowTests(_Base):
     def test_submit_review_and_install_a_plugin(self) -> None:
         self.client.logout()
-        dev = self.login('dev@ifinmail.test', role='support')
+        dev = self.login('dev@scopemail.test', role='support')
         response = self.client.post(
             reverse('accounts:marketplace_submit'),
             {'manifest': text(), 'note': 'for audits'},
@@ -230,7 +230,7 @@ class SubmissionFlowTests(_Base):
         self.assertNotContains(page, 'Approve and publish')
         # A reviewer approves; the plugin appears and installs like any other.
         self.client.logout()
-        self.login('reviewer@ifinmail.test', superuser=True)
+        self.login('reviewer@scopemail.test', superuser=True)
         page = self.client.get(
             reverse('accounts:marketplace_submission', kwargs={'submission_id': row.id})
         )
@@ -241,7 +241,7 @@ class SubmissionFlowTests(_Base):
         self.assertContains(response, 'is now in the Marketplace')
         self.assertContains(self.client.get(reverse('accounts:marketplace')), 'Test journal')
         response = self.act(
-            'install', plugin_id='test-journal', setting__archive_address='journal@ifinmail.test'
+            'install', plugin_id='test-journal', setting__archive_address='journal@scopemail.test'
         )
         self.assertContains(response, 'installed and enabled')
 

@@ -36,7 +36,7 @@ class AudienceBase(MarketingBase):
         auth = auth or self.auth
         return self.call(method, path, key=auth['key'], secret=auth['secret'], body=body)
 
-    def audience(self, name: str = 'Newsletter', domain: str = 'ifinmail.test') -> dict:
+    def audience(self, name: str = 'Newsletter', domain: str = 'scopemail.test') -> dict:
         response = self.api('post', LISTS, {'name': name, 'domain': domain})
         self.assertEqual(response.status_code, 201, response.content)
         return response.json()
@@ -55,7 +55,7 @@ class AudienceBase(MarketingBase):
 class CreateAndSeeTests(AudienceBase):
     def test_an_audience_is_created_for_a_domain_the_key_sends_from(self) -> None:
         made = self.audience()
-        self.assertEqual(made['domain'], 'ifinmail.test')
+        self.assertEqual(made['domain'], 'scopemail.test')
         self.assertEqual(
             made['contacts'], {'total': 0, 'reachable': 0, 'opted_out': 0, 'suppressed': 0}
         )
@@ -70,13 +70,13 @@ class CreateAndSeeTests(AudienceBase):
     def test_the_name_is_required(self) -> None:
         for bad in ('', '   ', 'x' * 121):
             with self.subTest(name=bad):
-                response = self.api('post', LISTS, {'name': bad, 'domain': 'ifinmail.test'})
+                response = self.api('post', LISTS, {'name': bad, 'domain': 'scopemail.test'})
                 self.assertEqual(response.status_code, 422)
 
     def test_a_key_sees_only_its_own_audiences_and_a_manager_sees_all(self) -> None:
         mine = self.audience('mine')
         other_auth, _ = self.marketing_key()
-        theirs = self.api('post', LISTS, {'name': 'theirs', 'domain': 'ifinmail.test'}, other_auth)
+        theirs = self.api('post', LISTS, {'name': 'theirs', 'domain': 'scopemail.test'}, other_auth)
         self.assertEqual(theirs.status_code, 201)
         names = [a['name'] for a in self.api('get', LISTS).json()['items']]
         self.assertEqual(names, ['mine'])
@@ -114,7 +114,7 @@ class CreateAndSeeTests(AudienceBase):
         made = self.audience()
         InstallationService.uninstall('marketing', 'a')
         self.assertEqual(
-            self.api('post', LISTS, {'name': 'x', 'domain': 'ifinmail.test'}).status_code, 403
+            self.api('post', LISTS, {'name': 'x', 'domain': 'scopemail.test'}).status_code, 403
         )
         self.assertEqual(self.add(made['id'], {'email': 'a@example.org'}).status_code, 403)
 
@@ -199,10 +199,10 @@ class ReachabilityTests(AudienceBase):
         self.add(
             made['id'], *[{'email': f'{n}@example.org'} for n in ('ok', 'out', 'gone', 'both')]
         )
-        MarketingOptOut.objects.create(domain='ifinmail.test', address='out@example.org')
-        MarketingOptOut.objects.create(domain='ifinmail.test', address='both@example.org')
-        Suppression.objects.create(domain='ifinmail.test', address='gone@example.org')
-        Suppression.objects.create(domain='ifinmail.test', address='both@example.org')
+        MarketingOptOut.objects.create(domain='scopemail.test', address='out@example.org')
+        MarketingOptOut.objects.create(domain='scopemail.test', address='both@example.org')
+        Suppression.objects.create(domain='scopemail.test', address='gone@example.org')
+        Suppression.objects.create(domain='scopemail.test', address='both@example.org')
         return made['id']
 
     def test_each_contact_is_shown_as_reachable_opted_out_or_suppressed(self) -> None:
@@ -245,7 +245,7 @@ class ReachabilityTests(AudienceBase):
         first, second = self.audience('a'), self.audience('b')
         for made in (first, second):
             self.add(made['id'], {'email': 'ana@example.org'})
-        marketing.opt_out('ifinmail.test', 'ana@example.org', MarketingOptOut.ONE_CLICK)
+        marketing.opt_out('scopemail.test', 'ana@example.org', MarketingOptOut.ONE_CLICK)
         for made in (first, second):
             self.assertEqual(self.contacts(made['id'])[0]['status'], 'opted_out')
 
@@ -292,8 +292,8 @@ class CampaignFromAudienceTests(AudienceBase):
             made['id'],
             *[{'email': f'p{i}@example.org', 'merge': {'first_name': f'P{i}'}} for i in range(5)],
         )
-        MarketingOptOut.objects.create(domain='ifinmail.test', address='p0@example.org')
-        Suppression.objects.create(domain='ifinmail.test', address='p1@example.org')
+        MarketingOptOut.objects.create(domain='scopemail.test', address='p0@example.org')
+        Suppression.objects.create(domain='scopemail.test', address='p1@example.org')
         response = self.send(made['id'])
         self.assertEqual(response.status_code, 202, response.content)
         body = response.json()
@@ -417,8 +417,8 @@ class ServiceTests(AudienceBase):
     def test_a_key_without_a_sending_domain_cannot_create_one(self) -> None:
         key = audiences.AudienceKey(prefix='abc', domains=())
         with self.assertRaises(audiences.SendRefused):
-            audiences.create('x', 'ifinmail.test', '', key)
+            audiences.create('x', 'scopemail.test', '', key)
         manager = audiences.AudienceKey(prefix='abc', domains=(), manager=True)
         self.assertEqual(
-            audiences.create('x', 'ifinmail.test', '', manager).domain, 'ifinmail.test'
+            audiences.create('x', 'scopemail.test', '', manager).domain, 'scopemail.test'
         )

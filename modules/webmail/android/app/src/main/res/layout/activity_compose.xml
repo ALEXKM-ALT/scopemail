@@ -5,16 +5,16 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/ifm_bg">
+    android:background="@color/spm_bg">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@color/ifm_surface"
+        android:background="@color/spm_surface"
         app:navigationIcon="@drawable/ic_back"
         app:title="Compose"
-        app:titleTextColor="@color/ifm_text_primary">
+        app:titleTextColor="@color/spm_text_primary">
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -36,7 +36,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:background="@color/ifm_surface"
+            android:background="@color/spm_surface"
             android:padding="16dp">
 
             <LinearLayout style="@style/ComposeFieldRow">
@@ -48,7 +48,7 @@
                     android:layout_weight="1"
                     android:text="alex@domain.com"
                     android:textSize="14sp"
-                    android:textColor="@color/ifm_text_primary"/>
+                    android:textColor="@color/spm_text_primary"/>
                 <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_chevron_right" android:rotation="90"/>
             </LinearLayout>
             <View style="@style/ComposeDivider"/>
@@ -105,7 +105,7 @@
                 android:background="@null"
                 android:gravity="top"
                 android:textSize="14sp"
-                android:textColor="@color/ifm_text_primary"
+                android:textColor="@color/spm_text_primary"
                 android:text="Hi Maureen,\n\nPlease find the project brief attached. Let me know if you have any questions.\n\nRegards,\nAlex"/>
 
             <!-- inflate item_attachment.xml for each attached file -->
@@ -123,7 +123,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:background="@color/ifm_surface"
+        android:background="@color/spm_surface"
         android:padding="12dp"
         android:gravity="center_vertical"
         android:elevation="4dp">

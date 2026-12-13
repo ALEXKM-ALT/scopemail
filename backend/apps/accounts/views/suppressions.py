@@ -87,6 +87,6 @@ def suppressions_action(request: HttpRequest) -> HttpResponse:
     elif action == 'resume':
         prefix = request.POST.get('prefix', '')
         compliance.resume(prefix)
-        AuditService.record(action='api_key_resumed', user=_actor(request), detail=f'ifm_{prefix}')
+        AuditService.record(action='api_key_resumed', user=_actor(request), detail=f'spm_{prefix}')
         messages.success(request, 'The key may send again; its bounce counters start from zero.')
     return redirect('accounts:suppressions')

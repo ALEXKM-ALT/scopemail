@@ -23,7 +23,7 @@ import sys
 import time
 from pathlib import Path
 
-SOURCE = Path(os.environ.get('DIRECTORY_SOURCE', '/var/lib/ifinmail/runtime/directory'))
+SOURCE = Path(os.environ.get('DIRECTORY_SOURCE', '/var/lib/scopemail/runtime/directory'))
 ROOT = Path(os.environ.get('RADICALE_ROOT', '/var/lib/radicale/collections/collection-root'))
 HEARTBEAT = Path(os.environ.get('DIRECTORY_HEARTBEAT', '/tmp/directory-sync.heartbeat'))
 INTERVAL = float(os.environ.get('DIRECTORY_INTERVAL', '5'))

@@ -92,7 +92,7 @@ def _signing_block(certificate: bytes) -> bytes:
 
 def build_apk(
     *,
-    package: str = 'com.ifinmail',
+    package: str = 'com.scopemail',
     version_code: int = 1,
     version_name: str = '1.0.0',
     min_sdk: int = 24,

@@ -11,7 +11,7 @@ fewer than 20 messages is noise, so it is ignored.
 
 import argparse
 
-from ifinmail_client import Client, IfinmailError
+from scopemail_client import Client, ScopemailError
 
 OK, WARNING, CRITICAL = 0, 1, 2
 FAILING = {'err', 'error', 'fail', 'failed'}
@@ -26,7 +26,7 @@ def main() -> int:
 
     try:
         health = api.health_full()
-    except IfinmailError as exc:
+    except ScopemailError as exc:
         # 503 is the server saying "I am unwell" and it still sends the report.
         if exc.status == 503 and isinstance(exc.body, dict) and 'checks' in exc.body:
             health = exc.body

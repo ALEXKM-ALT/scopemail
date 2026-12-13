@@ -56,5 +56,5 @@ resolved only against the signed-in user's mailbox.
 
 ## Branding
 
-User-visible strings say ScopeMail. Internal `ifinmail_*` storage keys, Python packages
-and the Android application id `com.ifinmail.mail` stay unchanged.
+User-visible strings say ScopeMail. Internal `scopemail_*` storage keys, Python packages
+and the Android application id `com.scopemail.mail` stay unchanged.

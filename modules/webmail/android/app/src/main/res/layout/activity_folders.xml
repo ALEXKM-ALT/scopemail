@@ -5,16 +5,16 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/ifm_bg">
+    android:background="@color/spm_bg">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@color/ifm_surface"
+        android:background="@color/spm_surface"
         app:navigationIcon="@drawable/ic_back"
         app:title="Folders"
-        app:titleTextColor="@color/ifm_text_primary"/>
+        app:titleTextColor="@color/spm_text_primary"/>
 
     <!-- rows built from item_folder.xml -->
     <androidx.recyclerview.widget.RecyclerView
@@ -22,7 +22,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@color/ifm_surface"
+        android:background="@color/spm_surface"
         xmlns:tools="http://schemas.android.com/tools"
         tools:listitem="@layout/item_folder"/>
 
@@ -30,10 +30,10 @@
         android:id="@+id/tvCreateFolder"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/ifm_surface"
+        android:background="@color/spm_surface"
         android:padding="16dp"
         android:text="+  Create new folder"
-        android:textColor="@color/ifm_primary"
+        android:textColor="@color/spm_primary"
         android:textSize="15sp"/>
 
 </LinearLayout>

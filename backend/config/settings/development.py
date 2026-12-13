@@ -10,9 +10,9 @@ from backend.config.env import load_dotenv
 load_dotenv(Path(__file__).resolve().parents[3] / '.env')
 
 os.environ.setdefault('DJANGO_SECRET_KEY', 'dev-insecure-key-change-in-production')
-os.environ.setdefault('DB_NAME', 'ifinmail')
-os.environ.setdefault('DB_USER', 'ifinmail')
-os.environ.setdefault('DB_PASSWORD', 'ifinmail')
+os.environ.setdefault('DB_NAME', 'scopemail')
+os.environ.setdefault('DB_USER', 'scopemail')
+os.environ.setdefault('DB_PASSWORD', 'scopemail')
 
 from .base import *
 

@@ -82,7 +82,7 @@ def record_failure(reason: str, key_prefix: str, address: str) -> None:
     except Exception:  # without a cache we cannot throttle; skip rather than flood
         return
     # The key id is only trusted when it exists; an unknown one is attacker-chosen text.
-    who = f'api:ifm_{key_prefix}' if reason != 'unknown_key' else 'api:unknown'
+    who = f'api:spm_{key_prefix}' if reason != 'unknown_key' else 'api:unknown'
     AuditService.record(
         action='api_auth_failed',
         user=who,

@@ -16,10 +16,11 @@ DEFAULT_SECONDARY = '#0f2b5b'
 DEFAULT_ACCENT = '#059669'
 # The product name shown wherever no brand name (and no logo) is configured. Templates only ever
 # read ``brand.name``, which falls back to this; nothing else spells the default out.
-DEFAULT_BRAND_NAME = 'ifinmail'
-# The product wordmark is set in two weights, ``ifin`` bold and ``mail`` regular (DESIGN.md → Logo).
-DEFAULT_NAME_LEAD = 'ifin'
-DEFAULT_NAME_TAIL = 'mail'
+DEFAULT_BRAND_NAME = 'ScopeMail'
+# The product wordmark is set in two weights, ``Scope`` bold and ``Mail`` regular
+# (DESIGN.md → Logo).
+DEFAULT_NAME_LEAD = 'Scope'
+DEFAULT_NAME_TAIL = 'Mail'
 # Shipped with the static files: the wordmark lockup PNG that system emails show when the product
 # has no logo of its own (mail clients do not render SVG).
 DEFAULT_EMAIL_LOGO = 'icons/lockup-email.png'
@@ -168,17 +169,17 @@ class BrandingConfig:
     def uses_default_mark(self) -> bool:
         """True when pages draw the product's own house mark: no logo uploaded and the name is
         still the product's. A renamed brand without a logo shows its name only — the system
-        never puts the ifinmail mark on someone else's brand."""
+        never puts the scopemail mark on someone else's brand."""
         return not self.logo_url and not self.is_custom
 
     @property
     def name_lead(self) -> str:
-        """The bold part of the brand name: ``ifin`` of the product name, else the whole name."""
+        """The bold part of the brand name: ``Scope`` of the product name, else the whole name."""
         return DEFAULT_NAME_LEAD if self.name == DEFAULT_BRAND_NAME else self.name
 
     @property
     def name_tail(self) -> str:
-        """The light part of the brand name (``mail``); empty for any other name."""
+        """The light part of the brand name (``Mail``); empty for any other name."""
         return DEFAULT_NAME_TAIL if self.name == DEFAULT_BRAND_NAME else ''
 
     @property
@@ -207,15 +208,15 @@ class BrandingConfig:
             rgba_hover = self._hex_to_rgba(safe_color, 0.85)
             rgba_tint = self._hex_to_rgba(safe_color, 0.05)
             styles.append(
-                f'--ifinmail-color-primary: {safe_color} !important;\n'
-                f'  --ifinmail-primary: {safe_color} !important;\n'
-                f'  --ifinmail-secondary: {safe_color} !important;\n'
-                f'  --ifinmail-color-primary-hover: {rgba_hover} !important;\n'
-                f'  --ifinmail-focus-ring-color: {rgba_focus} !important;\n'
-                f'  --ifinmail-color-primary-tint: {rgba_tint} !important;\n'
-                f'  --ifinmail-color-primary-subtle: {rgba_tint} !important;\n'
-                f'  --ifinmail-sidebar-active-color: {safe_color} !important;\n'
-                f'  --ifinmail-sidebar-active-bg: {rgba_tint} !important;'
+                f'--scopemail-color-primary: {safe_color} !important;\n'
+                f'  --scopemail-primary: {safe_color} !important;\n'
+                f'  --scopemail-secondary: {safe_color} !important;\n'
+                f'  --scopemail-color-primary-hover: {rgba_hover} !important;\n'
+                f'  --scopemail-focus-ring-color: {rgba_focus} !important;\n'
+                f'  --scopemail-color-primary-tint: {rgba_tint} !important;\n'
+                f'  --scopemail-color-primary-subtle: {rgba_tint} !important;\n'
+                f'  --scopemail-sidebar-active-color: {safe_color} !important;\n'
+                f'  --scopemail-sidebar-active-bg: {rgba_tint} !important;'
             )
 
         # Accent color overrides
@@ -223,10 +224,10 @@ class BrandingConfig:
         if safe_accent != DEFAULT_ACCENT:
             rgba_success_tint = self._hex_to_rgba(safe_accent, 0.1)
             styles.append(
-                f'--ifinmail-success: {safe_accent} !important;\n'
-                f'  --ifinmail-color-success: {safe_accent} !important;\n'
-                f'  --ifinmail-color-success-tint: {rgba_success_tint} !important;\n'
-                f'  --ifinmail-success-container: {rgba_success_tint} !important;'
+                f'--scopemail-success: {safe_accent} !important;\n'
+                f'  --scopemail-color-success: {safe_accent} !important;\n'
+                f'  --scopemail-color-success-tint: {rgba_success_tint} !important;\n'
+                f'  --scopemail-success-container: {rgba_success_tint} !important;'
             )
 
         # Font family overrides
@@ -237,10 +238,10 @@ class BrandingConfig:
         font_parts = []
         if self.body_font and self.body_font != 'Inter':
             if self.body_font == 'system-ui':
-                font_parts.append(f'--ifinmail-font-ui: {_system_stack}')
+                font_parts.append(f'--scopemail-font-ui: {_system_stack}')
             else:
                 font_parts.append(
-                    f'--ifinmail-font-ui: "{self.body_font}", "Inter", '
+                    f'--scopemail-font-ui: "{self.body_font}", "Inter", '
                     f'-apple-system, BlinkMacSystemFont, "Segoe UI", '
                     f'Helvetica, Arial, sans-serif !important;'
                 )
@@ -257,8 +258,8 @@ class BrandingConfig:
         extra_rules = ''
         if self.heading_font and self.heading_font != 'Inter' and self.heading_font != 'system-ui':
             extra_rules = (
-                f'\nh1, h2, h3, h4, h5, h6, .ifinmail-page-title, .ifinmail-panel-title {{\n'
-                f'  font-family: "{self.heading_font}", var(--ifinmail-font-ui) !important;\n'
+                f'\nh1, h2, h3, h4, h5, h6, .scopemail-page-title, .scopemail-panel-title {{\n'
+                f'  font-family: "{self.heading_font}", var(--scopemail-font-ui) !important;\n'
                 f'}}\n'
             )
 

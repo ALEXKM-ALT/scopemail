@@ -7,7 +7,7 @@ RUN npm ci
 COPY modules/webmail ./
 RUN npm run build
 
-# ifinmail API container
+# scopemail API container
 FROM python:3.12-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -33,8 +33,8 @@ COPY provisioning/docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
 RUN useradd -m -u 1000 -s /bin/bash app && \
-    mkdir -p /var/lib/ifinmail/runtime /etc/dkim && \
-    chown -R app:app /app /var/lib/ifinmail /etc/dkim
+    mkdir -p /var/lib/scopemail/runtime /etc/dkim && \
+    chown -R app:app /app /var/lib/scopemail /etc/dkim
 
 EXPOSE 8000
 

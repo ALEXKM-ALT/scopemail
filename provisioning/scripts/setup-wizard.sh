@@ -23,7 +23,7 @@ rand_urlsafe() {
 banner() {
     echo ""
     echo "======================================"
-    echo "  ifinmail — Setup Wizard"
+    echo "  scopemail — Setup Wizard"
     echo "======================================"
     echo ""
 }
@@ -106,8 +106,8 @@ main() {
 
     echo ""
     echo "Backup"
-    read -rp "  GPG key email for backup encryption [ifinmail-backup@$DOMAIN]: " BACKUP_GPG_RECIPIENT
-    BACKUP_GPG_RECIPIENT="${BACKUP_GPG_RECIPIENT:-ifinmail-backup@$DOMAIN}"
+    read -rp "  GPG key email for backup encryption [scopemail-backup@$DOMAIN]: " BACKUP_GPG_RECIPIENT
+    BACKUP_GPG_RECIPIENT="${BACKUP_GPG_RECIPIENT:-scopemail-backup@$DOMAIN}"
 
     echo ""
     echo "---"

@@ -43,13 +43,13 @@ class ConsoleTests(MailTablesTestCase):
 
         cache.clear()
         RoleService.ensure_seed()
-        self.media = Path(tempfile.mkdtemp(prefix='ifinmail-releases-console-'))
+        self.media = Path(tempfile.mkdtemp(prefix='scopemail-releases-console-'))
         override = override_settings(MEDIA_ROOT=self.media)
         override.enable()
         self.addCleanup(override.disable)
         self.addCleanup(shutil.rmtree, self.media, ignore_errors=True)
         self.admin = MailUser.objects.create_user(
-            'root@ifinmail.test', GOOD, is_staff=True, is_superuser=True
+            'root@scopemail.test', GOOD, is_staff=True, is_superuser=True
         )
         sign_in(self.client, self.admin)
 
@@ -83,7 +83,7 @@ class ConsoleTests(MailTablesTestCase):
         self.assertIn('/accounts/login/', response['Location'])
 
     def test_people_without_system_manage_are_refused(self) -> None:
-        helper = MailUser.objects.create_user('help@ifinmail.test', GOOD, is_staff=True)
+        helper = MailUser.objects.create_user('help@scopemail.test', GOOD, is_staff=True)
         RoleService.assign(helper, 'support')
         sign_in(self.client, helper)
         self.assertIn(self.client.get(reverse('releases:console')).status_code, (302, 403))
@@ -97,7 +97,7 @@ class ConsoleTests(MailTablesTestCase):
         self.assertEqual(page.status_code, 200)
         self.assertContains(page, 'App releases')
         self.assertContains(page, 'No builds yet')
-        self.assertContains(page, 'com.ifinmail')
+        self.assertContains(page, 'com.scopemail')
         self.assertContains(page, '/api/v1/releases/android')
 
     # -- publishing ------------------------------------------------------------------------
@@ -106,7 +106,7 @@ class ConsoleTests(MailTablesTestCase):
         self.assertRedirects(response, reverse('releases:console'), fetch_redirect_response=False)
         release = AppRelease.objects.get()
         self.assertEqual(release.version_code, 3)
-        self.assertEqual(release.published_by, 'root@ifinmail.test')
+        self.assertEqual(release.published_by, 'root@scopemail.test')
         page = self.client.get(reverse('releases:console')).content.decode()
         self.assertIn('1.3.0', page)
         self.assertIn(release.sha256, page)

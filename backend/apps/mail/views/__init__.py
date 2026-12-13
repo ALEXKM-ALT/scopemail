@@ -1,4 +1,4 @@
-"""Mail views for ifinmail: client autoconfiguration and the MTA-STS policy.
+"""Mail views for scopemail: client autoconfiguration and the MTA-STS policy.
 
 These endpoints are reached on per-domain hostnames (``autoconfig.<domain>``,
 ``autodiscover.<domain>``, ``mta-sts.<domain>``). nginx forwards them to the

@@ -26,7 +26,7 @@ class MarketingExampleTests(ExampleBase):
             'newsletter',
             ['marketing.send'],
             expires_in_days=30,
-            allowed_senders=['news@ifinmail.test'],
+            allowed_senders=['news@scopemail.test'],
         )
         self.marketer = self.module.Client(
             'http://testserver',
@@ -47,7 +47,7 @@ class MarketingExampleTests(ExampleBase):
 
     def test_the_client_creates_lists_and_controls_a_campaign(self) -> None:
         made = self.marketer.create_campaign(
-            'news@ifinmail.test',
+            'news@scopemail.test',
             'Hi {{first_name|friend}}',
             [
                 {'email': 'ana@example.org', 'merge': {'first_name': 'Ana'}},
@@ -58,7 +58,7 @@ class MarketingExampleTests(ExampleBase):
         )
         self.assertEqual((made['status'], made['queued'], made['skipped']), ('sending', 2, {}))
         again = self.marketer.create_campaign(  # a retry of the same call must not create another
-            'news@ifinmail.test',
+            'news@scopemail.test',
             'Hi',
             [{'email': 'x@example.org'}],
             text='Hello',
@@ -67,7 +67,7 @@ class MarketingExampleTests(ExampleBase):
         self.assertEqual(
             again['id'],
             self.marketer.create_campaign(
-                'news@ifinmail.test',
+                'news@scopemail.test',
                 'Hi',
                 [{'email': 'x@example.org'}],
                 text='Hello',
@@ -90,14 +90,14 @@ class MarketingExampleTests(ExampleBase):
         )
 
     def test_opt_outs_from_your_own_application(self) -> None:
-        added = self.marketer.opt_out('Ana@Example.org', 'ifinmail.test')
+        added = self.marketer.opt_out('Ana@Example.org', 'scopemail.test')
         self.assertEqual(added['address'], 'ana@example.org')
         self.assertEqual([o['address'] for o in self.marketer.opt_outs()], ['ana@example.org'])
-        with self.assertRaises(self.module.IfinmailError) as caught:
-            self.marketer.opt_out('ana@example.org', 'ifinmail.test')
+        with self.assertRaises(self.module.ScopemailError) as caught:
+            self.marketer.opt_out('ana@example.org', 'scopemail.test')
         self.assertEqual(caught.exception.status, 409)
         made = self.marketer.create_campaign(
-            'news@ifinmail.test',
+            'news@scopemail.test',
             'Hi',
             [{'email': 'ana@example.org'}, {'email': 'bob@example.org'}],
             text='x',
@@ -111,7 +111,7 @@ class MarketingExampleTests(ExampleBase):
             'email,first_name\nana@example.org,Ana\nbob@example.org,\nana@example.org,Dup\n'
         )
         code, out, err = self.run_script(
-            '11_marketing_campaign', 'send', 'news@ifinmail.test', 'Hi {{first_name|friend}}',
+            '11_marketing_campaign', 'send', 'news@scopemail.test', 'Hi {{first_name|friend}}',
             body, people, '--name', 'spring', client=self.marketer,
         )  # fmt: skip
         self.assertEqual(code, 0, err)
@@ -142,11 +142,11 @@ class MarketingExampleTests(ExampleBase):
 
     def test_the_script_explains_what_went_wrong(self) -> None:
         people, body = self.files('email\nana@example.org\n')
-        no_scope = self.sender(['news@ifinmail.test'])
+        no_scope = self.sender(['news@scopemail.test'])
         code, _, err = self.run_script(
             '11_marketing_campaign',
             'send',
-            'news@ifinmail.test',
+            'news@scopemail.test',
             'Hi',
             body,
             people,
@@ -157,7 +157,7 @@ class MarketingExampleTests(ExampleBase):
         code, _, err = self.run_script(
             '11_marketing_campaign',
             'send',
-            'other@ifinmail.test',
+            'other@scopemail.test',
             'Hi',
             body,
             people,
@@ -168,7 +168,7 @@ class MarketingExampleTests(ExampleBase):
         code, _, err = self.run_script(
             '11_marketing_campaign',
             'send',
-            'news@ifinmail.test',
+            'news@scopemail.test',
             'Hi',
             body2,
             bad,
@@ -178,7 +178,7 @@ class MarketingExampleTests(ExampleBase):
         self.assertIn('"email" column', err)
 
     def test_the_client_keeps_an_audience_and_sends_a_campaign_to_it(self) -> None:
-        made = self.marketer.create_audience('Newsletter', 'ifinmail.test', 'everyone')
+        made = self.marketer.create_audience('Newsletter', 'scopemail.test', 'everyone')
         done = self.marketer.add_contacts(
             made['id'],
             [{'email': f'p{i}@example.org', 'merge': {'first_name': f'P{i}'}} for i in range(7)],
@@ -189,7 +189,7 @@ class MarketingExampleTests(ExampleBase):
         )
         self.assertEqual(self.marketer.audience(made['id'])['contacts']['total'], 7)
         self.assertEqual([a['id'] for a in self.marketer.audiences()], [made['id']])
-        self.marketer.opt_out('p0@example.org', 'ifinmail.test')
+        self.marketer.opt_out('p0@example.org', 'scopemail.test')
         self.assertEqual(
             [c['email'] for c in self.marketer.contacts(made['id'], status='opted_out')],
             ['p0@example.org'],
@@ -198,7 +198,7 @@ class MarketingExampleTests(ExampleBase):
             self.marketer.update_audience(made['id'], name='Renamed')['name'], 'Renamed'
         )
         sent = self.marketer.create_campaign(
-            'news@ifinmail.test', 'Hi {{first_name}}', audience=made['id'], text='Hello'
+            'news@scopemail.test', 'Hi {{first_name}}', audience=made['id'], text='Hello'
         )
         self.assertEqual((sent['queued'], sent['skipped']), (6, {'opted_out': 1}))
         self.marketer.remove_contact(made['id'], 'p1@example.org')
@@ -212,7 +212,7 @@ class MarketingExampleTests(ExampleBase):
             'email,first_name\nana@example.org,Ana\nbob@example.org,\nnope,x\n'
         )
         code, out, err = self.run_script(
-            '12_audiences', 'new', 'Newsletter', 'ifinmail.test', client=self.marketer
+            '12_audiences', 'new', 'Newsletter', 'scopemail.test', client=self.marketer
         )
         self.assertEqual(code, 0, err)
         audience_id = out.split()[1]
@@ -227,7 +227,7 @@ class MarketingExampleTests(ExampleBase):
         code, out, _ = self.run_script('12_audiences', 'show', audience_id, client=self.marketer)
         self.assertIn('2 people: 2 reachable, 0 opted out, 0 suppressed', out)
         code, out, err = self.run_script(
-            '11_marketing_campaign', 'send', 'news@ifinmail.test', 'Hi {{first_name|friend}}',
+            '11_marketing_campaign', 'send', 'news@scopemail.test', 'Hi {{first_name|friend}}',
             body, '--audience', audience_id, client=self.marketer,
         )  # fmt: skip
         self.assertEqual(code, 0, err)
@@ -251,7 +251,7 @@ class MarketingExampleTests(ExampleBase):
         for extra in ((), (people, '--audience', 'x')):
             with self.subTest(extra=extra):
                 code, _, err = self.run_script(
-                    '11_marketing_campaign', 'send', 'news@ifinmail.test', 'Hi', body, *extra,
+                    '11_marketing_campaign', 'send', 'news@scopemail.test', 'Hi', body, *extra,
                     client=self.marketer,
                 )  # fmt: skip
                 self.assertNotEqual(code, 0)
@@ -268,7 +268,7 @@ class MarketingExampleTests(ExampleBase):
         updated = self.marketer.update_template(made['id'], text='Hello {{first_name|friend}}')
         self.assertEqual(updated['text'], 'Hello {{first_name|friend}}')
         sent = self.marketer.create_campaign(
-            'news@ifinmail.test', None, [{'email': 'ana@example.org'}], template=made['id']
+            'news@scopemail.test', None, [{'email': 'ana@example.org'}], template=made['id']
         )
         self.assertEqual(sent['queued'], 1)
         self.assertEqual(self.marketer.campaign(sent['id'])['template'], made['id'])
@@ -284,7 +284,7 @@ class MarketingExampleTests(ExampleBase):
 
         when = (timezone.now() + timedelta(days=2)).isoformat()
         made = self.marketer.create_campaign(
-            'news@ifinmail.test',
+            'news@scopemail.test',
             'Hi',
             [{'email': 'ana@example.org'}],
             html='<a href="https://shop.example.com/">shop</a>',
@@ -338,7 +338,7 @@ class MarketingExampleTests(ExampleBase):
         self.assertIn('Changed', out)
         when = (timezone.now() + timedelta(days=1)).isoformat()
         code, out, err = self.run_script(
-            '11_marketing_campaign', 'from-template', 'news@ifinmail.test', template_id, people,
+            '11_marketing_campaign', 'from-template', 'news@scopemail.test', template_id, people,
             '--send-at', when, '--no-opens', client=self.marketer,
         )  # fmt: skip
         self.assertEqual(code, 0, err)

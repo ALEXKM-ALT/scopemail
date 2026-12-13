@@ -265,7 +265,7 @@ msgid "White-labeling"
 msgstr ""
 
 #: frontend/templates/admin/branding_identity.html:67
-msgid "Hide all ifinmail references"
+msgid "Hide all scopemail references"
 msgstr ""
 
 #: frontend/templates/admin/branding_identity.html:71
@@ -1013,7 +1013,7 @@ msgid "Admin navigation"
 msgstr ""
 
 #: frontend/templates/includes/sidebar.html:14
-msgid "ifinmail Admin"
+msgid "scopemail Admin"
 msgstr ""
 
 #: frontend/templates/includes/sidebar.html:25

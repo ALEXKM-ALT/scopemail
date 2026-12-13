@@ -8,7 +8,7 @@ import { Capacitor } from '@capacitor/core'
 
 const isNative = Capacitor.isNativePlatform()
 
-const PREFIX = 'ifm_session_'
+const PREFIX = 'spm_session_'
 const cache = { token: null, user: null, refresh: null }
 let initialized = false
 
@@ -157,7 +157,7 @@ export async function refreshAuth() {
   return response
 }
 
-const AUTH_EVENT = 'ifinmail:auth'
+const AUTH_EVENT = 'scopemail:auth'
 function dispatchAuthEvent(type, detail = {}) {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(AUTH_EVENT, { detail: { type, ...detail } }))

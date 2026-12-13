@@ -1,7 +1,7 @@
 """Reading a mailbox from inside the server, over IMAP, as Dovecot's master user.
 
 The console never opens Dovecot's files (they belong to Dovecot and are private to it). It logs
-in to Dovecot on the Docker network as ``<mailbox>*ifinmail-console`` with
+in to Dovecot on the Docker network as ``<mailbox>*scopemail-console`` with
 ``DOVECOT_MASTER_PASSWORD``; Dovecot accepts that login only from private networks and only for
 mailboxes that exist. Messages are fetched with ``BODY.PEEK`` so reading never marks them read.
 
@@ -25,7 +25,7 @@ from email.message import EmailMessage
 from email.policy import default as default_policy
 from email.utils import getaddresses, parsedate_to_datetime
 
-MASTER_USER = 'ifinmail-console'
+MASTER_USER = 'scopemail-console'
 DEFAULT_HOST = 'dovecot'
 PORT = 993
 TIMEOUT_SECONDS = 15
@@ -142,7 +142,7 @@ def session(
         raise ReaderError(
             'Mail cannot be read: DOVECOT_MASTER_PASSWORD is not set (run make update to add it).'
         )
-    host = os.environ.get('IFINMAIL_IMAP_HOST', DEFAULT_HOST)
+    host = os.environ.get('SCOPEMAIL_IMAP_HOST', DEFAULT_HOST)
     try:
         imap = imaplib.IMAP4_SSL(host, PORT, ssl_context=_context(), timeout=TIMEOUT_SECONDS)
     except (OSError, imaplib.IMAP4.error) as exc:

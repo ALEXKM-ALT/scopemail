@@ -33,7 +33,7 @@ def _report() -> sh.HealthReport:
                 sh.ERROR,
                 '192.0.2.10 points back to nothing.',
                 'Set it at your VPS provider.',
-                [('Reverse DNS name', 'mail.ifinmail.test')],
+                [('Reverse DNS name', 'mail.scopemail.test')],
             ),
             sh.HealthCheck(
                 'backups', sh.GROUP_SERVER, 'Backups', sh.WAITING, 'First backup tonight.'
@@ -51,7 +51,7 @@ class SystemHealthPageTests(MailTablesTestCase):
         from backend.apps.accounts.services.setup_state import SetupState
 
         SetupState.mark_complete()
-        admin = MailUser.objects.create_superuser('admin@ifinmail.test', GOOD)
+        admin = MailUser.objects.create_superuser('admin@scopemail.test', GOOD)
         self.client.force_login(admin)
         session = self.client.session
         session['mfa_verified_at'] = timezone.now().isoformat()
@@ -62,19 +62,19 @@ class SystemHealthPageTests(MailTablesTestCase):
             response = self.client.get(reverse('accounts:system_health'))
         self.assertContains(response, 'Reverse DNS (PTR)')
         self.assertContains(response, 'Set it at your VPS provider.')
-        self.assertContains(response, 'mail.ifinmail.test')
+        self.assertContains(response, 'mail.scopemail.test')
         self.assertContains(response, 'First backup tonight.')
         self.assertContains(response, '1 check passes')
 
     def test_sidebar_shows_the_cached_issue_count_without_running_checks(self) -> None:
         with patch.object(sh, '_collect', side_effect=AssertionError('must not run')):
             page = self.client.get(reverse('accounts:dashboard'))
-        self.assertNotContains(page, 'ifinmail-nav-count')
+        self.assertNotContains(page, 'scopemail-nav-count')
         self.assertContains(page, reverse('accounts:system_health'))
         cache.set(sh.CACHE_KEY, _report(), 60)
         with patch.object(sh, '_collect', side_effect=AssertionError('must not run')):
             page = self.client.get(reverse('accounts:dashboard'))
-        self.assertContains(page, '<b class="ifinmail-nav-count"')
+        self.assertContains(page, '<b class="scopemail-nav-count"')
 
     def test_recheck_bypasses_the_cache(self) -> None:
         cache.set(sh.CACHE_KEY, _report(), 60)
@@ -138,22 +138,22 @@ class RoleAddressTests(MailTablesTestCase):
         from backend.apps.mail.models import Alias
         from backend.apps.mail.services import MailboxService
 
-        domain = self.make_domain('ifinmail.test')
-        MailboxService.create('ifinmail.test', 'douglas', GOOD)
+        domain = self.make_domain('scopemail.test')
+        MailboxService.create('scopemail.test', 'douglas', GOOD)
         for role in ('postmaster', 'abuse'):
             Alias.objects.create(
-                domain=domain, source=f'{role}@ifinmail.test', destination='admin@ifinmail.test'
+                domain=domain, source=f'{role}@scopemail.test', destination='admin@scopemail.test'
             )
-        row = sh._role_addresses('ifinmail.test', 'ifinmail.test')
+        row = sh._role_addresses('scopemail.test', 'scopemail.test')
         self.assertEqual(row.state, sh.WARNING)
         self.assertIn('no mailbox', row.summary)
-        Alias.objects.filter(source='postmaster@ifinmail.test').update(
-            destination='douglas@ifinmail.test'
+        Alias.objects.filter(source='postmaster@scopemail.test').update(
+            destination='douglas@scopemail.test'
         )
-        Alias.objects.filter(source='abuse@ifinmail.test').update(
-            destination='douglas@ifinmail.test'
+        Alias.objects.filter(source='abuse@scopemail.test').update(
+            destination='douglas@scopemail.test'
         )
-        self.assertEqual(sh._role_addresses('ifinmail.test', 'ifinmail.test').state, sh.OK)
+        self.assertEqual(sh._role_addresses('scopemail.test', 'scopemail.test').state, sh.OK)
 
 
 @override_settings(CACHES=LOCMEM)
@@ -166,7 +166,7 @@ class HealthPageTests(MailTablesTestCase):
 
         SetupState.mark_complete()
 
-        self.admin = MailUser.objects.create_superuser('admin@ifinmail.test', GOOD)
+        self.admin = MailUser.objects.create_superuser('admin@scopemail.test', GOOD)
         self.client.force_login(self.admin)
         session = self.client.session
         session['mfa_verified_at'] = timezone.now().isoformat()
@@ -195,7 +195,7 @@ class HealthPageTests(MailTablesTestCase):
         )
         self.assertContains(page, '1 thing needs fixing before mail is reliable.')
         self.assertContains(page, 'Start with: <strong>Reverse DNS (PTR)</strong>')
-        self.assertContains(page, 'ifinmail-hbanner--danger')
+        self.assertContains(page, 'scopemail-hbanner--danger')
         self.assertContains(page, '#check-server-identity-ptr')
         self.assertContains(page, 'How to fix')
         self.assertContains(page, 'Ask VPS')
@@ -210,7 +210,7 @@ class HealthPageTests(MailTablesTestCase):
             with self.subTest(tone=tone):
                 page = self.get(self.report(*[self.check('k', 'Server', 'T', s) for s in states]))
                 self.assertContains(page, words)
-                self.assertContains(page, f'ifinmail-hbanner--{tone}')
+                self.assertContains(page, f'scopemail-hbanner--{tone}')
 
     def test_groups_filter_the_checks_and_count_what_needs_attention(self) -> None:
         report = self.report(
@@ -258,6 +258,6 @@ class HealthPageTests(MailTablesTestCase):
     def test_passing_checks_are_compact_and_collapsed(self) -> None:
         page = self.get(self.report(self.check('d', 'Server', 'Disk space', 'ok', '62% free')))
         self.assertContains(page, '1 check passes')
-        self.assertContains(page, 'ifinmail-hc--compact')
+        self.assertContains(page, 'scopemail-hc--compact')
         self.assertContains(page, '62% free')
         self.assertContains(page, 'Nothing to do here.')

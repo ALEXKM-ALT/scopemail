@@ -1,7 +1,7 @@
 """Plugin types: states, operations, the transition table and errors.
 
 The tables here are the single source of truth for both state machines; services consult them and
-never encode transitions inline. See .agents/skills/ifinmail-plugins/references/state-machines.md.
+never encode transitions inline. See .agents/skills/scopemail-plugins/references/state-machines.md.
 """
 
 from __future__ import annotations

@@ -42,7 +42,7 @@ class AssistantBase(MailTablesTestCase):
         )
         health.start()
         self.addCleanup(health.stop)
-        self.admin = self.login('root@ifinmail.test', superuser=True)
+        self.admin = self.login('root@scopemail.test', superuser=True)
 
     def login(self, email: str, *, superuser: bool = False, role: str | None = None) -> MailUser:
         user = MailUser.objects.create_user(email, GOOD, is_staff=True, is_superuser=superuser)
@@ -64,7 +64,7 @@ class AssistantBase(MailTablesTestCase):
 
 class AssistantPageTests(AssistantBase):
     def test_only_managers_can_use_it(self) -> None:
-        self.login('support@ifinmail.test', role='support')
+        self.login('support@scopemail.test', role='support')
         self.assertEqual(self.client.get(reverse('accounts:assistant')).status_code, 403)
         page = self.client.get(reverse('accounts:marketplace'))
         self.assertNotContains(page, reverse('accounts:assistant'))
@@ -115,12 +115,12 @@ class AssistantPageTests(AssistantBase):
         )
         page = self.client.get(url)
         self.assertContains(page, 'data-assistant-poll=')
-        self.assertContains(page, 'ifinmail-assistant.js')
+        self.assertContains(page, 'scopemail-assistant.js')
         AssistantConversation.objects.filter(pk=conversation.pk).update(
             status=ConversationStatus.FAILED, error='example.test: the API key was refused.'
         )
         self.assertContains(self.client.get(url), 'the API key was refused')
-        other = self.login('other@ifinmail.test', superuser=True)
+        other = self.login('other@scopemail.test', superuser=True)
         self.assertEqual(self.client.get(url).status_code, 404)
         self.assertTrue(other.is_superuser)
 
@@ -208,7 +208,7 @@ class AssistantPageTests(AssistantBase):
             reverse('accounts:assistant_ask'), {'question': 'Summarise'}, follow=True
         )
         for expected in (
-            '<h4 class="ifinmail-md-h">Findings</h4>',
+            '<h4 class="scopemail-md-h">Findings</h4>',
             '<strong>No PTR</strong>',
             '<code>203.0.113.5</code>',
             '<a href="https://dmarc.org"',
@@ -229,7 +229,7 @@ class AssistantPageTests(AssistantBase):
         conversation = AssistantConversation.objects.get()
         url = reverse('accounts:assistant_delete', kwargs={'conversation_id': conversation.pk})
         # Someone else cannot delete it; a running one cannot be deleted.
-        other = self.login('other@ifinmail.test', superuser=True)
+        other = self.login('other@scopemail.test', superuser=True)
         self.client.post(url)
         self.assertEqual(AssistantConversation.objects.count(), 1)
         self.client.force_login(self.admin, backend='django.contrib.auth.backends.ModelBackend')
@@ -266,11 +266,11 @@ class AssistantPageTests(AssistantBase):
         self.connect()
         empty = self.client.get(reverse('accounts:assistant')).content.decode()
         # Greeting, composer and suggestions share one empty-state container.
-        self.assertIn('ifinmail-assistant-chat--empty', empty)
+        self.assertIn('scopemail-assistant-chat--empty', empty)
         self.assertIn('data-assistant-composer', empty)
         self.assertEqual(empty.count('data-assistant-ask'), 1 + 8)  # composer + 8 suggestions
         self.assertIn('data-assistant-scroll', empty)
-        self.assertNotIn('ifinmail-assistant-chat--empty', self._with_conversation())
+        self.assertNotIn('scopemail-assistant-chat--empty', self._with_conversation())
 
     def _with_conversation(self) -> str:
         self.fake.push(answer('ok'))
@@ -382,7 +382,7 @@ class AssistantApiKnowledgeTests(AssistantBase):
         self.assertNotIn('works from any address', ' '.join(by_name['Monitor']['notes']))
         self.assertIn('expires in', ' '.join(by_name['Monitor']['notes']))
         self.assertIn('never used', ' '.join(by_name['Forgotten']['notes']))
-        self.assertIn(f'ifm_{broad.prefix}', text)
+        self.assertIn(f'spm_{broad.prefix}', text)
         self.assertNotIn(broad_token.split('.', 2)[2], text)
         self.assertNotIn(broad.token_hash, text)
         self.assertEqual(by_name['Monitor']['only_from_networks'], ['203.0.113.0/24'])
@@ -390,12 +390,12 @@ class AssistantApiKnowledgeTests(AssistantBase):
     def test_keys_report_failed_sign_ins_and_changes_made_with_keys(self) -> None:
         AuditService.record(
             action='api_auth_failed',
-            user='api:ifm_abcdefghijkl',
+            user='api:spm_abcdefghijkl',
             detail='bad_secret from 198.51.100.7',
             severity='warning',
         )
         AuditService.record(
-            action='api_mailbox_created', user='api:ifm_abcdefghijkl (a@b.test)', detail='x@b.test'
+            action='api_mailbox_created', user='api:spm_abcdefghijkl (a@b.test)', detail='x@b.test'
         )
         report = self.run_tool('api_keys')
         self.assertEqual(report['failed_sign_ins_last_24h'], 1)
@@ -407,12 +407,12 @@ class AssistantApiKnowledgeTests(AssistantBase):
     def test_redaction_masks_api_secrets_wherever_they_appear(self) -> None:
         from backend.apps.core.assistant.services.redaction import redact
 
-        secret = 'ifs_' + 'A1b2C3d4' * 5
-        bearer = 'ifm.abcdefghijkl.' + secret
-        text = redact({'note': f'use {secret} or {bearer}', 'fine': 'ifm_abcdefghijkl'})
+        secret = 'sps_' + 'A1b2C3d4' * 5
+        bearer = 'spm.abcdefghijkl.' + secret
+        text = redact({'note': f'use {secret} or {bearer}', 'fine': 'spm_abcdefghijkl'})
         self.assertNotIn(secret, text)
-        self.assertNotIn('abcdefghijkl.ifs_', text)
-        self.assertIn('ifm_abcdefghijkl', text)  # the key id is public and stays
+        self.assertNotIn('abcdefghijkl.sps_', text)
+        self.assertIn('spm_abcdefghijkl', text)  # the key id is public and stays
 
     def test_an_api_question_is_answered_through_the_tools_end_to_end(self) -> None:
         self.connect()

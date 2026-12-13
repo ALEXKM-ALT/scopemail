@@ -1,4 +1,4 @@
-# ifinmail Enterprise Readiness Plan — Status and Roadmap
+# scopemail Enterprise Readiness Plan — Status and Roadmap
 
 **Status:** Revision 3, 2026-10-12 · **Assessed:** branch `remediation/enterprise-phase-1` (not yet released; v0.0.1 is the last release)
 **Rating:** **3.5/5** on the branch (2.6/5 on v0.0.1, stated as 2.2/5 on 2026-10-11) · **Target:** 4.5/5 (4.0 self-assessed; the last half point needs outside parties, see §3)
@@ -192,7 +192,7 @@ reject each before release.
 | D5 | No automated update bot; weekly audit instead | Approve | Maintainer reads one CI result a week |
 | D6 | Send limits 100/hour per login, 40/hour per login and recipient domain | Review | A bulk sender needs a higher limit before launch |
 | D7 | Password re-confirmation for role grants, admin rights, token creation, mailbox deletion | Approve | One extra field on four forms |
-| D8 | Existing install `/root/ifinmail`: apply `MFA_ENFORCEMENT=required`, configure off-site target, export key | Do after release | Needs a target host and a safe place for the key |
+| D8 | Existing install `/root/scopemail`: apply `MFA_ENFORCEMENT=required`, configure off-site target, export key | Do after release | Needs a target host and a safe place for the key |
 
 ---
 

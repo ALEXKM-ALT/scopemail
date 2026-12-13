@@ -14,21 +14,21 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:background="@color/ifm_bg">
+        android:background="@color/spm_bg">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/ifm_surface"
+            android:background="@color/spm_surface"
             app:navigationIcon="@drawable/ic_menu"
             app:title="Inbox"
-            app:titleTextColor="@color/ifm_text_primary"/>
+            app:titleTextColor="@color/spm_text_primary"/>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/ifm_surface"
+            android:background="@color/spm_surface"
             android:orientation="horizontal"
             android:paddingHorizontal="16dp"
             android:paddingVertical="8dp"
@@ -56,7 +56,7 @@
         <com.google.android.material.chip.ChipGroup
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/ifm_surface"
+            android:background="@color/spm_surface"
             android:paddingHorizontal="12dp"
             android:paddingBottom="8dp"
             app:singleSelection="true"
@@ -82,7 +82,7 @@
                 style="@style/Widget.MaterialComponents.Chip.Choice"/>
         </com.google.android.material.chip.ChipGroup>
 
-        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/ifm_divider"/>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/spm_divider"/>
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -93,7 +93,7 @@
                 android:id="@+id/rvEmails"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@color/ifm_surface"
+                android:background="@color/spm_surface"
                 tools:listitem="@layout/item_email"
                 xmlns:tools="http://schemas.android.com/tools"/>
 
@@ -104,7 +104,7 @@
                 android:layout_gravity="bottom|end"
                 android:layout_margin="20dp"
                 android:src="@drawable/ic_edit_fab"
-                app:backgroundTint="@color/ifm_primary"
+                app:backgroundTint="@color/spm_primary"
                 app:tint="#FFFFFF"/>
         </FrameLayout>
 
@@ -116,7 +116,7 @@
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:background="@color/ifm_surface"
+        android:background="@color/spm_surface"
         app:headerLayout="@layout/nav_header"
         app:menu="@menu/drawer_menu"/>
 

@@ -36,7 +36,7 @@ if [ -L /etc/postfix/certs ]; then rm -f /etc/postfix/certs; fi
 # lookup failure". The container already isolates Postfix.
 postconf -F '*/*/chroot = n'
 
-# The internal relay (master.cf, port 10025) accepts mail only from the ifinmail Docker
+# The internal relay (master.cf, port 10025) accepts mail only from the scopemail Docker
 # network, whose subnet Docker picks. No route found = the main.cf default (localhost only).
 internal_net="$(ip -4 route show scope link 2>/dev/null | awk '$1 ~ /\// {print $1; exit}')"
 if [ -n "$internal_net" ]; then
@@ -49,12 +49,12 @@ postconf -Me 'postlog/unix-dgram=postlog unix-dgram n - n - 1 postlogd'
 # The log is a file on a volume the console reads (the threat digest counts failed sign-ins and
 # relay attempts); tail forwards it to the container output so docker logs shows the same lines.
 # Without the volume Postfix logs straight to the container output as before.
-MAIL_LOG=/var/log/ifinmail/postfix.log
+MAIL_LOG=/var/log/scopemail/postfix.log
 if mkdir -p "$(dirname "$MAIL_LOG")" 2>/dev/null && touch "$MAIL_LOG" 2>/dev/null; then
     chmod 0644 "$MAIL_LOG"
     postconf -e "maillog_file=$MAIL_LOG"
     tail -n 0 -F "$MAIL_LOG" &
-    /usr/local/bin/ifinmail-log-rotate "$MAIL_LOG" &
+    /usr/local/bin/scopemail-log-rotate "$MAIL_LOG" &
 else
     postconf -e maillog_file=/dev/stdout
 fi
@@ -89,8 +89,8 @@ for i in $(seq 1 30); do
 done
 
 # Apply outbound settings published by the console (relay, proxy, hop limit).
-if [ -x /usr/local/bin/ifinmail-postfix-sync ]; then
-    /usr/local/bin/ifinmail-postfix-sync &
+if [ -x /usr/local/bin/scopemail-postfix-sync ]; then
+    /usr/local/bin/scopemail-postfix-sync &
 fi
 
 exec "$@"

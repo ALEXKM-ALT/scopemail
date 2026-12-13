@@ -24,10 +24,10 @@ class SiteSessionBase(MailTablesTestCase):
         super().setUp()
         RoleService.ensure_seed()
         self.admin = MailUser.objects.create_user(
-            'root@ifinmail.test', GOOD, is_staff=True, is_superuser=True, full_name='Rhoda Admin'
+            'root@scopemail.test', GOOD, is_staff=True, is_superuser=True, full_name='Rhoda Admin'
         )
         self.mailbox = MailUser.objects.create_user(
-            'bob@ifinmail.test', GOOD, full_name='Bob Mailbox'
+            'bob@scopemail.test', GOOD, full_name='Bob Mailbox'
         )
 
     def sign_in(self, user: MailUser) -> None:
@@ -42,21 +42,21 @@ class PublicHeaderTests(SiteSessionBase):
         html = self.client.get(reverse('landing')).content.decode()
         self.assertIn('Sign in', html)
         self.assertIn('Get started', html)
-        self.assertNotIn('ifinmail-site-account', html)
+        self.assertNotIn('scopemail-site-account', html)
         self.assertNotIn('Open console', html)
 
     def test_an_administrator_sees_themselves_and_a_way_into_the_console(self) -> None:
         self.sign_in(self.admin)
         html = self.client.get(reverse('landing')).content.decode()
         self.assertIn('Rhoda Admin', html)
-        self.assertIn('root@ifinmail.test', html)
+        self.assertIn('root@scopemail.test', html)
         self.assertIn(f'href="{reverse("accounts:dashboard")}"', html)
         self.assertIn('Open console', html)
         self.assertIn(reverse('accounts:logout'), html)
         self.assertNotIn('Get started', html)
-        self.assertIn('ifinmail-site-header--session', html)
+        self.assertIn('scopemail-site-header--session', html)
         # the header and the phone menu each carry the account row
-        self.assertEqual(html.count('<span class="ifinmail-site-account__text">'), 2)
+        self.assertEqual(html.count('<span class="scopemail-site-account__text">'), 2)
 
     def test_a_plain_mailbox_can_sign_out_but_is_not_offered_the_console(self) -> None:
         self.sign_in(self.mailbox)

@@ -1,10 +1,10 @@
--- ifinmail: a logged-in user's From header must be the address they send from.
+-- scopemail: a logged-in user's From header must be the address they send from.
 -- Postfix already checks the envelope sender against the login (smtpd_sender_login_maps), and
 -- outgoing mail is DKIM-signed for the domain, so without this a user could put a colleague's
 -- address in From and pass DMARC. Mail without a login (inbound, the console, Sieve) is not
 -- affected.
 rspamd_config:register_symbol({
-  name = 'IFINMAIL_FROM_NOT_SENDER',
+  name = 'SCOPEMAIL_FROM_NOT_SENDER',
   score = 0.0,
   group = 'policies',
   description = 'Authenticated sender used a From header that is not their sending address',
@@ -23,12 +23,12 @@ rspamd_config:register_symbol({
       return false
     end
     task:set_pre_result('reject', 'The From address must be the address you are sending from',
-      'ifinmail')
+      'scopemail')
     return true
   end,
 })
 
--- ifinmail: per-mailbox sending counters for containment of a suspected compromised password.
+-- scopemail: per-mailbox sending counters for containment of a suspected compromised password.
 -- For every message a logged-in user sends, count (over a fixed one-hour window that starts with
 -- the first message) the messages, the distinct recipients and the distinct recipient domains.
 -- The console's worker reads these keys every minute (backend/apps/mail/services/containment.py).
@@ -37,7 +37,7 @@ rspamd_config:register_symbol({
 local lua_redis = require "lua_redis"
 local hash = require "rspamd_cryptobox_hash"
 
-local counter_redis = lua_redis.parse_redis_server('ifinmail_outbound')
+local counter_redis = lua_redis.parse_redis_server('scopemail_outbound')
 if counter_redis then
   local WINDOW = '3600'
   local MAX_RECIPIENTS = 1000
@@ -62,7 +62,7 @@ return n
   end
 
   rspamd_config:register_symbol({
-    name = 'IFINMAIL_OUTBOUND_COUNT',
+    name = 'SCOPEMAIL_OUTBOUND_COUNT',
     type = 'idempotent',
     score = 0.0,
     group = 'policies',
@@ -72,7 +72,7 @@ return n
       if not user or user == '' then
         return false
       end
-      local base = 'ifinmail:out:' .. user:lower()
+      local base = 'scopemail:out:' .. user:lower()
 
       local recipients = task:get_recipients('smtp') or {}
       local addresses, domains, seen = {}, {}, {}

@@ -28,7 +28,7 @@ def upload(**kwargs: object) -> SimpleUploadedFile:
 class ReleaseTestCase(TestCase):
     def setUp(self) -> None:
         super().setUp()
-        self.media = Path(tempfile.mkdtemp(prefix='ifinmail-releases-'))
+        self.media = Path(tempfile.mkdtemp(prefix='scopemail-releases-'))
         override = override_settings(MEDIA_ROOT=self.media)
         override.enable()
         self.addCleanup(override.disable)
@@ -46,14 +46,14 @@ class ReleaseTestCase(TestCase):
 
 class PublishTests(ReleaseTestCase):
     def test_publishing_reads_the_apk_and_stores_a_public_file(self) -> None:
-        release = self.publish(3, notes='  Faster sync  ', actor='api:ifm_x (a@b.test)')
+        release = self.publish(3, notes='  Faster sync  ', actor='api:spm_x (a@b.test)')
         self.assertEqual(release.version_code, 3)
         self.assertEqual(release.version_name, '1.3.0')
-        self.assertEqual(release.package_name, 'com.ifinmail')
+        self.assertEqual(release.package_name, 'com.scopemail')
         self.assertEqual(release.notes, 'Faster sync')
         self.assertTrue(release.is_published)
         self.assertIsNotNone(release.published_at)
-        self.assertEqual(release.published_by, 'api:ifm_x (a@b.test)')
+        self.assertEqual(release.published_by, 'api:spm_x (a@b.test)')
         self.assertEqual(len(release.sha256), 64)
         stored = StoredFile.objects.get(pk=release.stored_file_id)
         self.assertEqual(stored.visibility, StorageVisibility.PUBLIC.value)
@@ -240,7 +240,7 @@ class ManifestTests(ReleaseTestCase):
         self.assertEqual(latest['sha256'], release.sha256)
         self.assertEqual(latest['size_bytes'], release.size_bytes)
         self.assertEqual(latest['signing_cert_sha256'], release.signing_cert_sha256)
-        self.assertEqual(latest['package'], 'com.ifinmail')
+        self.assertEqual(latest['package'], 'com.scopemail')
         self.assertTrue(
             latest['download_url'].startswith('https://mail.example.org/media/storage/')
         )

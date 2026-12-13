@@ -1,4 +1,4 @@
-# Dovecot container for ifinmail
+# Dovecot container for scopemail
 FROM ubuntu:24.04
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
@@ -23,15 +23,15 @@ COPY dovecot-sql.conf.ext /etc/dovecot/dovecot-sql.conf.ext.template
 RUN rm -rf /etc/dovecot/conf.d /etc/dovecot/sieve
 COPY conf.d/ /etc/dovecot/conf.d/
 COPY sieve/ /etc/dovecot/sieve/
-COPY entrypoint.sh /usr/local/bin/ifinmail-dovecot-entrypoint
-COPY sync-plugins.sh /usr/local/bin/ifinmail-dovecot-sync
-COPY quota-warning.sh /usr/local/bin/ifinmail-quota-warning
-COPY log-rotate.sh /usr/local/bin/ifinmail-log-rotate
+COPY entrypoint.sh /usr/local/bin/scopemail-dovecot-entrypoint
+COPY sync-plugins.sh /usr/local/bin/scopemail-dovecot-sync
+COPY quota-warning.sh /usr/local/bin/scopemail-quota-warning
+COPY log-rotate.sh /usr/local/bin/scopemail-log-rotate
 
 RUN chmod 640 /etc/dovecot/dovecot-sql.conf.ext.template \
     && chown root:dovecot /etc/dovecot/dovecot-sql.conf.ext.template \
-    && chmod +x /usr/local/bin/ifinmail-dovecot-entrypoint /usr/local/bin/ifinmail-dovecot-sync \
-        /usr/local/bin/ifinmail-quota-warning /usr/local/bin/ifinmail-log-rotate \
+    && chmod +x /usr/local/bin/scopemail-dovecot-entrypoint /usr/local/bin/scopemail-dovecot-sync \
+        /usr/local/bin/scopemail-quota-warning /usr/local/bin/scopemail-log-rotate \
     && mkdir -p /var/run/dovecot \
     && chown root:root /var/run/dovecot \
     && chmod 755 /var/run/dovecot \
@@ -39,5 +39,5 @@ RUN chmod 640 /etc/dovecot/dovecot-sql.conf.ext.template \
 
 EXPOSE 143 993
 
-ENTRYPOINT ["ifinmail-dovecot-entrypoint"]
+ENTRYPOINT ["scopemail-dovecot-entrypoint"]
 CMD ["dovecot", "-F"]

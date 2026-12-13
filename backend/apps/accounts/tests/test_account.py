@@ -19,7 +19,7 @@ class AccountPageTests(MailTablesTestCase):
     def setUp(self) -> None:
         super().setUp()
         self.user = MailUser.objects.create_user(
-            'root@ifinmail.test', GOOD, is_staff=True, is_superuser=True
+            'root@scopemail.test', GOOD, is_staff=True, is_superuser=True
         )
 
     def _client(self) -> Client:
@@ -37,8 +37,8 @@ class AccountPageTests(MailTablesTestCase):
 
     def test_the_page_renders_inside_the_settings_hub(self) -> None:
         html = self._client().get(reverse('accounts:account')).content.decode()
-        self.assertIn('ifinmail-settings__nav', html)
-        self.assertIn('root@ifinmail.test', html)
+        self.assertIn('scopemail-settings__nav', html)
+        self.assertIn('root@scopemail.test', html)
 
     def test_a_display_name_can_be_set_and_shows_afterwards(self) -> None:
         client = self._client()
@@ -96,7 +96,7 @@ class AccountPageTests(MailTablesTestCase):
 class ProfileServiceTests(MailTablesTestCase):
     def setUp(self) -> None:
         super().setUp()
-        self.user = MailUser.objects.create_user('plain@ifinmail.test', GOOD)
+        self.user = MailUser.objects.create_user('plain@scopemail.test', GOOD)
 
     def test_short_passwords_are_refused_before_touching_the_model(self) -> None:
         with self.assertRaises(ProfileError):

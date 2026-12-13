@@ -54,8 +54,8 @@ def filler(n: int = 120) -> str:
 
 
 def install_geo(case: object) -> Path:
-    target = Path(tempfile.mkdtemp(prefix='ifm-geo-')) / 'geo.sqlite'
-    patcher = patch.dict(os.environ, {'IFINMAIL_GEO_DB': str(target)})
+    target = Path(tempfile.mkdtemp(prefix='spm-geo-')) / 'geo.sqlite'
+    patcher = patch.dict(os.environ, {'SCOPEMAIL_GEO_DB': str(target)})
     patcher.start()
     case.addCleanup(patcher.stop)  # type: ignore[attr-defined]
     geo.build(io.StringIO(COUNTRY + filler()), io.StringIO(ASN), target, '2026-10')
@@ -154,30 +154,30 @@ class PlaceTests(base.AssistantBase):
             return adaptive.learn_places(adaptive.sign_ins([], events), NOW, reader)
 
     def test_a_new_country_for_an_established_account_is_a_finding_once(self) -> None:
-        self.known('bob@ifinmail.test', 'DE/AS64500', 'DE', 64500)
-        found = self.learn([mail_ok('198.51.100.0/24', 'bob@ifinmail.test')])
+        self.known('bob@scopemail.test', 'DE/AS64500', 'DE', 64500)
+        found = self.learn([mail_ok('198.51.100.0/24', 'bob@scopemail.test')])
         self.assertEqual(len(found), 1)
         self.assertEqual(found[0].kind, 'new_place')
         self.assertEqual(found[0].severity, Severity.MEDIUM)
         self.assertIn('US', found[0].summary)
         self.assertIn('DE AS64500', found[0].summary)  # what is usual is named
-        self.assertEqual(self.learn([mail_ok('198.51.100.0/24', 'bob@ifinmail.test')]), [])
+        self.assertEqual(self.learn([mail_ok('198.51.100.0/24', 'bob@scopemail.test')]), [])
 
     def test_a_new_operator_in_a_known_country_is_only_low(self) -> None:
-        self.known('bob@ifinmail.test', 'DE/AS64999', 'DE', 64999)
-        found = self.learn([mail_ok('203.0.113.0/24', 'bob@ifinmail.test')])
+        self.known('bob@scopemail.test', 'DE/AS64999', 'DE', 64999)
+        found = self.learn([mail_ok('203.0.113.0/24', 'bob@scopemail.test')])
         self.assertEqual(found[0].severity, Severity.LOW)
 
     def test_an_account_still_being_learned_is_never_flagged(self) -> None:
-        self.assertEqual(self.learn([mail_ok('198.51.100.0/24', 'new@ifinmail.test')]), [])
-        self.known('young@ifinmail.test', 'DE/AS64500', 'DE', 64500, count=2)
-        self.assertEqual(self.learn([mail_ok('198.51.100.0/24', 'young@ifinmail.test')]), [])
+        self.assertEqual(self.learn([mail_ok('198.51.100.0/24', 'new@scopemail.test')]), [])
+        self.known('young@scopemail.test', 'DE/AS64500', 'DE', 64500, count=2)
+        self.assertEqual(self.learn([mail_ok('198.51.100.0/24', 'young@scopemail.test')]), [])
 
     def test_a_place_used_on_another_channel_is_not_new(self) -> None:
-        self.known('bob@ifinmail.test', 'DE/AS64500', 'DE', 64500)
+        self.known('bob@scopemail.test', 'DE/AS64500', 'DE', 64500)
         from backend.apps.core.telemetry.threats.types import AuthEvent
 
-        console = AuthEvent(NOW, 'login_success', 'bob@ifinmail.test', '203.0.113.0/24', '')
+        console = AuthEvent(NOW, 'login_success', 'bob@scopemail.test', '203.0.113.0/24', '')
         with geo.reader() as reader:
             assert reader is not None
             found = adaptive.learn_places(adaptive.sign_ins([console], []), NOW, reader)
@@ -185,11 +185,11 @@ class PlaceTests(base.AssistantBase):
         self.assertTrue(KnownPlace.objects.filter(channel='console').exists())
 
     def test_repeats_inside_one_window_count_once(self) -> None:
-        self.known('bob@ifinmail.test', 'DE/AS64500', 'DE', 64500)
-        events = [mail_ok('203.0.113.0/24', 'bob@ifinmail.test', minutes=m) for m in (5, 4, 3)]
+        self.known('bob@scopemail.test', 'DE/AS64500', 'DE', 64500)
+        events = [mail_ok('203.0.113.0/24', 'bob@scopemail.test', minutes=m) for m in (5, 4, 3)]
         self.learn(events)
         self.learn(events)  # the next pass sees the same lines again
-        row = KnownPlace.objects.get(actor='bob@ifinmail.test', place='DE/AS64500')
+        row = KnownPlace.objects.get(actor='bob@scopemail.test', place='DE/AS64500')
         self.assertEqual(row.count, 13)
 
     def test_no_location_data_means_nothing_is_learned(self) -> None:
@@ -198,7 +198,7 @@ class PlaceTests(base.AssistantBase):
         result = adaptive.run(
             [],
             [],
-            [mail_ok('198.51.100.0/24', 'bob@ifinmail.test')],
+            [mail_ok('198.51.100.0/24', 'bob@scopemail.test')],
             [],
             WindowSummary(NOW - timedelta(hours=1), NOW),
             NOW,
@@ -207,13 +207,13 @@ class PlaceTests(base.AssistantBase):
         self.assertFalse(KnownPlace.objects.exists())
 
     def test_it_can_be_turned_off(self) -> None:
-        self.known('bob@ifinmail.test', 'DE/AS64500', 'DE', 64500)
+        self.known('bob@scopemail.test', 'DE/AS64500', 'DE', 64500)
         with patch.dict(os.environ, {'THREAT_ADAPTIVE': '0'}):
             self.assertEqual(
                 adaptive.run(
                     [],
                     [],
-                    [mail_ok('198.51.100.0/24', 'bob@ifinmail.test')],
+                    [mail_ok('198.51.100.0/24', 'bob@scopemail.test')],
                     [],
                     WindowSummary(NOW - timedelta(hours=1), NOW),
                     NOW,
@@ -222,7 +222,7 @@ class PlaceTests(base.AssistantBase):
             )
 
     def test_retention_forgets_old_places_and_deleted_accounts(self) -> None:
-        self.known('gone@ifinmail.test', 'DE/AS64500', 'DE', 64500)
+        self.known('gone@scopemail.test', 'DE/AS64500', 'DE', 64500)
         old = KnownPlace.objects.create(
             actor=self.admin.email.lower(),
             channel='console',
@@ -243,7 +243,7 @@ class PlaceTests(base.AssistantBase):
         )
         self.assertEqual(adaptive.forget(NOW), 2)
         self.assertFalse(KnownPlace.objects.filter(pk=old.pk).exists())
-        self.assertFalse(KnownPlace.objects.filter(actor='gone@ifinmail.test').exists())
+        self.assertFalse(KnownPlace.objects.filter(actor='gone@scopemail.test').exists())
         self.assertEqual(KnownPlace.objects.count(), 1)
 
 
@@ -433,7 +433,7 @@ class AdaptivePageTests(base.AssistantBase):
     def test_the_digest_run_fills_places_and_findings_end_to_end(self) -> None:
         # a mailbox with history signs in from a new country in the mail log
         KnownPlace.objects.create(
-            actor='bob@ifinmail.test',
+            actor='bob@scopemail.test',
             channel='mail',
             place='DE/AS64500',
             country='DE',
@@ -443,15 +443,15 @@ class AdaptivePageTests(base.AssistantBase):
             count=12,
             days=6,
         )
-        d = Path(tempfile.mkdtemp(prefix='ifm-mail-'))
+        d = Path(tempfile.mkdtemp(prefix='spm-mail-'))
         stamp = _syslog(NOW - timedelta(minutes=2))
         (d / 'dovecot.log').write_text(
-            f'{stamp} imap-login: Info: Login: user=<bob@ifinmail.test>, method=PLAIN, '
+            f'{stamp} imap-login: Info: Login: user=<bob@scopemail.test>, method=PLAIN, '
             'rip=198.51.100.9, lip=192.0.2.10, TLS, session=<x>\n'
             f'{stamp} mail postfix/smtpd[9]: NOQUEUE: reject: RCPT from unknown[198.51.100.9]: '
             '554 5.7.1 <v@example.net>: Relay access denied; from=<a@b.test>\n'
         )
-        with patch.dict(os.environ, {'IFINMAIL_MAIL_LOG_DIR': str(d), 'ADMIN_EMAIL': ''}):
+        with patch.dict(os.environ, {'SCOPEMAIL_MAIL_LOG_DIR': str(d), 'ADMIN_EMAIL': ''}):
             result = digest.run(NOW, summarise=False)
         self.assertTrue(any(f.kind == 'new_place' for f in result.findings))
         self.assertIn('US', result.summary.countries)

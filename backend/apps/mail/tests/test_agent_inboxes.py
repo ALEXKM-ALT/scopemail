@@ -18,7 +18,7 @@ from backend.apps.mail.services import agent_inboxes, imap_reader
 from backend.apps.mail.tests.fake_imap import PASSWORD, FakeStore, message
 
 PLUGIN = 'agent-inboxes'
-DOMAIN = 'agents.ifinmail.test'
+DOMAIN = 'agents.scopemail.test'
 
 
 @override_settings(CACHES=base.LOCMEM)
@@ -39,7 +39,7 @@ class InboxBase(base.ApiBase):
         self.agent = self.agent_key()
 
     def enable(self, **settings: object) -> None:
-        InstallationService.install(PLUGIN, {'domain': DOMAIN, **settings}, 'root@ifinmail.test')
+        InstallationService.install(PLUGIN, {'domain': DOMAIN, **settings}, 'root@scopemail.test')
 
     def agent_key(self, scopes: tuple[str, ...] = ('agents.manage',)) -> dict[str, str]:
         row, token = TokenService.create(self.owner, 'agent', list(scopes), expires_in_days=30)
@@ -106,7 +106,7 @@ class LifecycleTests(InboxBase):
                     self.api(method, f'/inboxes/{address}{path}', auth=other).status_code, 404
                 )
         # Not even a person's mailbox through this route.
-        self.assertEqual(self.api('get', '/inboxes/root@ifinmail.test/messages').status_code, 404)
+        self.assertEqual(self.api('get', '/inboxes/root@scopemail.test/messages').status_code, 404)
 
     def test_delete_erases_the_mail_and_the_mailbox(self) -> None:
         address = self.new_inbox()
@@ -149,7 +149,7 @@ class ReadingTests(InboxBase):
         found = self.api('get', f'/inboxes/{self.address}/messages/{uid}/code').json()
         self.assertEqual(found['code'], '48291037')
         self.assertEqual(self.api('get', f'/inboxes/{self.address}/messages/999').status_code, 404)
-        self.assertTrue(all(login.endswith('*ifinmail-console') for login in self.store.logins))
+        self.assertTrue(all(login.endswith('*scopemail-console') for login in self.store.logins))
 
     def test_html_only_mail_and_magic_links(self) -> None:
         uid = self.store.deliver(
@@ -220,7 +220,7 @@ class SendingAsAnInboxTests(InboxBase):
         body = {'from': address, 'to': ['ana@example.org'], 'subject': 'Hi', 'text': 'Hello'}
         sent = self.api('post', '/messages', body, auth=agent)
         self.assertEqual(sent.status_code, 202, sent.content)
-        foreign = self.api('post', '/messages', {**body, 'from': 'root@ifinmail.test'}, auth=agent)
+        foreign = self.api('post', '/messages', {**body, 'from': 'root@scopemail.test'}, auth=agent)
         self.assertEqual(foreign.status_code, 403)
         someone_elses = self.new_inbox()  # created by a different key
         self.assertEqual(

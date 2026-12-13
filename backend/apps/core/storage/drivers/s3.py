@@ -387,7 +387,7 @@ class S3Store:
             root = ET.fromstring(response.body)  # noqa: S314
             for item in _children(root, 'Contents'):
                 key = _text(item, 'Key')[len(base) :]
-                if not key or key.startswith('.ifinmail-probe/'):
+                if not key or key.startswith('.scopemail-probe/'):
                     continue
                 try:
                     modified = datetime.fromisoformat(
@@ -425,7 +425,7 @@ class S3Store:
 
     def probe(self) -> ProbeResult:
         started = time.monotonic()
-        key = f'.ifinmail-probe/{uuid.uuid4().hex}'
+        key = f'.scopemail-probe/{uuid.uuid4().hex}'
         body = os.urandom(32)
         try:
             self.put(key, body, content_type='application/octet-stream')

@@ -55,12 +55,12 @@ _LANG = re.compile(r'[A-Za-z0-9_+#.-]{1,24}')
 
 
 def render(text: str) -> str:
-    """HTML for ``text``, wrapped in ``<div class="ifinmail-md">``. Always safe to mark_safe."""
+    """HTML for ``text``, wrapped in ``<div class="scopemail-md">``. Always safe to mark_safe."""
     text = (text or '')[:MAX_CHARS].replace('\r\n', '\n').replace('\r', '\n').replace('\x00', '�')
     lines = [line.expandtabs(4) for line in text.split('\n')]
     refs = _collect_references(lines)
     body = ''.join(_blocks(lines, refs, 0, tight=False))
-    return f'<div class="ifinmail-md">{body}</div>'
+    return f'<div class="scopemail-md">{body}</div>'
 
 
 # ------------------------------------------------------------------------------------ helpers
@@ -234,7 +234,7 @@ def _blocks(lines: list[str], refs: dict, depth: int, *, tight: bool) -> list[st
 
 def _heading(level: int, text: str, refs: dict) -> str:
     tag = f'h{min(level + 2, 6)}'  # the page owns h1 and h2
-    return f'<{tag} class="ifinmail-md-h">{_inline(text.strip(), refs)}</{tag}>'
+    return f'<{tag} class="scopemail-md-h">{_inline(text.strip(), refs)}</{tag}>'
 
 
 def _paragraph(text: str, refs: dict, tight: bool) -> str:
@@ -295,7 +295,7 @@ def _indented_code(lines: list[str], i: int, out: list[str]) -> int:
 def _code_block(code: str, lang: str) -> str:
     label = f' data-lang="{_esc(lang)}"' if lang else ''
     cls = f' class="language-{_esc(lang)}"' if lang else ''
-    return f'<pre class="ifinmail-md-code"{label}><code{cls}>{_esc(code)}\n</code></pre>'
+    return f'<pre class="scopemail-md-code"{label}><code{cls}>{_esc(code)}\n</code></pre>'
 
 
 def _blockquote(lines: list[str], i: int, refs: dict, depth: int, out: list[str]) -> int:
@@ -408,7 +408,7 @@ def _list_item(item: list[str], refs: dict, depth: int, *, tight: bool) -> str:
             checked = ' checked' if match.group(1) in 'xX' else ''
             task = f'<input type="checkbox" disabled{checked}> '
             item = [item[0][match.end() :], *item[1:]]
-            cls = ' class="ifinmail-md-task"'
+            cls = ' class="scopemail-md-task"'
     body = ''.join(_blocks(item, refs, depth + 1, tight=tight))
     return f'<li{cls}>{task}{body}</li>'
 
@@ -429,7 +429,7 @@ def _table(lines: list[str], i: int, refs: dict, out: list[str]) -> int:
         i += 1
 
     def cell(tag: str, text: str, column: int) -> str:
-        cls = f' class="ifinmail-md-{aligns[column]}"' if aligns[column] else ''
+        cls = f' class="scopemail-md-{aligns[column]}"' if aligns[column] else ''
         return f'<{tag}{cls}>{_inline(text, refs)}</{tag}>'
 
     head = ''.join(cell('th', text, c) for c, text in enumerate(header))
@@ -438,7 +438,7 @@ def _table(lines: list[str], i: int, refs: dict, out: list[str]) -> int:
         for row in rows
     )
     out.append(
-        '<div class="ifinmail-md-table"><table>'
+        '<div class="scopemail-md-table"><table>'
         f'<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
     )
     return i

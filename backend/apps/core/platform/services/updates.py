@@ -1,4 +1,4 @@
-"""Is a newer ifinmail release published? Compares APP_VERSION with the repository's tags.
+"""Is a newer scopemail release published? Compares APP_VERSION with the repository's tags.
 
 provision.sh records APP_VERSION from ``git describe --tags`` (``v0.0.3`` on a release,
 ``v0.0.3-2-gabc123`` a few commits after it). A beat task asks GitHub for the tags every six
@@ -60,7 +60,9 @@ class UpdateStatus:
 class UpdateService:
     @staticmethod
     def repo() -> str:
-        return os.environ.get('UPDATE_REPO', 'ALEXKM-ALT/scopemail').strip() or 'ALEXKM-ALT/scopemail'
+        return (
+            os.environ.get('UPDATE_REPO', 'ALEXKM-ALT/scopemail').strip() or 'ALEXKM-ALT/scopemail'
+        )
 
     @staticmethod
     def current() -> str:
@@ -109,7 +111,7 @@ class UpdateService:
             params={'per_page': 100},
             headers={
                 'Accept': 'application/vnd.github+json',
-                'User-Agent': 'ifinmail-update-check',
+                'User-Agent': 'scopemail-update-check',
             },
             timeout=8,
         )

@@ -3,7 +3,7 @@
 # Run once after initial server setup.
 set -euo pipefail
 
-echo "=== ifinmail Firewall Configuration ==="
+echo "=== scopemail Firewall Configuration ==="
 
 # Check if ufw is available
 if ! command -v ufw >/dev/null 2>&1; then
@@ -38,8 +38,8 @@ ufw allow 465/tcp comment 'SMTPS (Postfix legacy)'
 
 # DNS (authoritative server)
 echo "Allowing DNS..."
-ufw allow 53/tcp comment 'DNS (ifinmail)'
-ufw allow 53/udp comment 'DNS (ifinmail)'
+ufw allow 53/tcp comment 'DNS (scopemail)'
+ufw allow 53/udp comment 'DNS (scopemail)'
 
 # IMAP
 echo "Allowing IMAP..."

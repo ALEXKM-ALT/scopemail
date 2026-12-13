@@ -33,7 +33,7 @@ class RequiredPolicyTests(MailTablesTestCase):
     def setUp(self) -> None:
         super().setUp()
         SetupState.mark_complete()
-        self.user = MailUser.objects.create_user('admin@ifinmail.test', GOOD, is_staff=True)
+        self.user = MailUser.objects.create_user('admin@scopemail.test', GOOD, is_staff=True)
         self.client.force_login(self.user)
 
     def _enroll(self) -> str:
@@ -115,16 +115,16 @@ class OptionalPolicyIsUnchangedTests(MailTablesTestCase):
 
 class BreakGlassCommandTests(MailTablesTestCase):
     def test_the_shell_command_removes_the_factor_and_is_audited(self) -> None:
-        user = MailUser.objects.create_user('owner@ifinmail.test', GOOD, is_staff=True)
+        user = MailUser.objects.create_user('owner@scopemail.test', GOOD, is_staff=True)
         _, secret = TOTPService.start_enrollment(user)
         TOTPService.confirm_enrollment(user, _code_now(secret))
-        call_command('reset_mfa', 'Owner@ifinmail.test', stdout=StringIO())
+        call_command('reset_mfa', 'Owner@scopemail.test', stdout=StringIO())
         self.assertFalse(TOTPService.has_verified_device(user))
         self.assertTrue(AuditService.has('mfa_reset_cli', severity='warning'))
 
     def test_an_unknown_login_is_an_error(self) -> None:
         with self.assertRaises(CommandError):
-            call_command('reset_mfa', 'nobody@ifinmail.test', stdout=StringIO())
+            call_command('reset_mfa', 'nobody@scopemail.test', stdout=StringIO())
 
 
 class ProvisioningContractTests(MailTablesTestCase):

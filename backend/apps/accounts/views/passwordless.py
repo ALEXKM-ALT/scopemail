@@ -34,7 +34,7 @@ _MODEL_BACKEND = 'django.contrib.auth.backends.ModelBackend'
 _ATTEMPTS = 8
 _WINDOW = 900
 # What an unknown address and a wrong code both cost: one hash check, so timing says nothing.
-_DUMMY_HASH = 'pbkdf2_sha256$1000000$ifinmail$' + 'A' * 43 + '='
+_DUMMY_HASH = 'pbkdf2_sha256$1000000$scopemail$' + 'A' * 43 + '='
 
 
 def _render_page(request: HttpRequest, *, new_codes: list[str] | None = None) -> HttpResponse:

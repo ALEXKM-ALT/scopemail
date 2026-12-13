@@ -50,9 +50,9 @@ class ApiBase(MailTablesTestCase):
 
         cache.clear()
         RoleService.ensure_seed()
-        Domain.objects.create(name='ifinmail.test')
+        Domain.objects.create(name='scopemail.test')
         self.owner = MailUser.objects.create_user(
-            'root@ifinmail.test', GOOD, is_staff=True, is_superuser=True
+            'root@scopemail.test', GOOD, is_staff=True, is_superuser=True
         )
         self.row, self.token = TokenService.create(
             self.owner, 'integration', ALL, expires_in_days=30
@@ -114,15 +114,15 @@ class ApiBase(MailTablesTestCase):
 
 class CredentialFormatTests(ApiBase):
     def test_key_and_secret_are_recognisable(self) -> None:
-        self.assertTrue(self.key.startswith('ifm_'))
-        self.assertTrue(self.secret.startswith('ifs_'))
+        self.assertTrue(self.key.startswith('spm_'))
+        self.assertTrue(self.secret.startswith('sps_'))
         self.assertEqual(len(self.secret), 4 + 43)
         self.assertNotIn(self.secret, self.row.token_hash)  # only a hash is stored
 
     def test_parse_key_accepts_the_marker_or_the_bare_prefix(self) -> None:
         self.assertEqual(parse_key(self.key), self.row.prefix)
         self.assertEqual(parse_key(self.row.prefix), self.row.prefix)
-        for bad in ('', 'ifm_', 'ifm_a b', 'x' * 30, 'ifm_../etc'):
+        for bad in ('', 'spm_', 'spm_a b', 'x' * 30, 'spm_../etc'):
             self.assertIsNone(parse_key(bad))
 
     def test_network_lists_are_validated_and_canonical(self) -> None:
@@ -156,8 +156,8 @@ class AuthenticationTests(ApiBase):
     def test_every_failure_is_the_same_401_with_a_challenge(self) -> None:
         cases = [
             self.call('get', '/api/v1/status'),
-            self.get('/api/v1/status', secret='ifs_wrong'),
-            self.get('/api/v1/status', key='ifm_doesnotexist'),
+            self.get('/api/v1/status', secret='sps_wrong'),
+            self.get('/api/v1/status', key='spm_doesnotexist'),
             self.get('/api/v1/status', key='', secret=self.secret),
         ]
         bodies = set()
@@ -185,8 +185,8 @@ class AuthenticationTests(ApiBase):
 
     def test_failures_are_audited_once_per_address_and_reason(self) -> None:
         for _ in range(4):
-            self.get('/api/v1/status', secret='ifs_wrong')
-        self.get('/api/v1/status', key='ifm_nope')
+            self.get('/api/v1/status', secret='sps_wrong')
+        self.get('/api/v1/status', key='spm_nope')
         from backend.apps.core.platform.models import AuditEvent
 
         events = list(AuditEvent.objects.filter(action='api_auth_failed'))
@@ -325,8 +325,8 @@ class VersioningTests(ApiBase):
         checked = 0
         for path, operations in spec['paths'].items():
             for method in operations:
-                url = path.replace('{address}', 'x@ifinmail.test').replace(
-                    '{name}', 'ifinmail.test'
+                url = path.replace('{address}', 'x@scopemail.test').replace(
+                    '{name}', 'scopemail.test'
                 )
                 url = url.replace('{alias_id}', 'x').replace('{fingerprint}', 'abc')
                 response = getattr(self.client, method)(url)
@@ -350,7 +350,7 @@ class ScopeTests(ApiBase):
         self.assertEqual(self.get('/api/v1/status', **kw).status_code, 200)
 
     def test_narrowing_the_owners_role_narrows_the_key(self) -> None:
-        helper = MailUser.objects.create_user('helper@ifinmail.test', GOOD, is_staff=True)
+        helper = MailUser.objects.create_user('helper@scopemail.test', GOOD, is_staff=True)
         RoleService.assign(helper, 'administrator')
         row, token = TokenService.create(helper, 'h', ['mail.manage'], expires_in_days=30)
         kw = {'key': key_id(row.prefix), 'secret': token.split('.', 2)[2]}
@@ -363,46 +363,47 @@ class MailboxApiTests(ApiBase):
     def test_create_get_update_delete(self) -> None:
         created = self.post(
             '/api/v1/mailboxes',
-            {'address': 'Alice@IfinMail.test', 'password': GOOD, 'quota_bytes': 2048},
+            {'address': 'Alice@ScopeMail.test', 'password': GOOD, 'quota_bytes': 2048},
         )
         self.assertEqual(created.status_code, 201, created.content)
         body = created.json()
-        self.assertEqual(body['address'], 'alice@ifinmail.test')
+        self.assertEqual(body['address'], 'alice@scopemail.test')
         self.assertEqual(body['quota_bytes'], 2048)
         self.assertFalse(body['console_access'])
         self.assertNotIn('password', created.content.decode())
-        self.assertEqual(self.get('/api/v1/mailboxes/alice@ifinmail.test').status_code, 200)
+        self.assertEqual(self.get('/api/v1/mailboxes/alice@scopemail.test').status_code, 200)
 
         changed = self.patch(
-            '/api/v1/mailboxes/alice@ifinmail.test',
+            '/api/v1/mailboxes/alice@scopemail.test',
             {'quota_bytes': 4096, 'is_active': False, 'password': 'Another-Horse-9'},
         )
         self.assertEqual(changed.status_code, 200, changed.content)
         self.assertEqual(changed.json()['quota_bytes'], 4096)
         self.assertFalse(changed.json()['is_active'])
-        user = MailUser.objects.get(email='alice@ifinmail.test')
+        user = MailUser.objects.get(email='alice@scopemail.test')
         self.assertTrue(user.check_password('Another-Horse-9'))
 
-        gone = self.delete('/api/v1/mailboxes/alice@ifinmail.test')
+        gone = self.delete('/api/v1/mailboxes/alice@scopemail.test')
         self.assertEqual(gone.status_code, 204)
-        self.assertEqual(self.get('/api/v1/mailboxes/alice@ifinmail.test').status_code, 404)
-        self.assertFalse(MailUser.objects.filter(email='alice@ifinmail.test').exists())
+        self.assertEqual(self.get('/api/v1/mailboxes/alice@scopemail.test').status_code, 404)
+        self.assertFalse(MailUser.objects.filter(email='alice@scopemail.test').exists())
 
     def test_errors_map_to_useful_statuses(self) -> None:
-        self.post('/api/v1/mailboxes', {'address': 'bob@ifinmail.test', 'password': GOOD})
+        self.post('/api/v1/mailboxes', {'address': 'bob@scopemail.test', 'password': GOOD})
         self.assertEqual(
             self.post(
-                '/api/v1/mailboxes', {'address': 'bob@ifinmail.test', 'password': GOOD}
+                '/api/v1/mailboxes', {'address': 'bob@scopemail.test', 'password': GOOD}
             ).status_code,
             409,
         )
-        weak = self.post('/api/v1/mailboxes', {'address': 'c@ifinmail.test', 'password': 'short'})
+        weak = self.post('/api/v1/mailboxes', {'address': 'c@scopemail.test', 'password': 'short'})
         self.assertEqual(weak.status_code, 422)
         self.assertIn('detail', weak.json())
         elsewhere = self.post('/api/v1/mailboxes', {'address': 'c@nowhere.test', 'password': GOOD})
         self.assertEqual(elsewhere.status_code, 422)
         self.assertEqual(
-            self.patch('/api/v1/mailboxes/ghost@ifinmail.test', {'quota_bytes': 1}).status_code, 404
+            self.patch('/api/v1/mailboxes/ghost@scopemail.test', {'quota_bytes': 1}).status_code,
+            404,
         )
         self.assertEqual(self.post('/api/v1/mailboxes', {'password': GOOD}).status_code, 422)
 
@@ -411,7 +412,7 @@ class MailboxApiTests(ApiBase):
         made = self.post(
             '/api/v1/mailboxes',
             {
-                'address': 'sneaky@ifinmail.test',
+                'address': 'sneaky@scopemail.test',
                 'password': GOOD,
                 'is_admin': True,
                 'is_staff': True,
@@ -419,25 +420,25 @@ class MailboxApiTests(ApiBase):
             },
         )
         self.assertEqual(made.status_code, 201)
-        self.assertFalse(MailUser.objects.get(email='sneaky@ifinmail.test').is_staff)
+        self.assertFalse(MailUser.objects.get(email='sneaky@scopemail.test').is_staff)
 
-        MailboxService.create('ifinmail.test', 'boss', GOOD, is_admin=True)
+        MailboxService.create('scopemail.test', 'boss', GOOD, is_admin=True)
         for response in (
-            self.patch('/api/v1/mailboxes/boss@ifinmail.test', {'password': 'Takeover-Horse-9'}),
-            self.patch('/api/v1/mailboxes/boss@ifinmail.test', {'is_active': False}),
-            self.delete('/api/v1/mailboxes/boss@ifinmail.test'),
+            self.patch('/api/v1/mailboxes/boss@scopemail.test', {'password': 'Takeover-Horse-9'}),
+            self.patch('/api/v1/mailboxes/boss@scopemail.test', {'is_active': False}),
+            self.delete('/api/v1/mailboxes/boss@scopemail.test'),
         ):
             self.assertEqual(response.status_code, 403, response.content)
-        boss = MailUser.objects.get(email='boss@ifinmail.test')
+        boss = MailUser.objects.get(email='boss@scopemail.test')
         self.assertTrue(boss.check_password(GOOD))
         self.assertTrue(boss.is_active)
         # The owner's own login is protected the same way.
-        self.assertEqual(self.delete('/api/v1/mailboxes/root@ifinmail.test').status_code, 404)
+        self.assertEqual(self.delete('/api/v1/mailboxes/root@scopemail.test').status_code, 404)
 
     def test_listing_is_paginated_and_filterable(self) -> None:
         Domain.objects.create(name='other.test')
         for i in range(5):
-            MailboxService.create('ifinmail.test', f'user{i}', GOOD)
+            MailboxService.create('scopemail.test', f'user{i}', GOOD)
         MailboxService.create('other.test', 'solo', GOOD)
         page = self.get('/api/v1/mailboxes?limit=2&offset=1').json()
         self.assertEqual(page['count'], 6)
@@ -450,42 +451,42 @@ class MailboxApiTests(ApiBase):
             self.assertLessEqual(len(too_big.json()['items']), 200)
 
     def test_every_change_is_audited_with_the_key_and_its_owner(self) -> None:
-        self.post('/api/v1/mailboxes', {'address': 'dave@ifinmail.test', 'password': GOOD})
+        self.post('/api/v1/mailboxes', {'address': 'dave@scopemail.test', 'password': GOOD})
         from backend.apps.core.platform.models import AuditEvent
 
         event = AuditEvent.objects.get(action='api_mailbox_created')
         self.assertIn(self.key, event.user)
-        self.assertIn('root@ifinmail.test', event.user)
-        self.assertEqual(event.detail, 'dave@ifinmail.test')
+        self.assertIn('root@scopemail.test', event.user)
+        self.assertEqual(event.detail, 'dave@scopemail.test')
         self.assertTrue(AuditService.has('api_mailbox_created'))
 
 
 class AliasApiTests(ApiBase):
     def test_create_list_delete(self) -> None:
-        MailboxService.create('ifinmail.test', 'sales', GOOD)
+        MailboxService.create('scopemail.test', 'sales', GOOD)
         created = self.post(
             '/api/v1/aliases',
-            {'source': 'info@ifinmail.test', 'destination': 'sales@ifinmail.test'},
+            {'source': 'info@scopemail.test', 'destination': 'sales@scopemail.test'},
         )
         self.assertEqual(created.status_code, 201, created.content)
         alias_id = created.json()['id']
         listed = self.get('/api/v1/aliases').json()
         self.assertEqual(listed['count'], 1)
-        self.assertEqual(listed['items'][0]['destination'], 'sales@ifinmail.test')
+        self.assertEqual(listed['items'][0]['destination'], 'sales@scopemail.test')
         self.assertEqual(self.delete(f'/api/v1/aliases/{alias_id}').status_code, 204)
         self.assertEqual(self.delete(f'/api/v1/aliases/{alias_id}').status_code, 404)
 
     def test_loops_and_mailbox_collisions_are_refused(self) -> None:
-        MailboxService.create('ifinmail.test', 'sales', GOOD)
+        MailboxService.create('scopemail.test', 'sales', GOOD)
         clash = self.post(
-            '/api/v1/aliases', {'source': 'sales@ifinmail.test', 'destination': 'x@ifinmail.test'}
+            '/api/v1/aliases', {'source': 'sales@scopemail.test', 'destination': 'x@scopemail.test'}
         )
         self.assertIn(clash.status_code, (409, 422))
         self.post(
-            '/api/v1/aliases', {'source': 'a@ifinmail.test', 'destination': 'b@ifinmail.test'}
+            '/api/v1/aliases', {'source': 'a@scopemail.test', 'destination': 'b@scopemail.test'}
         )
         loop = self.post(
-            '/api/v1/aliases', {'source': 'b@ifinmail.test', 'destination': 'a@ifinmail.test'}
+            '/api/v1/aliases', {'source': 'b@scopemail.test', 'destination': 'a@scopemail.test'}
         )
         self.assertIn(loop.status_code, (409, 422))
 
@@ -497,8 +498,8 @@ class DomainApiTests(ApiBase):
             set(listed[0]),
             {'name', 'verified', 'mx_verified', 'spf_verified', 'dkim_verified', 'dmarc_verified'},
         )
-        detail = self.get('/api/v1/domains/ifinmail.test').json()
-        self.assertEqual(detail['name'], 'ifinmail.test')
+        detail = self.get('/api/v1/domains/scopemail.test').json()
+        self.assertEqual(detail['name'], 'scopemail.test')
         self.assertIn('dkim_selectors', detail)
         self.assertEqual(self.get('/api/v1/domains/ghost.test').status_code, 404)
 
@@ -517,23 +518,23 @@ class DomainApiTests(ApiBase):
 
     def test_verify_and_unknown_domain(self) -> None:
         with patch(LOOKUP, return_value=[]):
-            ok = self.post('/api/v1/domains/ifinmail.test/verify', {})
+            ok = self.post('/api/v1/domains/scopemail.test/verify', {})
             missing = self.post('/api/v1/domains/ghost.test/verify', {})
         self.assertEqual(ok.status_code, 200)
         self.assertEqual(set(ok.json()['checks']), {'mx', 'spf', 'dkim', 'dmarc'})
         self.assertEqual(missing.status_code, 404)
 
     def test_removing_a_domain_is_not_offered(self) -> None:
-        self.assertEqual(self.delete('/api/v1/domains/ifinmail.test').status_code, 405)
+        self.assertEqual(self.delete('/api/v1/domains/scopemail.test').status_code, 405)
 
 
 class ConsolePageTests(MailTablesTestCase):
     def setUp(self) -> None:
         super().setUp()
         RoleService.ensure_seed()
-        Domain.objects.create(name='ifinmail.test')
+        Domain.objects.create(name='scopemail.test')
         self.admin = MailUser.objects.create_user(
-            'root@ifinmail.test', GOOD, is_staff=True, is_superuser=True
+            'root@scopemail.test', GOOD, is_staff=True, is_superuser=True
         )
         self.client.force_login(self.admin, backend=MODEL_BACKEND)
         session = self.client.session
@@ -561,7 +562,7 @@ class ConsolePageTests(MailTablesTestCase):
         row = APIToken.objects.get(name='Billing')
         self.assertEqual(row.allowed_networks, ['203.0.113.0/24', '198.51.100.7/32'])
         self.assertEqual(row.rate_limit_per_minute, 90)
-        self.assertIn(f'ifm_{row.prefix}', page)
+        self.assertIn(f'spm_{row.prefix}', page)
         again = self.client.get(reverse('accounts:api_keys')).content.decode()
         self.assertNotIn('id="api-key-secret"', again)
         self.assertIn('Billing', again)
@@ -606,7 +607,7 @@ class ConsolePageTests(MailTablesTestCase):
             self.assertTrue(AuditService.has(name), name)
 
     def test_only_people_who_manage_users_may_open_it(self) -> None:
-        helper = MailUser.objects.create_user('help@ifinmail.test', GOOD, is_staff=True)
+        helper = MailUser.objects.create_user('help@scopemail.test', GOOD, is_staff=True)
         RoleService.assign(helper, 'support')
         self.client.force_login(helper, backend=MODEL_BACKEND)
         session = self.client.session
@@ -653,16 +654,16 @@ class HealthApiTests(ApiBase):
             return_value=passing,
         ):
             dns = self.get('/api/v1/health/dns').json()
-            status = self.get('/api/v1/dns/status?domain=ifinmail.test').json()
+            status = self.get('/api/v1/dns/status?domain=scopemail.test').json()
         self.assertEqual(dns['status'], 'ok')
-        self.assertEqual(set(dns['domains']['ifinmail.test']), {'mx', 'spf', 'dkim', 'dmarc'})
-        self.assertEqual(status['domain'], 'ifinmail.test')
+        self.assertEqual(set(dns['domains']['scopemail.test']), {'mx', 'spf', 'dkim', 'dmarc'})
+        self.assertEqual(status['domain'], 'scopemail.test')
         self.assertEqual(status['records']['mx'], {'status': 'pass', 'detail': 'ok'})
         result = {
             'timestamp': '2026-10-13T00:00:00+00:00',
-            'domain': 'ifinmail.test',
+            'domain': 'scopemail.test',
             'server_ip': '203.0.113.5',
-            'mail_hostname': 'mail.ifinmail.test',
+            'mail_hostname': 'mail.scopemail.test',
             'status': 'warn',
             'dns_propagation': {
                 'status': 'pass',
@@ -686,7 +687,7 @@ class HealthApiTests(ApiBase):
             'backend.apps.core.platform.services.deliverability.DeliverabilityService.run_all_checks',
             return_value=result,
         ):
-            body = self.get('/api/v1/health/deliverability?domain=ifinmail.test').json()
+            body = self.get('/api/v1/health/deliverability?domain=scopemail.test').json()
         self.assertEqual(body['blacklists']['listings']['zen.example']['listed'], None)
         self.assertEqual(body['reverse_dns']['fix'], 'ask your provider')
         self.assertEqual(body['port25']['fix'], None)
@@ -813,11 +814,11 @@ class ContractTests(ApiBase):
         _, ops = self.operations()
         # Valid bodies, so the answer is about the scope and not about the payload.
         bodies = {
-            ('POST', '/mailboxes'): {'address': 'a@ifinmail.test'},
-            ('POST', '/aliases'): {'source': 'a@ifinmail.test', 'destination': 'b@ifinmail.test'},
+            ('POST', '/mailboxes'): {'address': 'a@scopemail.test'},
+            ('POST', '/aliases'): {'source': 'a@scopemail.test', 'destination': 'b@scopemail.test'},
             ('POST', '/domains'): {'name': 'example.com'},
             ('POST', '/inboxes'): {},
-            ('POST', '/suppressions'): {'address': 'a@example.org', 'domain': 'ifinmail.test'},
+            ('POST', '/suppressions'): {'address': 'a@example.org', 'domain': 'scopemail.test'},
             ('POST', '/webhooks'): {
                 'name': 'w',
                 'url': 'https://h.example.com/',
@@ -826,26 +827,26 @@ class ContractTests(ApiBase):
             ('PATCH', '/mailboxes/{address}'): {'quota_bytes': 1},
             ('POST', '/telemetry/fingerprints/{fingerprint}/ack'): {'status': 'ACKED'},
             ('POST', '/messages'): {
-                'from': 'a@ifinmail.test',
+                'from': 'a@scopemail.test',
                 'to': ['b@example.org'],
                 'subject': 's',
                 'text': 't',
             },
             ('POST', '/campaigns'): {
-                'from': 'a@ifinmail.test',
+                'from': 'a@scopemail.test',
                 'subject': 's',
                 'text': 't',
                 'recipients': [{'email': 'b@example.org'}],
             },
             ('POST', '/campaigns/{campaign_id}/schedule'): {'send_at': '2031-01-01T09:00:00Z'},
             ('POST', '/templates'): {'name': 'T', 'subject': 's', 'text': 't'},
-            ('POST', '/audiences'): {'name': 'List', 'domain': 'ifinmail.test'},
+            ('POST', '/audiences'): {'name': 'List', 'domain': 'scopemail.test'},
             ('POST', '/audiences/{audience_id}/contacts'): {
                 'contacts': [{'email': 'b@example.org'}]
             },
             ('POST', '/marketing/opt-outs'): {
                 'address': 'a@example.org',
-                'domain': 'ifinmail.test',
+                'domain': 'scopemail.test',
             },
         }
         refused = 0
@@ -853,8 +854,8 @@ class ContractTests(ApiBase):
             if op.anonymous or op.scope == 'console.access':
                 continue
             url = '/api/v1' + (
-                op.path.replace('{address}', 'a@ifinmail.test')
-                .replace('{name}', 'ifinmail.test')
+                op.path.replace('{address}', 'a@scopemail.test')
+                .replace('{name}', 'scopemail.test')
                 .replace('{alias_id}', 'x')
                 .replace('{audience_id}', '00000000-0000-0000-0000-000000000000')
                 .replace('{template_id}', '00000000-0000-0000-0000-000000000000')
@@ -862,7 +863,7 @@ class ContractTests(ApiBase):
                 .replace('{fingerprint}', 'abc')
                 .replace('{uid}', '1')
                 .replace('{approval_id}', '00000000-0000-0000-0000-000000000000')
-                .replace('{domain}', 'ifinmail.test')
+                .replace('{domain}', 'scopemail.test')
             )
             body = bodies.get((op.method, op.path), {} if op.method in ('POST', 'PATCH') else None)
             response = self.call(op.method.lower(), url, body=body, **kw)

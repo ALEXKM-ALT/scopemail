@@ -28,7 +28,7 @@ GOOD = 'Correct-Horse-9'
 class _Base(MailTablesTestCase):
     env = {'SERVER_IP': '203.0.113.5', 'DNS_CONTAINER_RUNTIME': '/runtime'}
 
-    def zone(self, name: str = 'ifinmail.test', mode: ZoneMode = ZoneMode.AUTHORITATIVE) -> str:
+    def zone(self, name: str = 'scopemail.test', mode: ZoneMode = ZoneMode.AUTHORITATIVE) -> str:
         self.make_domain(name)
         row = ZoneService.ensure(name)
         row.mode = mode.value
@@ -47,7 +47,7 @@ class ManagedRecordTests(_Base):
         zone = self.zone()
         by = {(r.name, r.type): r for r in self.managed(zone)}
         self.assertEqual(by[('@', 'A')].value, '203.0.113.5')
-        self.assertEqual(by[('@', 'MX')].value, 'mail.ifinmail.test')
+        self.assertEqual(by[('@', 'MX')].value, 'mail.scopemail.test')
         self.assertEqual(by[('@', 'MX')].priority, 10)
         self.assertTrue(
             any(r.type == 'TXT' and r.value.startswith('v=spf1') for r in self.managed(zone))
@@ -60,7 +60,7 @@ class ManagedRecordTests(_Base):
     def test_mail_and_dav_clients_can_discover_every_service_from_the_domain(self) -> None:
         zone = self.zone()
         srv = {r.name: r.value for r in self.managed(zone) if r.type == 'SRV'}
-        host = 'mail.ifinmail.test'
+        host = 'mail.scopemail.test'
         self.assertEqual(srv['_submission._tcp'], f'1 587 {host}')
         self.assertEqual(srv['_imaps._tcp'], f'1 993 {host}')
         self.assertEqual(srv['_pop3s._tcp'], f'1 995 {host}')
@@ -81,7 +81,7 @@ class ManagedRecordTests(_Base):
     def test_the_server_is_its_own_nameserver_with_glue_inside_the_zone(self) -> None:
         zone = self.zone()
         ns = [r.value for r in self.managed(zone) if r.type == 'NS']
-        self.assertEqual(ns, ['ns1.mail.ifinmail.test', 'ns2.mail.ifinmail.test'])
+        self.assertEqual(ns, ['ns1.mail.scopemail.test', 'ns2.mail.scopemail.test'])
         glue = {r.name for r in self.managed(zone) if r.type == 'A'}
         self.assertTrue({'ns1.mail', 'ns2.mail'} <= glue)
 
@@ -110,13 +110,13 @@ class ManagedRecordTests(_Base):
 
 class ZoneFileTests(_Base):
     def test_the_zone_file_has_origin_soa_and_fully_qualified_targets(self) -> None:
-        text = render_zone_file('ifinmail.test', self.managed(self.zone()), 42)
-        self.assertIn('$ORIGIN ifinmail.test.', text)
+        text = render_zone_file('scopemail.test', self.managed(self.zone()), 42)
+        self.assertIn('$ORIGIN scopemail.test.', text)
         self.assertRegex(
-            text, r'@ IN SOA ns1\.mail\.ifinmail\.test\. hostmaster\.ifinmail\.test\. 42 '
+            text, r'@ IN SOA ns1\.mail\.scopemail\.test\. hostmaster\.scopemail\.test\. 42 '
         )
-        self.assertIn('@ 3600 IN MX 10 mail.ifinmail.test.', text)
-        self.assertIn('autoconfig 3600 IN CNAME mail.ifinmail.test.', text)
+        self.assertIn('@ 3600 IN MX 10 mail.scopemail.test.', text)
+        self.assertIn('autoconfig 3600 IN CNAME mail.scopemail.test.', text)
 
     def test_txt_values_are_quoted_escaped_and_split_at_255_bytes(self) -> None:
         records = [ZoneRecord('@', 'TXT', 'say "hi"\\x'), ZoneRecord('long', 'TXT', 'a' * 600)]
@@ -141,7 +141,7 @@ class CustomRecordTests(_Base):
         self.z = self.zone()
 
     def test_a_valid_record_is_stored_relative_to_the_zone(self) -> None:
-        record = self.add(self.z, name='WWW.ifinmail.test.', rtype='a', value='192.0.2.9')
+        record = self.add(self.z, name='WWW.scopemail.test.', rtype='a', value='192.0.2.9')
         self.assertEqual((record.name, record.rtype, record.value), ('www', 'A', '192.0.2.9'))
 
     def test_bad_data_is_rejected_with_a_readable_reason(self) -> None:
@@ -214,11 +214,11 @@ class PublishTests(_Base):
         result = ZoneService.publish()
         self.assertEqual(result.zones, [zone])
         self.assertIn(
-            '$ORIGIN ifinmail.test.', self.runtime('dns/zones/ifinmail.test.zone').read_text()
+            '$ORIGIN scopemail.test.', self.runtime('dns/zones/scopemail.test.zone').read_text()
         )
         conf = self.runtime('dns/knot.generated.conf').read_text()
-        self.assertIn('domain: ifinmail.test', conf)
-        self.assertIn('file: /runtime/dns/zones/ifinmail.test.zone', conf)
+        self.assertIn('domain: scopemail.test', conf)
+        self.assertIn('file: /runtime/dns/zones/scopemail.test.zone', conf)
 
     def test_the_serial_moves_only_when_the_content_changes(self) -> None:
         zone = self.zone()
@@ -233,12 +233,12 @@ class PublishTests(_Base):
     def test_a_zone_that_is_hosted_elsewhere_is_not_published_and_its_file_is_removed(self) -> None:
         zone = self.zone()
         ZoneService.publish()
-        path = self.runtime('dns/zones/ifinmail.test.zone')
+        path = self.runtime('dns/zones/scopemail.test.zone')
         self.assertTrue(path.exists())
         result = ZoneService.set_mode(zone, ZoneMode.EXTERNAL)
         self.assertEqual(result.mode, ZoneMode.EXTERNAL.value)
         self.assertFalse(path.exists())
-        self.assertNotIn('ifinmail.test', self.runtime('dns/knot.generated.conf').read_text())
+        self.assertNotIn('scopemail.test', self.runtime('dns/knot.generated.conf').read_text())
 
     def test_secondaries_get_an_acl_and_notify(self) -> None:
         self.zone()
@@ -253,12 +253,12 @@ class PublishTests(_Base):
 
     def test_the_ds_records_written_by_the_dns_container_are_parsed(self) -> None:
         zone = self.zone()
-        ds = self.runtime('dns/ds/ifinmail.test.ds')
+        ds = self.runtime('dns/ds/scopemail.test.ds')
         ds.parent.mkdir(parents=True)
         ds.write_text(
-            'ifinmail.test. DS 10490 13 2 '
+            'scopemail.test. DS 10490 13 2 '
             '34689C9CFD84F8AE19EBE598E1044F4D5D4ABD88A4BD84D7A1937D22920A739B\n'
-            'ifinmail.test. DS 10490 13 4 c96af244869d1016cb8fd6da3f1163f4\n'
+            'scopemail.test. DS 10490 13 4 c96af244869d1016cb8fd6da3f1163f4\n'
         )
         found = ZoneService.ds_records(zone)
         self.assertEqual(
@@ -286,8 +286,8 @@ class ProvisioningIntegrationTests(_Base):
             result = ProvisioningService.add_domain('new.example', verify=False)
         step = next(s for s in result.steps if s.name == 'DNS records')
         self.assertEqual(step.status, StepStatus.MANUAL)
-        self.assertIn('ns1.mail.ifinmail.test', step.detail)
-        self.assertEqual(result.nameservers, ['ns1.mail.ifinmail.test', 'ns2.mail.ifinmail.test'])
+        self.assertIn('ns1.mail.scopemail.test', step.detail)
+        self.assertEqual(result.nameservers, ['ns1.mail.scopemail.test', 'ns2.mail.scopemail.test'])
         self.assertTrue(Path(self.runtime_dir, 'dns/zones/new.example.zone').exists())
 
     def test_deleting_a_domain_removes_its_zone(self) -> None:
@@ -301,13 +301,13 @@ class ProvisioningIntegrationTests(_Base):
         from backend.apps.dns.tasks import publish_zones
 
         self.zone()
-        self.assertEqual(publish_zones(), ['ifinmail.test'])
+        self.assertEqual(publish_zones(), ['scopemail.test'])
 
 
 class DNSPagesTests(_Base):
     def login(self, staff: bool = True) -> None:
         user = MailUser.objects.create_user(
-            'root@ifinmail.test', GOOD, is_staff=staff, is_superuser=staff
+            'root@scopemail.test', GOOD, is_staff=staff, is_superuser=staff
         )
         self.client.force_login(user, backend=MODEL_BACKEND)
         if staff:
@@ -323,7 +323,7 @@ class DNSPagesTests(_Base):
         patcher = patch(
             'backend.apps.dns.views.server.DelegationService.check',
             return_value=DelegationStatus(
-                zone=self.z, serving=True, delegated=False, expected_ns=('ns1.mail.ifinmail.test',)
+                zone=self.z, serving=True, delegated=False, expected_ns=('ns1.mail.scopemail.test',)
             ),
         )
         patcher.start()
@@ -340,10 +340,10 @@ class DNSPagesTests(_Base):
     def test_the_server_page_lists_the_zones_and_nameservers(self) -> None:
         self.login()
         html = self.client.get(reverse('dns:server')).content.decode()
-        self.assertIn('ifinmail.test', html)
-        self.assertIn('ns1.mail.ifinmail.test', html)
+        self.assertIn('scopemail.test', html)
+        self.assertIn('ns1.mail.scopemail.test', html)
         self.assertIn('Answering queries', html)
-        self.assertIn('ifinmail-settings__nav', html)  # inside the Settings hub
+        self.assertIn('scopemail-settings__nav', html)  # inside the Settings hub
 
     def test_the_zone_page_shows_records_delegation_help_and_glue(self) -> None:
         self.login()
@@ -369,14 +369,14 @@ class DNSPagesTests(_Base):
         self.assertEqual(record.ttl, 300)
         self.assertIn(
             'www 300 IN A 192.0.2.9',
-            Path(self.runtime_dir, 'dns/zones/ifinmail.test.zone').read_text(),
+            Path(self.runtime_dir, 'dns/zones/scopemail.test.zone').read_text(),
         )
         self.client.post(
             reverse('dns:record_delete'), {'zone': self.z, 'record_id': str(record.id)}
         )
         self.assertEqual(CustomDNSRecord.objects.count(), 0)
         self.assertNotIn(
-            '192.0.2.9', Path(self.runtime_dir, 'dns/zones/ifinmail.test.zone').read_text()
+            '192.0.2.9', Path(self.runtime_dir, 'dns/zones/scopemail.test.zone').read_text()
         )
 
     def test_an_invalid_record_shows_an_error_and_changes_nothing(self) -> None:

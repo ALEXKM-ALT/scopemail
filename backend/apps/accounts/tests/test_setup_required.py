@@ -42,7 +42,7 @@ class SetupRequiredTests(MailTablesTestCase):
             )
 
     def test_admin_lands_in_the_wizard_not_the_dashboard(self) -> None:
-        admin = MailUser.objects.create_superuser('admin@ifinmail.test', GOOD)
+        admin = MailUser.objects.create_superuser('admin@scopemail.test', GOOD)
         self.client.force_login(admin)
         response = self.client.get(reverse('accounts:dashboard'))
         self.assertRedirects(
@@ -51,7 +51,7 @@ class SetupRequiredTests(MailTablesTestCase):
 
     def test_first_password_still_comes_before_the_wizard(self) -> None:
         admin = MailUser.objects.create_superuser(
-            'admin@ifinmail.test', GOOD, password_change_required=True
+            'admin@scopemail.test', GOOD, password_change_required=True
         )
         self.client.force_login(admin)
         response = self.client.get('/')
@@ -62,7 +62,7 @@ class SetupRequiredTests(MailTablesTestCase):
     def test_after_setup_pages_open_normally(self) -> None:
         SetupState.mark_complete()
         self.assertEqual(self.client.get('/').status_code, 200)
-        admin = MailUser.objects.create_superuser('admin@ifinmail.test', GOOD)
+        admin = MailUser.objects.create_superuser('admin@scopemail.test', GOOD)
         self.client.force_login(admin)
         session = self.client.session
         session['mfa_verified_at'] = timezone.now().isoformat()
@@ -76,7 +76,7 @@ class FormEndpointGetTests(MailTablesTestCase):
     def setUp(self) -> None:
         super().setUp()
         SetupState.mark_complete()
-        admin = MailUser.objects.create_superuser('admin@ifinmail.test', GOOD)
+        admin = MailUser.objects.create_superuser('admin@scopemail.test', GOOD)
         self.client.force_login(admin)
         session = self.client.session
         session['mfa_verified_at'] = timezone.now().isoformat()

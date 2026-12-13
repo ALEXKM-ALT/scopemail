@@ -21,14 +21,14 @@ class ManifestTests(SimpleTestCase):
     def test_reads_package_version_and_sdk_levels(self) -> None:
         found = parse_manifest(
             manifest_xml(
-                package='com.ifinmail',
+                package='com.scopemail',
                 version_code=42,
                 version_name='2.1.0',
                 min_sdk=24,
                 target_sdk=36,
             )
         )
-        self.assertEqual(found['manifest.package'], 'com.ifinmail')
+        self.assertEqual(found['manifest.package'], 'com.scopemail')
         self.assertEqual(found['manifest.versionCode'], 42)
         self.assertEqual(found['manifest.versionName'], '2.1.0')
         self.assertEqual(found['uses-sdk.minSdkVersion'], 24)
@@ -36,7 +36,7 @@ class ManifestTests(SimpleTestCase):
 
     def test_truncated_or_foreign_data_is_refused_not_crashed_on(self) -> None:
         good = manifest_xml(
-            package='com.ifinmail', version_code=1, version_name='1', min_sdk=24, target_sdk=36
+            package='com.scopemail', version_code=1, version_name='1', min_sdk=24, target_sdk=36
         )
         for bad in (b'', b'not xml at all', good[:20], good[: len(good) // 2], b'\x03\x00' * 40):
             with self.subTest(length=len(bad)), self.assertRaises(ApkError):
@@ -47,7 +47,7 @@ class InspectTests(SimpleTestCase):
     def test_a_signed_apk_is_described_completely(self) -> None:
         data = build_apk(version_code=7, version_name='1.4.0', certificate=b'certificate-A')
         info = inspect(data)
-        self.assertEqual(info.package, 'com.ifinmail')
+        self.assertEqual(info.package, 'com.scopemail')
         self.assertEqual(info.version_code, 7)
         self.assertEqual(info.version_name, '1.4.0')
         self.assertEqual(info.min_sdk, 24)

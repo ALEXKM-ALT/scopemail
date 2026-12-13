@@ -48,7 +48,7 @@ function next() {
 }
 
 function finish() {
-  localStorage.setItem('ifinmail_onboarded', '1')
+  localStorage.setItem('scopemail_onboarded', '1')
   router.replace('/login')
 }
 </script>

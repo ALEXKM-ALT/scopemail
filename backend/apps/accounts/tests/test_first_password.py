@@ -21,7 +21,7 @@ class EnsureAdminCommandTests(MailTablesTestCase):
     def _run(self, password: str = PRINTED) -> str:
         out = StringIO()
         env = {
-            'DJANGO_SUPERUSER_EMAIL': 'admin@ifinmail.test',
+            'DJANGO_SUPERUSER_EMAIL': 'admin@scopemail.test',
             'DJANGO_SUPERUSER_PASSWORD': password,
         }
         with patch.dict(os.environ, env):
@@ -30,14 +30,14 @@ class EnsureAdminCommandTests(MailTablesTestCase):
 
     def test_creates_flagged_superuser(self) -> None:
         self.assertIn('Created administrator', self._run())
-        user = MailUser.objects.get(email='admin@ifinmail.test')
+        user = MailUser.objects.get(email='admin@scopemail.test')
         self.assertTrue(user.is_superuser and user.is_staff)
         self.assertTrue(user.password_change_required)
         self.assertTrue(user.check_password(PRINTED))
 
     def test_rerun_leaves_existing_login_alone(self) -> None:
         self._run()
-        user = MailUser.objects.get(email='admin@ifinmail.test')
+        user = MailUser.objects.get(email='admin@scopemail.test')
         user.set_password(NEW)
         user.password_change_required = False
         user.save()
@@ -51,7 +51,7 @@ class FirstPasswordFlowTests(MailTablesTestCase):
     def setUp(self) -> None:
         super().setUp()
         self.user = MailUser.objects.create_superuser(
-            'admin@ifinmail.test', PRINTED, password_change_required=True
+            'admin@scopemail.test', PRINTED, password_change_required=True
         )
         self.client.force_login(self.user)
 
@@ -106,7 +106,7 @@ class LandingPageTests(MailTablesTestCase):
         from backend.apps.accounts.services.setup_state import SetupState
 
         SetupState.mark_complete()
-        self.user = MailUser.objects.create_superuser('admin@ifinmail.test', NEW)
+        self.user = MailUser.objects.create_superuser('admin@scopemail.test', NEW)
         self.client.force_login(self.user)
         session = self.client.session
         session['mfa_verified_at'] = timezone.now().isoformat()

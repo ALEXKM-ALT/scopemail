@@ -49,7 +49,7 @@ def account_payload(user: MailUser, mailbox: Mailbox) -> dict[str, Any]:
         'id': str(mailbox.id),
         'email': user.email,
         'label': user.full_name or 'ScopeMail',
-        'provider': 'ifinmail',
+        'provider': 'scopemail',
         'provider_label': 'ScopeMail',
         'imap_host': host,
         'imap_port': 993,

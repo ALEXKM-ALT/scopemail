@@ -43,5 +43,5 @@ ALTER TABLE mailboxes ALTER COLUMN quota_bytes SET DEFAULT 1073741824;
 
 -- Django migrations (admin log, axes) add foreign keys to users; that needs REFERENCES.
 -- Without it the api's first `migrate` fails and the container never becomes healthy.
-GRANT REFERENCES ON ALL TABLES IN SCHEMA public TO ifinmail_app;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT REFERENCES ON TABLES TO ifinmail_app;
+GRANT REFERENCES ON ALL TABLES IN SCHEMA public TO scopemail_app;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT REFERENCES ON TABLES TO scopemail_app;

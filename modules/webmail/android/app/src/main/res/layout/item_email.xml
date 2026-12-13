@@ -36,7 +36,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Maureen Wanjiku"
-                android:textColor="@color/ifm_text_primary"
+                android:textColor="@color/spm_text_primary"
                 android:textStyle="bold"
                 android:textSize="14sp"
                 android:maxLines="1"
@@ -46,7 +46,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="09:15"
-                android:textColor="@color/ifm_text_secondary"
+                android:textColor="@color/spm_text_secondary"
                 android:textSize="12sp"/>
         </LinearLayout>
 
@@ -55,7 +55,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Project Update"
-            android:textColor="@color/ifm_text_primary"
+            android:textColor="@color/spm_text_primary"
             android:textSize="13sp"
             android:maxLines="1"
             android:ellipsize="end"/>
@@ -65,7 +65,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Here are the latest files for review..."
-            android:textColor="@color/ifm_text_secondary"
+            android:textColor="@color/spm_text_secondary"
             android:textSize="12sp"
             android:maxLines="1"
             android:ellipsize="end"/>

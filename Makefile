@@ -168,7 +168,7 @@ offsite-check:
 	provisioning/scripts/backup_offsite.sh check
 
 backup-key:
-	provisioning/scripts/backup_offsite.sh export-key $(or $(DIR),/root/ifinmail-backup-key)
+	provisioning/scripts/backup_offsite.sh export-key $(or $(DIR),/root/scopemail-backup-key)
 
 update:
 	provisioning/scripts/update.sh $(if $(TO),--to $(TO),)

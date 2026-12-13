@@ -3,7 +3,7 @@
 Scope: ``system.manage``. This is how a build pipeline (or a person with ``curl``) puts a new
 Android build in front of the fleet::
 
-    curl -u ifm_<key>:<secret> -F file=@app-release.apk -F notes="Faster sync" \\
+    curl -u spm_<key>:<secret> -F file=@app-release.apk -F notes="Faster sync" \\
          https://mail.example.org/api/v1/releases/android
 
 Devices never use this API: they read the public manifest at ``/updates/v1/android/latest.json``

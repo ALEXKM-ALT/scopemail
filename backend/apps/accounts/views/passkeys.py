@@ -1,6 +1,6 @@
 """Passkeys: register one, sign in with one (passwordless), or use one as the second step.
 
-The ceremonies are JSON endpoints driven by ``ifinmail-passkeys.js``; the page that lists and
+The ceremonies are JSON endpoints driven by ``scopemail-passkeys.js``; the page that lists and
 removes passkeys is ordinary HTML. Every state change is audited, adding or removing one needs the
 person's password again (a stolen session must not be able to plant its own passkey), and sign-in
 endpoints are rate limited per address.

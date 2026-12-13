@@ -75,7 +75,7 @@ class EventsBase(send_base.SendBase):
         self.addCleanup(queue.stop)
 
     def enable(self, **settings: object) -> None:
-        InstallationService.install(PLUGIN, settings, 'root@ifinmail.test')
+        InstallationService.install(PLUGIN, settings, 'root@scopemail.test')
 
     def endpoint(
         self,
@@ -161,11 +161,13 @@ class DeliveryTests(EventsBase):
         self.assertTrue(webhooks.deliver(str(delivery.pk)))
         url, body, headers = self.receiver.calls[0]
         self.assertEqual(url, 'https://hooks.example.com/in')
-        self.assertEqual(headers['X-Ifinmail-Event'], 'message.bounced')
-        self.assertEqual(headers['X-Ifinmail-Event-Id'], delivery.event_id)
-        self.assertTrue(webhooks.verify(self.secret, body, headers['X-Ifinmail-Signature']))
-        self.assertFalse(webhooks.verify('whsec_wrong', body, headers['X-Ifinmail-Signature']))
-        self.assertFalse(webhooks.verify(self.secret, body + b' ', headers['X-Ifinmail-Signature']))
+        self.assertEqual(headers['X-Scopemail-Event'], 'message.bounced')
+        self.assertEqual(headers['X-Scopemail-Event-Id'], delivery.event_id)
+        self.assertTrue(webhooks.verify(self.secret, body, headers['X-Scopemail-Signature']))
+        self.assertFalse(webhooks.verify('whsec_wrong', body, headers['X-Scopemail-Signature']))
+        self.assertFalse(
+            webhooks.verify(self.secret, body + b' ', headers['X-Scopemail-Signature'])
+        )
         self.assertEqual(json.loads(body)['type'], 'message.bounced')
         delivery.refresh_from_db()
         self.assertEqual(delivery.status, 'delivered')
@@ -336,7 +338,7 @@ class WebhookApiTests(EventsBase):
                 'name': 'a',
                 'url': 'https://h.example.com/',
                 'events': ['message.received'],
-                'mailboxes': ['ceo@ifinmail.test'],
+                'mailboxes': ['ceo@scopemail.test'],
             },
         )
         self.assertEqual(foreign_box.status_code, 403)

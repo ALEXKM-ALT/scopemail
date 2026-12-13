@@ -1,8 +1,8 @@
 """API keys and tokens: scoped, expiring, rotatable (service layer).
 
-A credential is a **key** (public identifier, safe to log: ``ifm_<12 chars>``) and a
-**secret** (``ifs_<43 chars>``, shown once). Present them as HTTP Basic ``key:secret``, or as one
-Bearer value ``ifm.<12 chars>.<secret>``. Only the SHA-256 hash of the secret is stored (it is
+A credential is a **key** (public identifier, safe to log: ``spm_<12 chars>``) and a
+**secret** (``sps_<43 chars>``, shown once). Present them as HTTP Basic ``key:secret``, or as one
+Bearer value ``spm.<12 chars>.<secret>``. Only the SHA-256 hash of the secret is stored (it is
 256 bits of randomness, so a slow hash adds nothing) and it is compared in constant time.
 
 Effective power of a token call = token scopes ∩ the owner's *current*
@@ -34,9 +34,9 @@ from .roles import RoleService
 
 logger = logging.getLogger('backend')
 
-_TOKEN_PREFIX = 'ifm'
-KEY_MARK = 'ifm_'  # a key id starts with this, so secret scanners and people can recognise it
-SECRET_MARK = 'ifs_'
+_TOKEN_PREFIX = 'spm'
+KEY_MARK = 'spm_'  # a key id starts with this, so secret scanners and people can recognise it
+SECRET_MARK = 'sps_'
 # Longest lifetime a token may be given; owners rotate rather than keep one for a year.
 MAX_TOKEN_DAYS = 90
 MAX_GRACE_HOURS = 168  # a rotated secret may overlap the new one for at most a week
@@ -83,7 +83,7 @@ def key_id(prefix: str) -> str:
 
 
 def parse_key(value: str) -> str | None:
-    """A key id (``ifm_<prefix>``, or the bare prefix) to the stored prefix, or None."""
+    """A key id (``spm_<prefix>``, or the bare prefix) to the stored prefix, or None."""
     text = (value or '').strip()
     if text.startswith(KEY_MARK):
         text = text[len(KEY_MARK) :]

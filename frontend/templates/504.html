@@ -5,6 +5,6 @@
 {% block error_description %}{% trans 'The server did not receive a timely response from an upstream server. Please try again later.' %}{% endblock %}
 {% block error_detail %}{% trans 'If this issue persists, please contact support.' %}{% endblock %}
 {% block error_actions %}
-<a href="{% url 'accounts:dashboard' %}" class="ifinmail-btn ifinmail-btn--primary">{% trans 'Return to Dashboard' %}</a>
-<button type="button" class="ifinmail-btn" data-action="reload">{% trans 'Retry' %}</button>
+<a href="{% url 'accounts:dashboard' %}" class="scopemail-btn scopemail-btn--primary">{% trans 'Return to Dashboard' %}</a>
+<button type="button" class="scopemail-btn" data-action="reload">{% trans 'Retry' %}</button>
 {% endblock %}

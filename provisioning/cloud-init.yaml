@@ -22,7 +22,7 @@ packages:
   - git
 
 write_files:
-  - path: /etc/sysctl.d/99-ifinmail.conf
+  - path: /etc/sysctl.d/99-scopemail.conf
     content: |
       # ScopeMail mail server tuning
       net.core.somaxconn = 1024

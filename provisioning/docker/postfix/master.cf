@@ -1,4 +1,4 @@
-# ifinmail Postfix master.cf — service definitions
+# scopemail Postfix master.cf — service definitions
 #
 # service type  private unpriv  chroot  wakeup  maxproc  command + args
 
@@ -15,9 +15,9 @@ submission inet n       -       n       -       50       smtpd
   -o smtpd_tls_security_level=encrypt
   -o smtpd_sasl_auth_enable=yes
   -o smtpd_relay_restrictions=permit_sasl_authenticated,reject
-  -o smtpd_recipient_restrictions=$ifinmail_submission_restrictions
+  -o smtpd_recipient_restrictions=$scopemail_submission_restrictions
   -o smtpd_sender_restrictions=reject_sender_login_mismatch
-  -o smtpd_recipient_limit=$ifinmail_recipient_limit
+  -o smtpd_recipient_limit=$scopemail_recipient_limit
   -o smtpd_client_restrictions=permit_sasl_authenticated,reject
   -o milter_macro_daemon_name=ORIGINATING
   -o smtpd_tls_wrappermode=no
@@ -28,14 +28,14 @@ smtps     inet  n       -       n       -       50       smtpd
   -o smtpd_tls_wrappermode=yes
   -o smtpd_sasl_auth_enable=yes
   -o smtpd_relay_restrictions=permit_sasl_authenticated,reject
-  -o smtpd_recipient_restrictions=$ifinmail_submission_restrictions
+  -o smtpd_recipient_restrictions=$scopemail_submission_restrictions
   -o smtpd_sender_restrictions=reject_sender_login_mismatch
-  -o smtpd_recipient_limit=$ifinmail_recipient_limit
+  -o smtpd_recipient_limit=$scopemail_recipient_limit
   -o smtpd_client_restrictions=permit_sasl_authenticated,reject
   -o milter_macro_daemon_name=ORIGINATING
 
 # --- Internal relay (port 10025) — the console's own email (setup links, verification) ---
-# Not published in docker-compose.yml, so only containers on the ifinmail network reach it.
+# Not published in docker-compose.yml, so only containers on the scopemail network reach it.
 # The entrypoint sets this service's mynetworks to that network; until then it falls back to
 # main.cf (localhost only) and refuses everyone else.
 10025     inet  n       -       n       -       10       smtpd

@@ -552,7 +552,7 @@ def api_create_webhook(request: ApiRequest, payload: WebhookCreateV1) -> Status[
     ``message.bounced``, ``message.opened`` and ``message.clicked`` (Delivery Events plugin; the
     last two are for campaigns with tracking: a person's first open, and the first click of each
     link) and ``message.received`` (Inbox Webhooks plugin, with ``mailboxes``). The answer
-    carries the signing ``secret`` once: keep it, it verifies the ``X-Ifinmail-Signature`` header
+    carries the signing ``secret`` once: keep it, it verifies the ``X-Scopemail-Signature`` header
     of every event."""
     from backend.apps.mail.services import webhooks
 

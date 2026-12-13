@@ -246,7 +246,7 @@ class CampaignFromTemplateTests(TemplateBase):
         from backend.apps.mail.tests.test_audiences import LISTS
 
         made = self.template(text='Hello {{first_name|friend}}', subject='Hi')
-        audience = self.api('post', LISTS, {'name': 'a', 'domain': 'ifinmail.test'}).json()
+        audience = self.api('post', LISTS, {'name': 'a', 'domain': 'scopemail.test'}).json()
         self.api(
             'post',
             f'{LISTS}/{audience["id"]}/contacts',

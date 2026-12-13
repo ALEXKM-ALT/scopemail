@@ -1,4 +1,4 @@
-"""The ifinmail house mark and two-weight wordmark.
+"""The ScopeMail house mark and two-weight wordmark.
 
 The product's own identity appears only for the unrenamed brand without an uploaded
 logo; an uploaded logo always wins and a renamed brand shows its name as text.
@@ -44,7 +44,7 @@ class BrandingConfigIdentityTests(SimpleTestCase):
         self.assertFalse(RENAMED_WITH_LOGO.uses_default_mark)
 
     def test_product_name_is_split_into_two_weights(self) -> None:
-        self.assertEqual((DEFAULT.name_lead, DEFAULT.name_tail), ('ifin', 'mail'))
+        self.assertEqual((DEFAULT.name_lead, DEFAULT.name_tail), ('Scope', 'Mail'))
         self.assertEqual(DEFAULT.name_lead + DEFAULT.name_tail, DEFAULT.name)
 
     def test_any_other_name_is_not_split(self) -> None:
@@ -73,36 +73,36 @@ class PageIdentityTests(TestCase):
     def test_sign_in_card_shows_the_lockup_for_the_product(self) -> None:
         with override_settings(BRAND_CONFIG=DEFAULT):
             html = self.client.get(reverse('accounts:login')).content.decode()
-        self.assertIn('ifinmail-house', html)
-        self.assertIn('ifinmail-login-card__brand--lockup', html)
+        self.assertIn('scopemail-house', html)
+        self.assertIn('scopemail-login-card__brand--lockup', html)
         self.assertIn(
-            '<span class="ifinmail-brand-name">ifin'
-            '<span class="ifinmail-brand-name__tail">mail</span></span>',
+            '<span class="scopemail-brand-name">Scope'
+            '<span class="scopemail-brand-name__tail">Mail</span></span>',
             html,
         )
 
     def test_sign_in_card_has_no_house_for_a_renamed_brand(self) -> None:
         with override_settings(BRAND_CONFIG=RENAMED):
             html = self.client.get(reverse('accounts:login')).content.decode()
-        self.assertNotIn('ifinmail-house', html)
-        self.assertIn('ifinmail-login-card__brand--name', html)
+        self.assertNotIn('scopemail-house', html)
+        self.assertIn('scopemail-login-card__brand--name', html)
 
     def test_sign_in_card_prefers_an_uploaded_logo(self) -> None:
         with override_settings(BRAND_CONFIG=WITH_LOGO):
             html = self.client.get(reverse('accounts:login')).content.decode()
         self.assertIn(f'src="{LOGO}"', html)
-        self.assertNotIn('ifinmail-house', html)
-        self.assertNotIn('ifinmail-login-card__brand--lockup', html)
+        self.assertNotIn('scopemail-house', html)
+        self.assertNotIn('scopemail-login-card__brand--lockup', html)
 
     def test_public_site_header_and_footer_show_the_house(self) -> None:
         with override_settings(BRAND_CONFIG=DEFAULT):
             html = self.client.get(reverse('landing')).content.decode()
-        self.assertEqual(html.count('class="ifinmail-house ifinmail-site-brand__logo"'), 2)
+        self.assertEqual(html.count('class="scopemail-house scopemail-site-brand__logo"'), 2)
 
     def test_public_site_has_no_house_for_a_renamed_brand(self) -> None:
         with override_settings(BRAND_CONFIG=RENAMED):
             html = self.client.get(reverse('landing')).content.decode()
-        self.assertNotIn('ifinmail-house', html)
+        self.assertNotIn('scopemail-house', html)
 
     def test_default_icons_are_linked_in_the_head(self) -> None:
         with override_settings(BRAND_CONFIG=DEFAULT):
@@ -132,7 +132,9 @@ class PageIdentityTests(TestCase):
 
 class ConsoleIdentityTests(MailTablesTestCase):
     def _login_console(self) -> None:
-        admin = MailUser.objects.create_user('root@ifinmail.test', 'Correct-Horse-9', is_staff=True)
+        admin = MailUser.objects.create_user(
+            'root@scopemail.test', 'Correct-Horse-9', is_staff=True
+        )
         self.client.force_login(admin, backend='django.contrib.auth.backends.ModelBackend')
         session = self.client.session
         session['mfa_verified_at'] = timezone.now().isoformat()
@@ -142,15 +144,15 @@ class ConsoleIdentityTests(MailTablesTestCase):
         self._login_console()
         with override_settings(BRAND_CONFIG=DEFAULT):
             html = self.client.get(reverse('accounts:dashboard')).content.decode()
-        self.assertIn('class="ifinmail-house ifinmail-admin-brand-icon"', html)
-        self.assertIn('ifinmail-brand-name__tail', html)
+        self.assertIn('class="scopemail-house scopemail-admin-brand-icon"', html)
+        self.assertIn('scopemail-brand-name__tail', html)
 
     def test_sidebar_has_no_house_for_a_renamed_brand(self) -> None:
         self._login_console()
         with override_settings(BRAND_CONFIG=RENAMED):
             html = self.client.get(reverse('accounts:dashboard')).content.decode()
-        self.assertNotIn('ifinmail-house', html)
-        self.assertNotIn('ifinmail-brand-name__tail', html)
+        self.assertNotIn('scopemail-house', html)
+        self.assertNotIn('scopemail-brand-name__tail', html)
 
 
 def _png_size(path: Path) -> tuple[int, int]:

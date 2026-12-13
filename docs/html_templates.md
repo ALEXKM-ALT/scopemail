@@ -1,7 +1,7 @@
 # HTML template registry
 
 Single source: `frontend/templates/`. No app-embedded templates.
-Canonical board map: `.agents/skills/ifinmail-design-system/references/template-map.md`
+Canonical board map: `.agents/skills/scopemail-design-system/references/template-map.md`
 (50 boards). This file is the runtime registry CI and `test_frontend_contract.py`
 verify — every row must exist on disk.
 
@@ -44,9 +44,9 @@ verify — every row must exist on disk.
 | `admin/marketplace_submit.html` | (Marketplace extension) | submit a `plugin.toml` for review |
 | `admin/marketplace_submission.html` | (Marketplace extension) | review a submission (approve, reject, withdraw, retire) |
 | `admin/sending_paused.html` | (Outbound policy) | `accounts/views/sending.py` — mailboxes whose sending containment paused, with Resume; empty state says whether containment is watching |
-| `admin/assistant.html` | (Assistant extension) | `accounts/views/assistant.py` — chat workspace: conversation history grouped by recency with per-row delete and the token meter, one centred reading column (user bubble right, plain Markdown answers, "Checked N things · sent to host" disclosure, drafted plugin changes as a card with Apply), pinned composer with send icon, centred empty state with suggestions; the whole `.ifinmail-assistant` element is swapped in place by `ifinmail-assistant.js` (plain forms work without it); drawer below 1024 px |
+| `admin/assistant.html` | (Assistant extension) | `accounts/views/assistant.py` — chat workspace: conversation history grouped by recency with per-row delete and the token meter, one centred reading column (user bubble right, plain Markdown answers, "Checked N things · sent to host" disclosure, drafted plugin changes as a card with Apply), pinned composer with send icon, centred empty state with suggestions; the whole `.scopemail-assistant` element is swapped in place by `scopemail-assistant.js` (plain forms work without it); drawer below 1024 px |
 | `admin/file_storage.html` | (Storage extension) | `accounts/views/file_storage.py` — where each purpose (media, backups) is kept, the last connection test, *Test connection* and *Copy media to object storage*; extends `settings_base.html` |
-| `admin/passkeys.html` | (Security extension) | `accounts/views/passkeys.py::passkeys_page` — list, add (name + password, driven by `ifinmail-passkeys.js`) and remove passkeys; extends `settings_base.html` |
+| `admin/passkeys.html` | (Security extension) | `accounts/views/passkeys.py::passkeys_page` — list, add (name + password, driven by `scopemail-passkeys.js`) and remove passkeys; extends `settings_base.html` |
 | `admin/logs_trace.html` | (Logs extension) | `accounts/views/logs.py::logs_trace` — Mail trace: search form, one timeline per message (Postfix + Rspamd + Dovecot); extends `settings_base.html` |
 | `admin/logs_report.html` | (Logs extension) | `accounts/views/logs.py::logs_report` — Logs → Report: health banner, summary strip, log sources table, mail / web / security / changes panels, JSON export; extends `settings_base.html` |
 | `admin/threats.html` | (Threats extension) | `accounts/views/threats.py` — verdict banner, the last hour's gist (rules or assistant), summary strip, findings as health-style cards with "where to tighten" links, folded evidence, acknowledge, "Block this network" disclosure (duration + password, `threats_block`), hour-by-hour table; extends `settings_base.html` |
@@ -82,7 +82,7 @@ verify — every row must exist on disk.
 
 | Template | Board |
 |---|---|
-| `site/base.html`, `site/_nav.html`, `site/_footer.html` | Landing | shell of the public site: 60 px header, `<details>` menu on phone, footer; self-hosted fonts via the `webfonts` block of `base.html`; styles in `ifinmail-site.css` |
+| `site/base.html`, `site/_nav.html`, `site/_footer.html` | Landing | shell of the public site: 60 px header, `<details>` menu on phone, footer; self-hosted fonts via the `webfonts` block of `base.html`; styles in `scopemail-site.css` |
 | `site/landing.html` | Landing | `/`: hero with an "Example data" System health window, six capabilities, three steps, security and cost, closing band |
 | `site/features.html`, `site/pricing.html`, `site/security.html`, `site/docs.html`, `site/about.html`, `site/contact.html` | Landing (same pattern) | `/features/`, `/pricing/`, `/security/`, `/docs/`, `/about/`, `/contact/` |
 | `site/changelog.html` | Landing (same pattern) | `/changelog/`: newest releases from `CHANGELOG.md`, rendered with the `markdown` filter |

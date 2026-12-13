@@ -113,7 +113,7 @@ class PasswordNoLongerOpensTheConsoleTests(OnBase):
         wrong = self.password_login('definitely-not-it')
         self.assertEqual(right.status_code, 200)
         self.assertNotIn('_auth_user_id', self.client.session)
-        extract = lambda r: re.search(r'ifinmail-login-error">([^<]+)<', r.content.decode())  # noqa: E731
+        extract = lambda r: re.search(r'scopemail-login-error">([^<]+)<', r.content.decode())  # noqa: E731
         self.assertEqual(extract(right).group(1), extract(wrong).group(1))
         self.assertTrue(AuditEvent.objects.filter(action='login_password_refused').exists())
 
@@ -172,21 +172,21 @@ class RecoveryCodeTests(OnBase):
         self.assertEqual(self.recover(sloppy).status_code, 302)
 
     def test_the_answer_is_the_same_for_an_unknown_address_and_a_wrong_code(self) -> None:
-        unknown = self.recover(self.codes[3], 'nobody@ifinmail.test')
+        unknown = self.recover(self.codes[3], 'nobody@scopemail.test')
         wrong = self.recover('aaaa-bbbb-cccc-dddd')
-        grab = lambda r: re.search(r'ifinmail-login-error">([^<]+)<', r.content.decode()).group(1)  # noqa: E731
+        grab = lambda r: re.search(r'scopemail-login-error">([^<]+)<', r.content.decode()).group(1)  # noqa: E731
         self.assertEqual(grab(unknown), grab(wrong))
 
     def test_someone_without_passkeys_only_cannot_use_it_even_with_a_valid_looking_code(
         self,
     ) -> None:
-        other = MailUser.objects.create_user('plain@ifinmail.test', base.GOOD, is_staff=True)
+        other = MailUser.objects.create_user('plain@scopemail.test', base.GOOD, is_staff=True)
         response = self.recover(self.codes[4], other.email)
         self.assertEqual(response.status_code, 200)
         self.assertNotIn('_auth_user_id', self.client.session)
 
     def test_a_code_belongs_to_one_login(self) -> None:
-        other = MailUser.objects.create_user('other@ifinmail.test', base.GOOD, is_staff=True)
+        other = MailUser.objects.create_user('other@scopemail.test', base.GOOD, is_staff=True)
         response = self.recover(self.codes[5], other.email)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(PasswordlessService.remaining_codes(self.admin), 10)

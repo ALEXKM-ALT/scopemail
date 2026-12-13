@@ -36,7 +36,7 @@ import argparse
 import csv
 from pathlib import Path
 
-from ifinmail_client import Client, IfinmailError
+from scopemail_client import Client, ScopemailError
 
 HINTS = {
     403: 'The key lacks marketing.send, or may not send as that address.',
@@ -168,7 +168,7 @@ def main() -> None:
                 'cancel': api.cancel_campaign,
             }
             show(actions[args.command](args.campaign_id))
-    except IfinmailError as exc:
+    except ScopemailError as exc:
         hint = HINTS.get(exc.status, '')
         message = hint + exc.detail if exc.status == 422 else (hint or exc.detail)
         raise SystemExit(f'Failed. {message}') from exc

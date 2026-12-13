@@ -8,7 +8,7 @@
 #                            rendered into a texthash: map used as smtp_tls_policy_maps
 #   postfix-sender-policy.conf  who may send where: internal-only logins, paused logins and blocked
 #                            destinations (extension point postfix.sender_policy), put in front of
-#                            ifinmail_submission_restrictions
+#                            scopemail_submission_restrictions
 # A plugin value that is removed restores the value in main.cf.template, never Postfix's own
 # default (e.g. message_size_limit would otherwise drop from this server's 50 MB to 10 MB).
 # This script watches both and, when one changes, applies its allowed keys with postconf and
@@ -17,39 +17,39 @@
 # writes the file's SHA-256 to <status>/postfix-plugins.applied so the console can show
 # "Applied".
 #
-#   ifinmail-postfix-sync          run forever (default interval 10s)
-#   ifinmail-postfix-sync --once   apply once and exit (used by tests)
+#   scopemail-postfix-sync          run forever (default interval 10s)
+#   scopemail-postfix-sync --once   apply once and exit (used by tests)
 set -u
 
-FILE="${IFINMAIL_OVERRIDES_FILE:-/var/lib/ifinmail/runtime/postfix-overrides.conf}"
-STATE="${IFINMAIL_OVERRIDES_STATE:-/var/run/ifinmail-overrides.sha256}"
-INTERVAL="${IFINMAIL_SYNC_INTERVAL:-10}"
+FILE="${SCOPEMAIL_OVERRIDES_FILE:-/var/lib/scopemail/runtime/postfix-overrides.conf}"
+STATE="${SCOPEMAIL_OVERRIDES_STATE:-/var/run/scopemail-overrides.sha256}"
+INTERVAL="${SCOPEMAIL_SYNC_INTERVAL:-10}"
 POSTCONF="${POSTCONF_BIN:-postconf}"
 POSTFIX="${POSTFIX_BIN:-postfix}"
 ALLOWED_KEYS=" relayhost default_transport hopcount_limit "
 SAFE_VALUE='^[][A-Za-z0-9.:_-]*$'
-PLUGINS_FILE="${IFINMAIL_PLUGINS_FILE:-/var/lib/ifinmail/runtime/postfix-plugins.conf}"
-PLUGINS_STATE="${IFINMAIL_PLUGINS_STATE:-/var/run/ifinmail-plugins.sha256}"
+PLUGINS_FILE="${SCOPEMAIL_PLUGINS_FILE:-/var/lib/scopemail/runtime/postfix-plugins.conf}"
+PLUGINS_STATE="${SCOPEMAIL_PLUGINS_STATE:-/var/run/scopemail-plugins.sha256}"
 PLUGIN_KEYS=" always_bcc message_size_limit_mb recipient_limit "
 declare -A PLUGIN_RULES=(
     [always_bcc]='^([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+)?$'
     [message_size_limit_mb]='^([1-9]|[1-4][0-9]|50)?$'
     [recipient_limit]='^([1-9][0-9]{0,2}|1000)?$'
 )
-TEMPLATE="${IFINMAIL_MAIN_CF_TEMPLATE:-/etc/postfix/main.cf.template}"
-SENDER_FILE="${IFINMAIL_SENDER_POLICY_FILE:-/var/lib/ifinmail/runtime/postfix-sender-policy.conf}"
-SENDER_STATE="${IFINMAIL_SENDER_POLICY_STATE:-/var/run/ifinmail-sender-policy.sha256}"
-SENDER_MAP="${IFINMAIL_SENDER_POLICY_MAP:-/etc/postfix/ifinmail_internal_only}"
-DEST_MAP="${IFINMAIL_BLOCKED_DESTINATIONS_MAP:-/etc/postfix/ifinmail_blocked_destinations}"
+TEMPLATE="${SCOPEMAIL_MAIN_CF_TEMPLATE:-/etc/postfix/main.cf.template}"
+SENDER_FILE="${SCOPEMAIL_SENDER_POLICY_FILE:-/var/lib/scopemail/runtime/postfix-sender-policy.conf}"
+SENDER_STATE="${SCOPEMAIL_SENDER_POLICY_STATE:-/var/run/scopemail-sender-policy.sha256}"
+SENDER_MAP="${SCOPEMAIL_SENDER_POLICY_MAP:-/etc/postfix/scopemail_internal_only}"
+DEST_MAP="${SCOPEMAIL_BLOCKED_DESTINATIONS_MAP:-/etc/postfix/scopemail_blocked_destinations}"
 SUBMISSION_DEFAULT='permit_sasl_authenticated, reject'
-TLS_FILE="${IFINMAIL_TLS_POLICY_FILE:-/var/lib/ifinmail/runtime/postfix-tls-policy.conf}"
-TLS_STATE="${IFINMAIL_TLS_POLICY_STATE:-/var/run/ifinmail-tls-policy.sha256}"
-TLS_MAP="${IFINMAIL_TLS_POLICY_MAP:-/etc/postfix/ifinmail_tls_policy}"
+TLS_FILE="${SCOPEMAIL_TLS_POLICY_FILE:-/var/lib/scopemail/runtime/postfix-tls-policy.conf}"
+TLS_STATE="${SCOPEMAIL_TLS_POLICY_STATE:-/var/run/scopemail-tls-policy.sha256}"
+TLS_MAP="${SCOPEMAIL_TLS_POLICY_MAP:-/etc/postfix/scopemail_tls_policy}"
 DOMAIN='[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+'
-CERT_FILE="${IFINMAIL_CERT_FILE:-/etc/letsencrypt/live/${MAIL_HOSTNAME:-}/fullchain.pem}"
+CERT_FILE="${SCOPEMAIL_CERT_FILE:-/etc/letsencrypt/live/${MAIL_HOSTNAME:-}/fullchain.pem}"
 CERT_SEEN=''
 
-log() { echo "ifinmail-postfix-sync: $*"; }
+log() { echo "scopemail-postfix-sync: $*"; }
 
 # apply_file <file> <state file> <allowed keys> <value regex>; returns 0 when nothing was pending
 apply_file() {
@@ -84,7 +84,7 @@ apply_file() {
             [ -n "$value" ] && value=$((value * 1048576))
         fi
         # master.cf passes this to the submission services only (port 25 keeps Postfix's limit).
-        [ "$key" = recipient_limit ] && key=ifinmail_recipient_limit
+        [ "$key" = recipient_limit ] && key=scopemail_recipient_limit
         if [ -z "$value" ]; then
             restore_default "$key" && changed=1
         else
@@ -164,7 +164,7 @@ valid_list() {
 #   internal_only_logins  a@x,b@x  may send only to domains hosted here (class in main.cf)
 #   paused_logins         a@x      may not send at all (containment of a suspected compromise)
 #   blocked_destinations  d.test,u@d.test  nobody may send to these (subdomains included)
-# They become two texthash: maps and one parameter, ifinmail_submission_restrictions, that both
+# They become two texthash: maps and one parameter, scopemail_submission_restrictions, that both
 # submission services in master.cf use. The destination check comes first because a class that
 # permits local delivery would otherwise end the checks early. The complete value is always
 # written (never removed), so clearing every list restores the default.
@@ -201,7 +201,7 @@ apply_sender_policy() {
     local -a list=()
     if [ -n "$internal" ]; then
         IFS=',' read -r -a list <<< "$internal"
-        for item in "${list[@]}"; do action[$item]='ifinmail_internal_only'; done
+        for item in "${list[@]}"; do action[$item]='scopemail_internal_only'; done
     fi
     if [ -n "$paused" ]; then  # a pause outranks internal-only
         IFS=',' read -r -a list <<< "$paused"
@@ -222,7 +222,7 @@ apply_sender_policy() {
         restrictions="check_recipient_access texthash:$DEST_MAP, $restrictions"
     fi
     mv "$DEST_MAP.tmp" "$DEST_MAP"
-    "$POSTCONF" -e "ifinmail_submission_restrictions=$restrictions"
+    "$POSTCONF" -e "scopemail_submission_restrictions=$restrictions"
     "$POSTFIX" reload >/dev/null 2>&1 || log "postfix reload failed (not running yet?)"
     log "applied $(basename "$SENDER_FILE")"
     echo "$current" > "$SENDER_STATE"
@@ -249,8 +249,8 @@ acknowledge() {
 }
 
 # Queue counts for the console's System health page (it cannot see Postfix's spool).
-STATUS_DIR="${IFINMAIL_STATUS_DIR:-/var/lib/ifinmail/status}"
-QUEUE_EVERY="${IFINMAIL_QUEUE_EVERY:-6}"   # loops between publications (6 x 10s = 1 min)
+STATUS_DIR="${SCOPEMAIL_STATUS_DIR:-/var/lib/scopemail/status}"
+QUEUE_EVERY="${SCOPEMAIL_QUEUE_EVERY:-6}"   # loops between publications (6 x 10s = 1 min)
 
 publish_queue() {
     [ -d "$STATUS_DIR" ] && [ -w "$STATUS_DIR" ] || return 0

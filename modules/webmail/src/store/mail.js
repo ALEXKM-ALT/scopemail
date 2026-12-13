@@ -80,7 +80,7 @@ export const useMailStore = defineStore('mail', () => {
   // Stores the last list snapshot per scope+folder in localStorage so the
   // inbox paints instantly on open, then the network refresh replaces it.
   // Bodies are stripped and the list capped — small, quota-safe payloads.
-  const CACHE_PREFIX = 'ifinmail_inbox_cache_v1:'
+  const CACHE_PREFIX = 'scopemail_inbox_cache_v1:'
   const CACHE_MAX = 50
 
   function cacheKey(scope, folderName) {

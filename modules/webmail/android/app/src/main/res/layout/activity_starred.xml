@@ -5,21 +5,21 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/ifm_bg">
+    android:background="@color/spm_bg">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@color/ifm_surface"
+        android:background="@color/spm_surface"
         app:navigationIcon="@drawable/ic_back"
         app:title="Starred"
-        app:titleTextColor="@color/ifm_text_primary"/>
+        app:titleTextColor="@color/spm_text_primary"/>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/ifm_surface"
+        android:background="@color/spm_surface"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
@@ -36,7 +36,7 @@
             android:textSize="14sp"/>
     </LinearLayout>
 
-    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/ifm_divider"/>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/spm_divider"/>
 
     <!-- reuses item_email.xml rows, filtered to starred==true -->
     <androidx.recyclerview.widget.RecyclerView
@@ -44,7 +44,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@color/ifm_surface"
+        android:background="@color/spm_surface"
         xmlns:tools="http://schemas.android.com/tools"
         tools:listitem="@layout/item_email"/>
 

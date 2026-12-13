@@ -1,4 +1,4 @@
-# Dovecot auth-sql.conf.ext — SQL authentication for ifinmail
+# Dovecot auth-sql.conf.ext — SQL authentication for scopemail
 passdb {
   driver = sql
   args = /etc/dovecot/dovecot-sql.conf.ext

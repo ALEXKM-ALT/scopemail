@@ -129,7 +129,7 @@ def _fetch(
     try:
         connection.putrequest('GET', path, skip_host=True, skip_accept_encoding=True)
         connection.putheader('Host', host)
-        connection.putheader('User-Agent', 'ifinmail-exposure-check')
+        connection.putheader('User-Agent', 'scopemail-exposure-check')
         connection.endheaders()
         response = connection.getresponse()
         response.read(2048)

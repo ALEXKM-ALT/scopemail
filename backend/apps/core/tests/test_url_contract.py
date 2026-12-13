@@ -71,8 +71,8 @@ class ScriptAndCodeUrlTests(SimpleTestCase):
             r"""['"`](/(?:accounts|api|updates|download|dns|mail|media)/[^'"`]*)['"`]"""
         )
         # service-worker.js runs outside any page and keeps its own cache list (STATIC_URL is the
-        # fixed '/static/'); ifinmail-api.js is a client for the legacy /v1 base and is not loaded.
-        skip = {'service-worker.js', 'ifinmail-api.js'}
+        # fixed '/static/'); scopemail-api.js is a client for the legacy /v1 base and is not loaded.
+        skip = {'service-worker.js', 'scopemail-api.js'}
         found = [
             f'{p.name}: {m.group(1)}'
             for p in source_files(JS, ('.js',))
@@ -99,7 +99,7 @@ class ScriptAndCodeUrlTests(SimpleTestCase):
         self.assertEqual(found, [], 'use reverse() / site_url.absolute_url()')
 
     def test_no_default_points_at_a_domain_that_is_not_ours(self) -> None:
-        pattern = re.compile(r'ifinmail\.(?:io|dev|com|org|net)\b')
+        pattern = re.compile(r'scopemail\.(?:io|dev|com|org|net)\b')
         found = [
             f'{p.relative_to(ROOT)}: {m.group(0)}'
             for base in (BACKEND, TEMPLATES, JS)
@@ -203,7 +203,7 @@ class PagesCarryTheCurrentDomainTests(TestCase):
             ).content.decode()
         self.assertIn('https://console.example.test/accounts/login/', html)
         self.assertIn(
-            'curl -u ifm_KEY:ifs_SECRET https://console.example.test/api/v1/mailboxes', html
+            'curl -u spm_KEY:sps_SECRET https://console.example.test/api/v1/mailboxes', html
         )
         self.assertNotIn('mail.your-domain', html)
 

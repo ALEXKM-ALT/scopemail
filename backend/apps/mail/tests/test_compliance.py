@@ -14,7 +14,7 @@ from backend.apps.mail.models import Suppression
 from backend.apps.mail.services import compliance, delivery_events
 
 PLUGIN = 'sender-compliance'
-GOOD = dict(send_base.GOOD_MESSAGE)  # billing@ifinmail.test -> ana@example.org
+GOOD = dict(send_base.GOOD_MESSAGE)  # billing@scopemail.test -> ana@example.org
 
 
 @override_settings(CACHES=base.LOCMEM)
@@ -27,7 +27,7 @@ class ComplianceBase(send_base.SendBase):
         self.auth, self.row = self.sender_key()
 
     def enable(self, **settings: object) -> None:
-        InstallationService.install(PLUGIN, settings, 'root@ifinmail.test')
+        InstallationService.install(PLUGIN, settings, 'root@scopemail.test')
 
     def send_body(self, **overrides: object):  # noqa: ANN201
         return self.send({**GOOD, **overrides}, **self.auth)
@@ -36,7 +36,7 @@ class ComplianceBase(send_base.SendBase):
 class SuppressionTests(ComplianceBase):
     def test_suppressed_recipients_are_left_out_and_listed(self) -> None:
         self.enable()
-        compliance.suppress('ifinmail.test', 'ana@example.org', Suppression.UNSUBSCRIBED)
+        compliance.suppress('scopemail.test', 'ana@example.org', Suppression.UNSUBSCRIBED)
         response = self.send_body(to=['ana@example.org', 'bob@example.org'])
         self.assertEqual(response.status_code, 202, response.content)
         self.assertEqual(response.json()['suppressed'], ['ana@example.org'])
@@ -45,7 +45,7 @@ class SuppressionTests(ComplianceBase):
 
     def test_nobody_left_is_refused(self) -> None:
         self.enable()
-        compliance.suppress('ifinmail.test', 'ana@example.org', Suppression.BOUNCED)
+        compliance.suppress('scopemail.test', 'ana@example.org', Suppression.BOUNCED)
         response = self.send_body()
         self.assertEqual(response.status_code, 422)
         self.assertEqual(mail.outbox, [])
@@ -56,7 +56,7 @@ class SuppressionTests(ComplianceBase):
         self.assertEqual(self.send_body().json()['suppressed'], [])
 
     def test_without_the_plugin_the_list_is_not_applied(self) -> None:
-        compliance.suppress('ifinmail.test', 'ana@example.org', Suppression.UNSUBSCRIBED)
+        compliance.suppress('scopemail.test', 'ana@example.org', Suppression.UNSUBSCRIBED)
         self.assertEqual(self.send_body().status_code, 202)
         self.assertEqual(len(mail.outbox), 1)
 
@@ -69,7 +69,7 @@ class SuppressionTests(ComplianceBase):
             secret=self.auth['secret'],
             body={
                 'address': 'Ana@Example.org',
-                'domain': 'ifinmail.test',
+                'domain': 'scopemail.test',
                 'detail': 'app unsubscribe',
             },
         )
@@ -80,7 +80,7 @@ class SuppressionTests(ComplianceBase):
             '/api/v1/suppressions',
             key=self.auth['key'],
             secret=self.auth['secret'],
-            body={'address': 'ana@example.org', 'domain': 'ifinmail.test'},
+            body={'address': 'ana@example.org', 'domain': 'scopemail.test'},
         )
         self.assertEqual(again.status_code, 409)
         foreign = self.call(
@@ -97,7 +97,7 @@ class SuppressionTests(ComplianceBase):
         self.assertEqual(listed['count'], 1)
         removed = self.call(
             'delete',
-            '/api/v1/suppressions/ifinmail.test/ana@example.org',
+            '/api/v1/suppressions/scopemail.test/ana@example.org',
             key=self.key,
             secret=self.secret,
         )
@@ -119,7 +119,7 @@ class UnsubscribeTests(ComplianceBase):
         row = Suppression.objects.get()
         self.assertEqual(
             (row.domain, row.address, row.reason),
-            ('ifinmail.test', 'ana@example.org', 'unsubscribed'),
+            ('scopemail.test', 'ana@example.org', 'unsubscribed'),
         )
         self.assertEqual(self.send_body().status_code, 422)  # never again
 
@@ -137,7 +137,7 @@ class UnsubscribeTests(ComplianceBase):
         self.assertEqual(response.status_code, 422)
 
     def test_a_forged_or_changed_link_does_nothing(self) -> None:
-        token = compliance.unsubscribe_token('billing@ifinmail.test', 'ana@example.org')
+        token = compliance.unsubscribe_token('billing@scopemail.test', 'ana@example.org')
         response = self.client.post(reverse('unsubscribe', args=[token[:-2] + 'xx']))
         self.assertEqual(response.status_code, 404)
         self.assertFalse(Suppression.objects.exists())
@@ -194,7 +194,7 @@ class ConsoleTests(ComplianceBase):
         session.save()
         url = reverse('accounts:suppressions_action')
         self.client.post(
-            url, {'action': 'add', 'address': 'x@example.org', 'domain': 'ifinmail.test'}
+            url, {'action': 'add', 'address': 'x@example.org', 'domain': 'scopemail.test'}
         )
         self.assertContains(self.client.get(reverse('accounts:suppressions')), 'x@example.org')
         compliance.count(self.row.prefix, delivered=40, bounced=20)
@@ -202,6 +202,6 @@ class ConsoleTests(ComplianceBase):
         self.client.post(url, {'action': 'resume', 'prefix': self.row.prefix})
         self.assertIsNone(compliance.paused(self.row.prefix))
         self.client.post(
-            url, {'action': 'remove', 'address': 'x@example.org', 'domain': 'ifinmail.test'}
+            url, {'action': 'remove', 'address': 'x@example.org', 'domain': 'scopemail.test'}
         )
         self.assertFalse(Suppression.objects.exists())

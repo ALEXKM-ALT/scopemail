@@ -2,7 +2,7 @@
 
 Self-hosted email platform — run your own mail server on a single VPS. Handles SMTP, IMAP, spam filtering, TLS, DKIM signing, and backups. Built on Django, Postfix, Dovecot, Rspamd, PostgreSQL, and Redis, all containerized with Docker Compose.
 
-ScopeMail is built on the open-source [ifinmail](https://github.com/ifinsta/ifinmail) codebase. The internal identifiers (`ifinmail`, `ifm_` keys, environment variables, database tables and API paths) keep their original names for compatibility; the product name, console branding and website are ScopeMail. See [docs/SCOPEMAIL.md](docs/SCOPEMAIL.md) for the product architecture and integration plan.
+ScopeMail is a single product end to end: the console, public site, installer, packages, environment variables, database tables, storage paths and API prefixes all use the ScopeMail name. There are no legacy brand aliases. See [docs/SCOPEMAIL.md](docs/SCOPEMAIL.md) for the architecture and integration plan.
 
 ## Quickstart
 
@@ -133,7 +133,7 @@ Clients configure themselves: `autoconfig.<domain>` and `autodiscover.<domain>` 
 
 ## Scheduled jobs and backups
 
-A `worker` container runs the periodic jobs (with Celery's scheduler built in): DNS verification (every 15 minutes), DKIM key files, the certificate hostname list, certificate-expiry warnings by email (14 days), re-publishing the outbound settings, and the event scans and webhook delivery described [below](#event-scans-and-webhook-delivery). `make provision` also installs a daily encrypted backup in `/etc/cron.d/ifinmail-backup` and enables automatic OS security updates. Container images are updated with `make reload`.
+A `worker` container runs the periodic jobs (with Celery's scheduler built in): DNS verification (every 15 minutes), DKIM key files, the certificate hostname list, certificate-expiry warnings by email (14 days), re-publishing the outbound settings, and the event scans and webhook delivery described [below](#event-scans-and-webhook-delivery). `make provision` also installs a daily encrypted backup in `/etc/cron.d/scopemail-backup` and enables automatic OS security updates. Container images are updated with `make reload`.
 
 ### Event scans and webhook delivery
 
@@ -203,8 +203,8 @@ worker jobs make that happen; a job for a plugin that is not installed does noth
 
 **For the receiver**
 
-Every attempt is a `POST` with the same `X-Ifinmail-Event-Id` (`evt_…`) and
-`X-Ifinmail-Signature: t=<unix time>,v1=<hex HMAC-SHA256 of "<t>.<body>" with the endpoint's secret>`.
+Every attempt is a `POST` with the same `X-Scopemail-Event-Id` (`evt_…`) and
+`X-Scopemail-Signature: t=<unix time>,v1=<hex HMAC-SHA256 of "<t>.<body>" with the endpoint's secret>`.
 Delivery is **at least once**: a delivery in flight when a worker dies is sent again once its
 claim has run out, so **deduplicate on the event id**, and reject a signature whose `t` is more
 than five minutes old.
@@ -240,7 +240,7 @@ checked twice (by the console and by the container that applies it).
 - Each plugin page shows exactly what it changes and whether the mail server has applied it. Disable or
   uninstall removes the values again. Failures and unapplied changes show in System health.
 - Authoring guide, state machines and the 331 handled edge cases:
-  `.agents/skills/ifinmail-plugins/`. In a development checkout, check a manifest with
+  `.agents/skills/scopemail-plugins/`. In a development checkout, check a manifest with
   `python manage.py validate_plugin path/to/plugin.toml`.
 
 ### Marketing campaigns
@@ -260,7 +260,7 @@ a key with the `marketing.send` scope and the addresses it may send as. That sco
 send a password reset.
 
 ```bash
-curl -u ifm_KEY:ifs_SECRET -X POST https://mail.yourdomain.com/api/v1/campaigns \
+curl -u spm_KEY:sps_SECRET -X POST https://mail.yourdomain.com/api/v1/campaigns \
   -H 'Content-Type: application/json' -H 'Idempotency-Key: spring-2026' \
   -d '{"from":"news@example.com","name":"Spring sale",
        "subject":"Spring sale, {{first_name|friend}}",
@@ -340,18 +340,18 @@ so a campaign can name one instead:
 
 ```bash
 # once: a list for one of your sending domains
-curl -u ifm_KEY:ifs_SECRET -X POST https://mail.yourdomain.com/api/v1/audiences \
+curl -u spm_KEY:sps_SECRET -X POST https://mail.yourdomain.com/api/v1/audiences \
   -H 'Content-Type: application/json' \
   -d '{"name":"Newsletter","domain":"example.com"}'          # -> {"id": "7d2e...", ...}
 
 # load it, 1,000 people per call; send the whole export again whenever it changes
-curl -u ifm_KEY:ifs_SECRET -X POST https://mail.yourdomain.com/api/v1/audiences/7d2e.../contacts \
+curl -u spm_KEY:sps_SECRET -X POST https://mail.yourdomain.com/api/v1/audiences/7d2e.../contacts \
   -H 'Content-Type: application/json' \
   -d '{"contacts":[{"email":"ana@example.org","merge":{"first_name":"Ana"}},
                    {"email":"bob@example.org"}]}'              # -> {"added": 2, "updated": 0, ...}
 
 # then send to all of it
-curl -u ifm_KEY:ifs_SECRET -X POST https://mail.yourdomain.com/api/v1/campaigns \
+curl -u spm_KEY:sps_SECRET -X POST https://mail.yourdomain.com/api/v1/campaigns \
   -H 'Content-Type: application/json' \
   -d '{"from":"news@example.com","subject":"Spring sale, {{first_name|friend}}",
        "text":"Hi {{first_name|friend}}!","audience":"7d2e..."}'
@@ -387,12 +387,12 @@ curl -u ifm_KEY:ifs_SECRET -X POST https://mail.yourdomain.com/api/v1/campaigns 
 update) is kept once and named by campaigns:
 
 ```bash
-curl -u ifm_KEY:ifs_SECRET -X POST https://mail.yourdomain.com/api/v1/templates \
+curl -u spm_KEY:sps_SECRET -X POST https://mail.yourdomain.com/api/v1/templates \
   -H 'Content-Type: application/json' \
   -d '{"name":"Monthly update","subject":"News for {{first_name|you}}",
        "html":"<p>Hi {{first_name|you}}, ...</p>","text":"Hi {{first_name|you}}, ..."}'   # -> {"id": "4c1a...", "tags": [...]}
 
-curl -u ifm_KEY:ifs_SECRET -X POST https://mail.yourdomain.com/api/v1/campaigns \
+curl -u spm_KEY:sps_SECRET -X POST https://mail.yourdomain.com/api/v1/campaigns \
   -H 'Content-Type: application/json' \
   -d '{"from":"news@example.com","template":"4c1a...","audience":"7d2e..."}'
 ```
@@ -526,7 +526,7 @@ steps make them survive losing it:
    the last verified copy and turns red if it stops.
 2. **Store the key away from the server.** The key that opens the backups is generated on this
    server, so a lost server means unreadable backups. Run `sudo make backup-key` once: it writes
-   the key and its passphrase to `/root/ifinmail-backup-key`, proves that on their own they decrypt
+   the key and its passphrase to `/root/scopemail-backup-key`, proves that on their own they decrypt
    the newest backup, and tells System health. Move both files to a password manager or an
    encrypted drive, then delete them from the server. Do not store them next to the off-site
    backups.
@@ -548,14 +548,14 @@ Programs can manage mailboxes, aliases and domains through a versioned HTTP API 
 `https://mail.yourdomain.com/api/v1/` (contract: `/api/v1/openapi.json`; the versions this server
 speaks: `/api/`).
 
-1. **Create a key**: Settings → **API keys**. You get a **key** (`ifm_…`, public, safe to log) and a
-   **secret** (`ifs_…`, shown once). Choose the scopes it needs, how long it lives (up to 90 days),
+1. **Create a key**: Settings → **API keys**. You get a **key** (`spm_…`, public, safe to log) and a
+   **secret** (`sps_…`, shown once). Choose the scopes it needs, how long it lives (up to 90 days),
    optionally the networks it may be used from and a calls-per-minute limit.
 2. **Call it** with HTTP Basic, or with one Bearer value:
 
    ```bash
-   curl -u ifm_KEY:ifs_SECRET https://mail.yourdomain.com/api/v1/status
-   curl -H "Authorization: Bearer ifm.KEY.ifs_SECRET" https://mail.yourdomain.com/api/v1/status
+   curl -u spm_KEY:sps_SECRET https://mail.yourdomain.com/api/v1/status
+   curl -H "Authorization: Bearer spm.KEY.sps_SECRET" https://mail.yourdomain.com/api/v1/status
    ```
 
 **Python:** [`examples/python`](examples/python) has a single-file client (key from the
@@ -593,7 +593,7 @@ you what a key may do and which keys look unsafe. Ask it "how can a program crea
   or `*@example.com` for a whole domain) and has a daily cap on recipients (default 500):
 
   ```bash
-  curl -u ifm_KEY:ifs_SECRET -X POST https://mail.yourdomain.com/api/v1/messages \
+  curl -u spm_KEY:sps_SECRET -X POST https://mail.yourdomain.com/api/v1/messages \
     -H 'Content-Type: application/json' -H 'Idempotency-Key: order-1001' \
     -d '{"from":"billing@example.com","to":["ana@example.org"],"subject":"Your invoice",
          "text":"Thanks for your order.","html":"<p>Thanks for <b>your order</b>.</p>"}'
@@ -610,11 +610,11 @@ you what a key may do and which keys look unsafe. Ask it "how can a program crea
   is no Sent folder for API mail.
 - **AI agents (Model Context Protocol).** Install the *Agent gateway* plugin and point an MCP
   client at `https://mail.yourdomain.com/mcp` with a key as a bearer token
-  (`Authorization: Bearer ifm.<prefix>.<secret>`, the form shown when the key is created):
+  (`Authorization: Bearer spm.<prefix>.<secret>`, the form shown when the key is created):
 
   ```bash
-  claude mcp add --transport http ifinmail https://mail.yourdomain.com/mcp \
-    --header "Authorization: Bearer ifm.PREFIX.SECRET"
+  claude mcp add --transport http scopemail https://mail.yourdomain.com/mcp \
+    --header "Authorization: Bearer spm.PREFIX.SECRET"
   ```
 
   The agent sees only the tools its key's scopes allow: `create_inbox`, `list_inboxes`,
@@ -769,7 +769,7 @@ switch it off at the bottom of that page or with `UPDATE_CHECK_ENABLED=0`). When
 available the dashboard says so.
 
 ```bash
-cd ~/ifinmail
+cd ~/scopemail
 sudo make version            # installed version, latest release, update history
 sudo make update             # latest release (or: sudo make update TO=v0.0.1)
 sudo make rollback           # back to the version before the last update
@@ -783,7 +783,7 @@ volumes every version shares. The last five snapshots are kept.
 
 Every update rebuilds the images, which leaves build cache and the replaced images behind.
 `provisioning/scripts/docker_clean.sh` removes them after each successful update and every day
-at 04:50 (log: `/var/log/ifinmail-docker-clean.log`): images without a name, `ifinmail/*` test
+at 04:50 (log: `/var/log/scopemail-docker-clean.log`): images without a name, `scopemail/*` test
 tags no container uses, stopped stack containers, build cache unused for 7 days and anything
 above 3 GB of it, or all of it once the disk is 85% full. Volumes, images in use and other
 projects' Docker objects are never touched, and a rollback rebuilds from git, so it needs none
@@ -802,7 +802,7 @@ provisioning/scripts/uninstall.sh --check        # list anything left of an inst
 
 Uninstall removes the containers, volumes, images, backup cron job, system settings, backup
 key, logs, backups and the install directory, and undoes only what the installer recorded
-creating in `/var/lib/ifinmail/manifest`. Docker stays unless `--remove-docker` is given.
+creating in `/var/lib/scopemail/manifest`. Docker stays unless `--remove-docker` is given.
 Records at your registrar (nameservers, glue, DS) and the reverse DNS at your VPS provider are
 yours to remove.
 

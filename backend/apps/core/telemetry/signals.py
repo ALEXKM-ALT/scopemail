@@ -44,6 +44,6 @@ def _capture_task_failure(
 try:  # Celery is optional in some test contexts.
     from celery.signals import task_failure
 
-    task_failure.connect(_capture_task_failure, dispatch_uid='ifinmail-telemetry-task-failure')
+    task_failure.connect(_capture_task_failure, dispatch_uid='scopemail-telemetry-task-failure')
 except Exception:  # pragma: no cover — celery import guard
     pass

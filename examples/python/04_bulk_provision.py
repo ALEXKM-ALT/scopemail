@@ -19,7 +19,7 @@ import argparse
 import csv
 import sys
 
-from ifinmail_client import Client, IfinmailError
+from scopemail_client import Client, ScopemailError
 
 MB = 1024 * 1024
 
@@ -49,7 +49,7 @@ def main() -> int:
             api.create_mailbox(address, password, int(quota) * MB if quota else None)
             created += 1
             print(f'created  {address}')
-        except IfinmailError as exc:
+        except ScopemailError as exc:
             if exc.status == 409:  # already there
                 skipped += 1
                 print(f'exists   {address}')

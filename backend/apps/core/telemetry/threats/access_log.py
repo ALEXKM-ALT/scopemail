@@ -1,4 +1,4 @@
-"""Reading nginx's JSON access log (see ``log_format ifinmail_json`` in the nginx config).
+"""Reading nginx's JSON access log (see ``log_format scopemail_json`` in the nginx config).
 
 The reader is stateless: it parses the newest part of the log and keeps the requests of the
 window asked for. That keeps it simple and correct across restarts and rotations, and the cost is
@@ -18,7 +18,7 @@ from pathlib import Path
 from .classify import clean
 from .types import Access
 
-DEFAULT_PATH = '/var/log/ifinmail/access.json'
+DEFAULT_PATH = '/var/log/scopemail/access.json'
 MAX_BYTES = 24 * 1024 * 1024  # per run, across both files
 MAX_LINE = 4096
 
@@ -44,7 +44,7 @@ def network_of(ip: str) -> str:
 
 
 def log_path() -> Path:
-    return Path(os.environ.get('IFINMAIL_ACCESS_LOG', DEFAULT_PATH))
+    return Path(os.environ.get('SCOPEMAIL_ACCESS_LOG', DEFAULT_PATH))
 
 
 def _tail(path: Path, budget: int) -> tuple[bytes, int]:

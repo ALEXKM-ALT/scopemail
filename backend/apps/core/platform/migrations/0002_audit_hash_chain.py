@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-    dependencies = [('ifinmail_services', '0001_initial')]
+    dependencies = [('scopemail_services', '0001_initial')]
 
     operations = [
         migrations.AlterField(

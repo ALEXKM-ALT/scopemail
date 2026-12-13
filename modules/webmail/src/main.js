@@ -11,7 +11,7 @@ async function bootstrap() {
   await initSession()
 
   if (isNative) {
-    const stored = (() => { try { return JSON.parse(localStorage.getItem('ifinmail_prefs_v1') || '{}') } catch { return {} } })()
+    const stored = (() => { try { return JSON.parse(localStorage.getItem('scopemail_prefs_v1') || '{}') } catch { return {} } })()
     applyStatusBar(stored.theme || 'light')
     initBackButton(router)
     registerPush()
@@ -32,7 +32,7 @@ async function registerPush() {
 
     PushNotifications.addListener('registration', async ({ value }) => {
       try {
-        localStorage.setItem('ifinmail_push_token', value)
+        localStorage.setItem('scopemail_push_token', value)
       } catch { /* ignore */ }
     })
 

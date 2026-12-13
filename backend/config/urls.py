@@ -1,5 +1,5 @@
 """
-Root URL configuration for ifinmail.
+Root URL configuration for scopemail.
 """
 
 import logging

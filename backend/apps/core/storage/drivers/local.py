@@ -152,7 +152,7 @@ class LocalStore:
 
     def probe(self) -> ProbeResult:
         started = time.monotonic()
-        key = f'.ifinmail-probe/{uuid.uuid4().hex}'
+        key = f'.scopemail-probe/{uuid.uuid4().hex}'
         try:
             body = os.urandom(32)
             self.put(key, body)

@@ -331,7 +331,7 @@ class InstallationService:
     def _check_compatible(manifest: PluginManifest) -> None:
         if not is_compatible(manifest):
             raise PluginError(
-                f'{manifest.name} {manifest.version} needs ifinmail {manifest.requires_core} '
+                f'{manifest.name} {manifest.version} needs scopemail {manifest.requires_core} '
                 'or newer.'
             )
 

@@ -201,7 +201,9 @@ class FigureTests(SimpleTestCase):
 class _PageCase(MailTablesTestCase):
     def setUp(self) -> None:
         super().setUp()
-        admin = MailUser.objects.create_user('root@ifinmail.test', 'Correct-Horse-9', is_staff=True)
+        admin = MailUser.objects.create_user(
+            'root@scopemail.test', 'Correct-Horse-9', is_staff=True
+        )
         self.client.force_login(admin, backend=MODEL_BACKEND)
         session = self.client.session
         session['mfa_verified_at'] = timezone.now().isoformat()
@@ -311,7 +313,7 @@ class PageTests(_PageCase):
             self.assertEqual(spam_policy.providers()[0].kind, 'dnsbl')
 
     def test_only_those_who_manage_security_can_change_it(self) -> None:
-        plain = MailUser.objects.create_user('plain@ifinmail.test', 'Correct-Horse-9')
+        plain = MailUser.objects.create_user('plain@scopemail.test', 'Correct-Horse-9')
         self.client.logout()
         self.client.force_login(plain, backend=MODEL_BACKEND)
         for name in ('spam_sensitivity', 'spam_add_provider'):
@@ -339,7 +341,7 @@ class PageTests(_PageCase):
         week = report.spam_section('week', now)
         self.assertEqual(week['scanned'], 149)
         html = self.page().content.decode()
-        self.assertIn('ifinmail-chart-bars', html)
+        self.assertIn('scopemail-chart-bars', html)
         self.assertIn('>49<', html)
 
 

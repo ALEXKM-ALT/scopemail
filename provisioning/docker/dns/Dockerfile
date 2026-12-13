@@ -8,9 +8,9 @@ RUN apt-get update \
     && chown -R knot:knot /run/knot /var/lib/knot
 
 COPY knot.conf /etc/knot/knot.conf
-COPY entrypoint.sh /usr/local/bin/ifinmail-dns
-RUN chmod +x /usr/local/bin/ifinmail-dns
+COPY entrypoint.sh /usr/local/bin/scopemail-dns
+RUN chmod +x /usr/local/bin/scopemail-dns
 
 EXPOSE 53/udp 53/tcp
 VOLUME ["/var/lib/knot"]
-ENTRYPOINT ["/usr/local/bin/ifinmail-dns"]
+ENTRYPOINT ["/usr/local/bin/scopemail-dns"]

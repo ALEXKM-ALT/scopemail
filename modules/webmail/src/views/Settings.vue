@@ -93,9 +93,9 @@
       <div v-if="open === 'autoreply'" class="px-3.5 py-3 border-t border-divider bg-surface-1 fade-in">
         <label class="text-label-md text-on-surface font-medium">ScopeMail mailbox</label>
         <select v-model="vacAccount" class="mt-1 mb-2 w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-2.5 py-2 text-body-md text-on-surface focus:outline-none">
-          <option v-for="a in ifinmailAccounts" :key="a.id" :value="String(a.id)">{{ a.label || a.email }}</option>
+          <option v-for="a in scopemailAccounts" :key="a.id" :value="String(a.id)">{{ a.label || a.email }}</option>
         </select>
-        <p v-if="!ifinmailAccounts.length" class="text-body-sm text-muted mb-2">Connect a ScopeMail mailbox first — auto-reply runs on the server.</p>
+        <p v-if="!scopemailAccounts.length" class="text-body-sm text-muted mb-2">Connect a ScopeMail mailbox first — auto-reply runs on the server.</p>
         <label class="flex items-center gap-2 mb-2 cursor-pointer">
           <input v-model="vacEnabled" type="checkbox" class="w-4 h-4 accent-primary" />
           <span class="text-body-sm text-on-surface">Out of office replies on</span>
@@ -114,9 +114,9 @@
       <div v-if="open === 'forwarding'" class="px-3.5 py-3 border-t border-divider bg-surface-1 fade-in">
         <label class="text-label-md text-on-surface font-medium">ScopeMail mailbox</label>
         <select v-model="fwdAccount" class="mt-1 mb-2 w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-2.5 py-2 text-body-md text-on-surface focus:outline-none">
-          <option v-for="a in ifinmailAccounts" :key="a.id" :value="String(a.id)">{{ a.label || a.email }}</option>
+          <option v-for="a in scopemailAccounts" :key="a.id" :value="String(a.id)">{{ a.label || a.email }}</option>
         </select>
-        <p v-if="!ifinmailAccounts.length" class="text-body-sm text-muted mb-2">Connect a ScopeMail mailbox first — forwarding runs on the server.</p>
+        <p v-if="!scopemailAccounts.length" class="text-body-sm text-muted mb-2">Connect a ScopeMail mailbox first — forwarding runs on the server.</p>
         <label class="flex items-center gap-2 mb-2 cursor-pointer">
           <input v-model="fwdEnabled" type="checkbox" class="w-4 h-4 accent-primary" />
           <span class="text-body-sm text-on-surface">Forward incoming mail</span>
@@ -343,7 +343,7 @@ function saveTemplate() {
 }
 
 // Auto-reply
-const ifinmailAccounts = computed(() => accountsStore.accounts.filter(a => a.provider === 'ifinmail'))
+const scopemailAccounts = computed(() => accountsStore.accounts.filter(a => a.provider === 'scopemail'))
 const vacAccount = ref('')
 const vacEnabled = ref(false)
 const vacSubject = ref('')
@@ -354,8 +354,8 @@ const vacOk = ref(false)
 
 async function loadVacation() {
   vacMsg.value = ''
-  if (!vacAccount.value && ifinmailAccounts.value.length) {
-    vacAccount.value = String(ifinmailAccounts.value[0].id)
+  if (!vacAccount.value && scopemailAccounts.value.length) {
+    vacAccount.value = String(scopemailAccounts.value[0].id)
   }
   if (!vacAccount.value) return
   try {
@@ -399,8 +399,8 @@ const fwdOk = ref(false)
 
 async function loadForwarding() {
   fwdMsg.value = ''
-  if (!fwdAccount.value && ifinmailAccounts.value.length) {
-    fwdAccount.value = String(ifinmailAccounts.value[0].id)
+  if (!fwdAccount.value && scopemailAccounts.value.length) {
+    fwdAccount.value = String(scopemailAccounts.value[0].id)
   }
   if (!fwdAccount.value) return
   try {

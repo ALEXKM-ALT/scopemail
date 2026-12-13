@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <group android:checkableBehavior="single">
-        <item android:id="@+id/nav_inbox" android:icon="@drawable/ic_ifinmail_logo" android:title="Inbox" android:checked="true"/>
+        <item android:id="@+id/nav_inbox" android:icon="@drawable/ic_scopemail_logo" android:title="Inbox" android:checked="true"/>
         <item android:id="@+id/nav_starred" android:icon="@drawable/ic_star_outline" android:title="Starred"/>
         <item android:id="@+id/nav_snoozed" android:icon="@drawable/ic_notifications" android:title="Snoozed"/>
         <item android:id="@+id/nav_sent" android:icon="@drawable/ic_send" android:title="Sent"/>

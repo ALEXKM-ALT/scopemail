@@ -50,7 +50,7 @@ MAX_LINKS = 100  # tracked links per campaign; further ones are left as written
 MAX_URL = 2000
 MAX_BUCKETS = 500  # points returned in a report's timeline
 
-_SALT = 'ifinmail.marketing.tracking.v1'
+_SALT = 'scopemail.marketing.tracking.v1'
 _SIGNATURE_LENGTH = 20
 
 # <a ... href="...">  or  href='...'  (the value is what is rewritten)

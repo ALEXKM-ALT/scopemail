@@ -67,7 +67,7 @@ UNKNOWN = Place()
 
 
 def db_path() -> Path:
-    override = os.environ.get('IFINMAIL_GEO_DB')
+    override = os.environ.get('SCOPEMAIL_GEO_DB')
     return Path(override) if override else runtime_dir() / 'geo' / 'geo.sqlite'
 
 
@@ -261,7 +261,7 @@ def build(country_csv: Iterable[str], asn_csv: Iterable[str], target: Path, vers
 
 
 def _download(url: str) -> bytes:
-    request = urllib.request.Request(url, headers={'User-Agent': 'ifinmail-geo-refresh'})  # noqa: S310
+    request = urllib.request.Request(url, headers={'User-Agent': 'scopemail-geo-refresh'})  # noqa: S310
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
         data: bytes = response.read(MAX_DOWNLOAD + 1)
     if len(data) > MAX_DOWNLOAD:

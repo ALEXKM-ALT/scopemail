@@ -115,7 +115,9 @@ class DnsEndpointTests(MailTablesTestCase):
 
     def setUp(self) -> None:
         super().setUp()
-        admin = MailUser.objects.create_user('root@ifinmail.test', 'Correct-Horse-9', is_staff=True)
+        admin = MailUser.objects.create_user(
+            'root@scopemail.test', 'Correct-Horse-9', is_staff=True
+        )
         self.client.force_login(admin, backend=MODEL_BACKEND)
         from django.utils import timezone
 
@@ -174,16 +176,16 @@ class DnsEndpointTests(MailTablesTestCase):
     def test_dns_status_stores_the_result_on_the_domain(self) -> None:
         from backend.apps.domains.models import Domain
 
-        Domain.objects.create(name='ifinmail.test')
+        Domain.objects.create(name='scopemail.test')
 
         def fake(name: str, rdtype: str):
-            return ['10 mail.ifinmail.test'] if rdtype == 'MX' else []
+            return ['10 mail.scopemail.test'] if rdtype == 'MX' else []
 
         with patch(_LOOKUP, side_effect=fake):
             data = json.loads(
-                self.client.get(reverse('dns:status'), {'domain': 'ifinmail.test'}).content
+                self.client.get(reverse('dns:status'), {'domain': 'scopemail.test'}).content
             )
         self.assertEqual(data['records']['mx']['status'], 'pass')
-        domain = Domain.objects.get(name='ifinmail.test')
+        domain = Domain.objects.get(name='scopemail.test')
         self.assertTrue(domain.mx_verified)
         self.assertTrue(domain.verified)  # Postfix only accepts mail for verified domains

@@ -2,7 +2,7 @@
 
 These tests read the templates, stylesheets and settings as files, so they need no
 browser. Behavioural checks (layout, overflow, accessibility) are described in
-.agents/skills/ifinmail-design-audit/SKILL.md.
+.agents/skills/scopemail-design-audit/SKILL.md.
 """
 
 from __future__ import annotations
@@ -32,9 +32,9 @@ def _read(path: Path) -> str:
 
 
 def _token(name: str) -> str:
-    css = _read(CSS / 'ifinmail-variables.css')
-    match = re.search(rf'--ifinmail-{name}:\s*(#[0-9A-Fa-f]{{6}})', css)
-    assert match, f'token --ifinmail-{name} missing'
+    css = _read(CSS / 'scopemail-variables.css')
+    match = re.search(rf'--scopemail-{name}:\s*(#[0-9A-Fa-f]{{6}})', css)
+    assert match, f'token --scopemail-{name} missing'
     return match.group(1).lower()
 
 
@@ -61,15 +61,15 @@ def test_template_has_no_inline_script_style_block_or_handler(path: Path) -> Non
     handler_re = r'\son(click|change|submit|load|input|keydown)\s*='
     assert not re.search(script_re, source), 'inline <script>'
     assert not re.search(handler_re, source, re.I), 'inline event handler'
-    msg = 'inline <style> block (move it to ifinmail-redesign.css)'
+    msg = 'inline <style> block (move it to scopemail-redesign.css)'
     assert '<style' not in source, msg
 
 
 def test_base_template_loads_redesign_layer_last_and_registers_it_for_offline_use() -> None:
     base = _read(FRONTEND / 'templates' / 'base.html')
-    links = re.findall(r"versioned_css 'css/(ifinmail-[a-z]+\.css)'", base)
+    links = re.findall(r"versioned_css 'css/(scopemail-[a-z]+\.css)'", base)
     # The Smooth theme's refinements follow the redesign layer and every page's own sheet.
-    assert links[-2:] == ['ifinmail-redesign.css', 'ifinmail-smooth.css']
+    assert links[-2:] == ['scopemail-redesign.css', 'scopemail-smooth.css']
     worker = _read(FRONTEND / 'static' / 'js' / 'service-worker.js')
     for name in links:
         assert f'/static/css/{name}' in worker, f'{name} missing from the service worker precache'
@@ -108,15 +108,15 @@ def test_manifest_is_branded_and_points_at_a_real_route(client) -> None:
 
 def test_root_font_size_keeps_rem_tokens_at_documented_sizes() -> None:
     """A 14px root would shrink every rem token (body 13px would render at 11px)."""
-    layout = _read(CSS / 'ifinmail-layout.css')
+    layout = _read(CSS / 'scopemail-layout.css')
     root = re.search(r'(?m)^html\s*\{([^}]*)\}', layout)
     assert root and re.search(r'font-size:\s*100%', root.group(1))
 
 
 def test_phone_rules_use_wordmark_and_continuous_surface() -> None:
-    css = _read(CSS / 'ifinmail-redesign.css')
+    css = _read(CSS / 'scopemail-redesign.css')
     phone = css[css.index('@media (max-width: 767px)') :]
-    assert '.ifinmail-wordmark' in phone
+    assert '.scopemail-wordmark' in phone
     assert 'border-radius: 0' in phone and 'border: 0' in phone
 
 
@@ -136,7 +136,7 @@ _bash_available = shutil.which('bash') and shutil.which('grep')
 
 @pytest.mark.skipif(not _bash_available, reason='needs bash and grep')
 def test_design_audit_script_reports_no_findings() -> None:
-    script = ROOT / '.agents' / 'skills' / 'ifinmail-design-audit' / 'scripts'
+    script = ROOT / '.agents' / 'skills' / 'scopemail-design-audit' / 'scripts'
     script = script / 'audit.sh'
     result = subprocess.run(
         ['bash', str(script)], capture_output=True, text=True, cwd=ROOT, check=False
@@ -159,54 +159,54 @@ def _block(css: str, selector: str) -> str:
 
 def _themed_tokens() -> list[str]:
     """Custom properties in :root whose value is a literal colour (or an image literal)."""
-    root = _block(_read(CSS / 'ifinmail-variables.css'), ':root')
-    names = re.findall(r'(--ifinmail-[\w-]+):\s*(?:#[0-9A-Fa-f]{3,8}|rgba?\(|url\()', root)
+    root = _block(_read(CSS / 'scopemail-variables.css'), ':root')
+    names = re.findall(r'(--scopemail-[\w-]+):\s*(?:#[0-9A-Fa-f]{3,8}|rgba?\(|url\()', root)
     return sorted({n for n in names if not _THEME_INDEPENDENT.search(n)})
 
 
 @pytest.mark.parametrize('scheme', ['dark', 'contrast'])
 def test_every_literal_colour_token_has_a_value_in_each_theme(scheme: str) -> None:
     """A token missing from a theme block silently keeps its light value."""
-    block = _block(_read(CSS / 'ifinmail-variables.css'), f'html[data-scheme="{scheme}"]')
+    block = _block(_read(CSS / 'scopemail-variables.css'), f'html[data-scheme="{scheme}"]')
     missing = [t for t in _themed_tokens() if f'{t}:' not in block]
     assert not missing, f'{scheme} theme is missing: {missing}'
 
 
 def test_theme_bootstrap_runs_before_styles_and_is_csp_safe() -> None:
     base = _read(FRONTEND / 'templates' / 'base.html')
-    script = base.index('ifinmail-theme-init.js')
-    variables = "versioned_css 'css/ifinmail-variables.css'"
+    script = base.index('scopemail-theme-init.js')
+    variables = "versioned_css 'css/scopemail-variables.css'"
     assert script < base.index(variables), 'theme must apply before first paint'
     before = base[script - 40 : script]
     assert '<script src=' in before, 'theme bootstrap must be an external script'
-    source = _read(FRONTEND / 'static' / 'js' / 'ifinmail-theme-init.js')
+    source = _read(FRONTEND / 'static' / 'js' / 'scopemail-theme-init.js')
     for choice in ('smooth', 'oceanic', 'light', 'dark', 'auto', 'contrast'):
         assert f"'{choice}'" in source
 
 
 def test_component_css_does_not_hardcode_white_text_on_primary() -> None:
-    """On dark themes the primary is light, so text on it must use --ifinmail-on-primary."""
-    css = _read(CSS / 'ifinmail-components.css') + _read(CSS / 'ifinmail-admin.css')
+    """On dark themes the primary is light, so text on it must use --scopemail-on-primary."""
+    css = _read(CSS / 'scopemail-components.css') + _read(CSS / 'scopemail-admin.css')
     for rule in re.findall(r'[^{}]+\{[^{}]*\}', css):
-        if re.search(r'background(-color)?:\s*var\(--ifinmail-color-primary\)', rule):
-            assert 'color: var(--ifinmail-color-white)' not in rule, rule.strip()[:80]
+        if re.search(r'background(-color)?:\s*var\(--scopemail-color-primary\)', rule):
+            assert 'color: var(--scopemail-color-white)' not in rule, rule.strip()[:80]
 
 
 def test_sidebars_can_be_minimized_and_state_applies_before_first_paint() -> None:
     base = _read(FRONTEND / 'templates' / 'base.html')
-    init = base.index('ifinmail-layout-init.js')
-    styles = base.index("versioned_css 'css/ifinmail-variables.css'")
+    init = base.index('scopemail-layout-init.js')
+    styles = base.index("versioned_css 'css/scopemail-variables.css'")
     assert init < styles, 'rail state must apply before first paint'
     assert '<script src=' in base[init - 40 : init], 'layout bootstrap must be external'
-    source = _read(FRONTEND / 'static' / 'js' / 'ifinmail-layout-init.js')
-    tokens = ('data-sidebar', 'data-settings-rail', 'ifinmail-sidebar', 'ifinmail-settings-nav')
+    source = _read(FRONTEND / 'static' / 'js' / 'scopemail-layout-init.js')
+    tokens = ('data-sidebar', 'data-settings-rail', 'scopemail-sidebar', 'scopemail-settings-nav')
     for token in (*tokens, 'aria-expanded'):
         assert token in source, token
 
     # Each toggle announces its state, names what it controls, and carries both labels.
     for template, pane, target in (
-        ('includes/sidebar.html', 'sidebar', 'ifinmail-app-sidebar'),
-        ('includes/settings_nav.html', 'settings', 'ifinmail-settings-nav'),
+        ('includes/sidebar.html', 'sidebar', 'scopemail-app-sidebar'),
+        ('includes/settings_nav.html', 'settings', 'scopemail-settings-nav'),
     ):
         html = _read(FRONTEND / 'templates' / template)
         assert f'data-collapse-toggle="{pane}"' in html
@@ -222,20 +222,20 @@ def test_minimized_rails_keep_tooltips_and_use_the_rail_token() -> None:
         pattern = r'<a [^>]*class="[^"]*(?:nav-item|settings__link)[^"]*"[^>]*>'
         for anchor in re.findall(pattern, html):
             assert 'title=' in anchor, f'{template}: {anchor[:80]}'
-    css = _read(CSS / 'ifinmail-redesign.css')
-    assert 'width: var(--ifinmail-sidebar-rail-width)' in css
-    assert 'width: var(--ifinmail-sidebar-rail-width)' in css.split('data-settings-rail')[1]
-    assert 'width: var(--ifinmail-sidebar-width)' in _read(CSS / 'ifinmail-components.css')
+    css = _read(CSS / 'scopemail-redesign.css')
+    assert 'width: var(--scopemail-sidebar-rail-width)' in css
+    assert 'width: var(--scopemail-sidebar-rail-width)' in css.split('data-settings-rail')[1]
+    assert 'width: var(--scopemail-sidebar-width)' in _read(CSS / 'scopemail-components.css')
 
 
 def test_chrome_stays_compact() -> None:
     """Header, sidebar and nav items are deliberately dense; wider looks loose."""
-    tokens = _read(CSS / 'ifinmail-variables.css')
+    tokens = _read(CSS / 'scopemail-variables.css')
     limits = {
-        '--ifinmail-header-height': 48,
-        '--ifinmail-sidebar-width': 208,
-        '--ifinmail-sidebar-rail-width': 52,
-        '--ifinmail-sidebar-nav-item-height': 32,
+        '--scopemail-header-height': 48,
+        '--scopemail-sidebar-width': 208,
+        '--scopemail-sidebar-rail-width': 52,
+        '--scopemail-sidebar-nav-item-height': 32,
     }
     for name, maximum in limits.items():
         found = re.search(rf'{re.escape(name)}:\s*(\d+)px', tokens)

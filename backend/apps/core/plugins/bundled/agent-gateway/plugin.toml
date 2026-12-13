@@ -4,12 +4,12 @@ manifest_version = 2
 id = "agent-gateway"
 name = "Agent gateway (MCP)"
 version = "1.0.0"
-publisher = "ifinmail"
+publisher = "scopemail"
 category = "integration"
 summary = "Let AI agents (Claude, ChatGPT, Cursor, agent frameworks) use this server over the Model Context Protocol, with the same keys, scopes and rules as the API."
 requires_core = "0.0.71"
 description = """
-Agent frameworks speak the Model Context Protocol. With this plugin the server answers at /mcp (Streamable HTTP) and an agent connects with an API key: Authorization: Bearer ifm.<key>.<secret>.
+Agent frameworks speak the Model Context Protocol. With this plugin the server answers at /mcp (Streamable HTTP) and an agent connects with an API key: Authorization: Bearer spm.<key>.<secret>.
 
 The agent sees only the tools its key's scopes allow. With agents.manage: create_inbox, list_inboxes, delete_inbox, list_messages, read_message, get_code and wait_for_message (needs the Agent inboxes plugin). With mail.send: send_email and approval_status. With audit.view: delivery_report. With console.access: server_status.
 

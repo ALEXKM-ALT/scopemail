@@ -23,7 +23,7 @@ const authStore = useAuthStore()
 
 onMounted(() => {
   setTimeout(() => {
-    if (!localStorage.getItem('ifinmail_onboarded')) {
+    if (!localStorage.getItem('scopemail_onboarded')) {
       router.replace('/onboarding')
     } else if (authStore.isAuthenticated) {
       router.replace('/')

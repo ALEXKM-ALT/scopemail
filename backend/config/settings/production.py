@@ -33,7 +33,7 @@ DATABASES['default']['CONN_HEALTH_CHECKS'] = True
 DATABASES['default']['OPTIONS'].update(
     {
         'sslmode': os.environ.get('DB_SSLMODE', 'require'),
-        'application_name': os.environ.get('DB_APPLICATION_NAME', 'ifinmail-api'),
+        'application_name': os.environ.get('DB_APPLICATION_NAME', 'scopemail-api'),
         'connect_timeout': int(os.environ.get('DB_CONNECT_TIMEOUT', '10')),
     }
 )

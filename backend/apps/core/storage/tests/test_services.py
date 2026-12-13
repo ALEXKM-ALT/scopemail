@@ -32,7 +32,7 @@ class StorageUploadTests(MailTablesTestCase):
         override = override_settings(MEDIA_ROOT=self.media)
         override.enable()
         self.addCleanup(override.disable)
-        self.user = MailUser.objects.create_user('u@ifinmail.test', 'Correct-Horse-9')
+        self.user = MailUser.objects.create_user('u@scopemail.test', 'Correct-Horse-9')
 
     def _upload(self, **kwargs):
         args = {'file': _png(), 'user': self.user, 'entity_type': 'PRODUCT'}

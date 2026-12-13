@@ -8,11 +8,11 @@ export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 # shellcheck disable=SC2034  # kept for the sourced helper sections below
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_URL="${REPO_URL:-https://github.com/ALEXKM-ALT/scopemail.git}"
-INSTALL_DIR="${INSTALL_DIR:-${HOME:-/root}/ifinmail}"
+INSTALL_DIR="${INSTALL_DIR:-${HOME:-/root}/scopemail}"
 
 manifest_note() { # what uninstall.sh may undo (see provision.sh)
-    mkdir -p /var/lib/ifinmail
-    grep -qxF "$1" /var/lib/ifinmail/manifest 2>/dev/null || echo "$1" >> /var/lib/ifinmail/manifest
+    mkdir -p /var/lib/scopemail
+    grep -qxF "$1" /var/lib/scopemail/manifest 2>/dev/null || echo "$1" >> /var/lib/scopemail/manifest
 }
 
 die() {
@@ -233,7 +233,7 @@ DJANGO_SUPERUSER_PASSWORD=$(openssl rand -base64 16 | tr -d '\n')
 # --- Backup ---
 BACKUP_RETENTION_DAYS=30
 BACKUP_ENCRYPT=true
-BACKUP_GPG_RECIPIENT=ifinmail-backup@$domain
+BACKUP_GPG_RECIPIENT=scopemail-backup@$domain
 BACKUP_GPG_PASSPHRASE=$(openssl rand -base64 32 | tr -d '\n')
 
 # --- Console security ---

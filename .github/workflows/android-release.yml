@@ -1,6 +1,6 @@
 name: Android release
 
-# Builds a signed ifinmail Android release and publishes it to your own server, where every
+# Builds a signed scopemail Android release and publishes it to your own server, where every
 # installed device picks it up over the air. Manual on purpose: a release is a decision.
 # Needs the repository secrets listed in docs/android-releases.md.
 
@@ -59,16 +59,16 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$KEYSTORE_B64" || { echo "ANDROID_KEYSTORE_BASE64 is not set" >&2; exit 1; }
-          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/ifinmail-release.jks"
-          echo "IFINMAIL_KEYSTORE_FILE=$RUNNER_TEMP/ifinmail-release.jks" >> "$GITHUB_ENV"
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/scopemail-release.jks"
+          echo "SCOPEMAIL_KEYSTORE_FILE=$RUNNER_TEMP/scopemail-release.jks" >> "$GITHUB_ENV"
 
       - name: Build, check and publish
         env:
-          IFINMAIL_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          IFINMAIL_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          IFINMAIL_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          IFINMAIL_API_TOKEN: ${{ secrets.IFINMAIL_API_TOKEN }}
-          IFINMAIL_SERVER: ${{ vars.IFINMAIL_SERVER }}
+          SCOPEMAIL_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SCOPEMAIL_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SCOPEMAIL_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          SCOPEMAIL_API_TOKEN: ${{ secrets.SCOPEMAIL_API_TOKEN }}
+          SCOPEMAIL_SERVER: ${{ vars.SCOPEMAIL_SERVER }}
           NOTES: ${{ inputs.notes }}
           VERSION: ${{ inputs.version }}
           CHANNEL: ${{ inputs.channel }}
@@ -86,7 +86,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v5
         with:
-          name: ifinmail-android-${{ inputs.version }}
+          name: scopemail-android-${{ inputs.version }}
           path: |
             clients/android/dist/*.apk
             clients/android/dist/*.sha256

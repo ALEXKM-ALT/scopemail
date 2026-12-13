@@ -70,7 +70,7 @@ class ClaimTests(PublishingBase):
         for ids in [*messages[::2], *messages[1::2]]:
             webhooks.deliver_batch(ids)
         total = WebhookDelivery.objects.count()
-        posts = [(url, headers['X-Ifinmail-Event-Id']) for url, _, headers in self.receiver.calls]
+        posts = [(url, headers['X-Scopemail-Event-Id']) for url, _, headers in self.receiver.calls]
         self.assertEqual(len(posts), total)  # one request per delivery
         self.assertEqual(len(set(posts)), total)  # and none of them a repeat
         delivered = WebhookDelivery.objects.filter(status=WebhookDelivery.DELIVERED)

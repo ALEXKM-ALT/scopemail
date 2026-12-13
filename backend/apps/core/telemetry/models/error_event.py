@@ -35,7 +35,7 @@ class ErrorFingerprint(CoreModel):
     )
 
     class Meta:
-        db_table = 'ifinmail_error_fingerprint'
+        db_table = 'scopemail_error_fingerprint'
         ordering = ['-last_seen']
         indexes = [
             models.Index(fields=['status', '-last_seen']),
@@ -77,7 +77,7 @@ class ErrorEvent(CoreModel):
     resolved = models.BooleanField(default=False)
 
     class Meta:
-        db_table = 'ifinmail_error_event'
+        db_table = 'scopemail_error_event'
         ordering = ['-created_at']
         indexes = [
             models.Index(fields=['fingerprint', '-created_at']),

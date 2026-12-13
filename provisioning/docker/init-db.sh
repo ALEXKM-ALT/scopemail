@@ -131,39 +131,39 @@ BEGIN
     END IF;
 
     -- Application role (Django — least privilege)
-    IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'ifinmail_app') THEN
-        CREATE ROLE ifinmail_app WITH LOGIN PASSWORD '$APP_PASSWORD';
+    IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'scopemail_app') THEN
+        CREATE ROLE scopemail_app WITH LOGIN PASSWORD '$APP_PASSWORD';
     ELSE
-        ALTER ROLE ifinmail_app WITH LOGIN PASSWORD '$APP_PASSWORD';
+        ALTER ROLE scopemail_app WITH LOGIN PASSWORD '$APP_PASSWORD';
     END IF;
 END
 \$\$;
 
 -- Mail infra grants
-GRANT CONNECT ON DATABASE ifinmail TO dovecot;
+GRANT CONNECT ON DATABASE scopemail TO dovecot;
 GRANT USAGE ON SCHEMA public TO dovecot;
 GRANT SELECT ON users TO dovecot;
 GRANT SELECT ON domains TO dovecot;
 GRANT SELECT ON mailboxes TO dovecot;
 
-GRANT CONNECT ON DATABASE ifinmail TO postfix;
+GRANT CONNECT ON DATABASE scopemail TO postfix;
 GRANT USAGE ON SCHEMA public TO postfix;
 GRANT SELECT ON domains TO postfix;
 GRANT SELECT ON mailboxes TO postfix;
 GRANT SELECT ON aliases TO postfix;
 
 -- App role grants (Django needs full CRUD on all app tables)
-GRANT CONNECT ON DATABASE ifinmail TO ifinmail_app;
-GRANT USAGE, CREATE ON SCHEMA public TO ifinmail_app;
+GRANT CONNECT ON DATABASE scopemail TO scopemail_app;
+GRANT USAGE, CREATE ON SCHEMA public TO scopemail_app;
 -- REFERENCES lets Django's admin/session migrations add foreign keys to the users table.
-GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES ON ALL TABLES IN SCHEMA public TO ifinmail_app;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES ON TABLES TO ifinmail_app;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO ifinmail_app;
+GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES ON ALL TABLES IN SCHEMA public TO scopemail_app;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE, REFERENCES ON TABLES TO scopemail_app;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO scopemail_app;
 
 -- Database-level timeouts (prevent hanging queries)
-ALTER DATABASE ifinmail SET statement_timeout = '30000';    -- 30s
-ALTER DATABASE ifinmail SET lock_timeout = '10000';         -- 10s
-ALTER DATABASE ifinmail SET idle_in_transaction_session_timeout = '60000';  -- 60s
+ALTER DATABASE scopemail SET statement_timeout = '30000';    -- 30s
+ALTER DATABASE scopemail SET lock_timeout = '10000';         -- 10s
+ALTER DATABASE scopemail SET idle_in_transaction_session_timeout = '60000';  -- 60s
 
 INSERT INTO domains (name, verified, mx_verified, spf_verified, dkim_verified, dmarc_verified)
 VALUES ('$MAIL_DOMAIN_VALUE', TRUE, FALSE, FALSE, FALSE, FALSE)

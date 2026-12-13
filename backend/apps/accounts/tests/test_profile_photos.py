@@ -169,14 +169,14 @@ class PhotoBase(MailTablesTestCase):
         super().setUp()
         self._runtime = tempfile.TemporaryDirectory()
         self.addCleanup(self._runtime.cleanup)
-        patcher = patch.dict(os.environ, {'IFINMAIL_RUNTIME_DIR': self._runtime.name})
+        patcher = patch.dict(os.environ, {'SCOPEMAIL_RUNTIME_DIR': self._runtime.name})
         patcher.start()
         self.addCleanup(patcher.stop)
         RoleService.ensure_seed()
         self.alice = MailUser.objects.create_user(
-            'alice@ifinmail.test', GOOD, is_staff=True, full_name='Alice Adams'
+            'alice@scopemail.test', GOOD, is_staff=True, full_name='Alice Adams'
         )
-        self.bob = MailUser.objects.create_user('bob@ifinmail.test', GOOD, full_name='Bob')
+        self.bob = MailUser.objects.create_user('bob@scopemail.test', GOOD, full_name='Bob')
 
     def runtime(self, *parts: str) -> Path:
         return Path(self._runtime.name).joinpath(*parts)
@@ -224,14 +224,14 @@ class PhotoViewTests(PhotoBase):
         self.assertRedirects(response, reverse('accounts:account'))
         self.assertIsNotNone(PhotoService.get(self.alice.pk))
         page = self.client.get(reverse('accounts:dashboard')).content.decode()
-        self.assertIn('ifinmail-avatar--photo', page)
+        self.assertIn('scopemail-avatar--photo', page)
         self.assertIn(f'/accounts/photo/{self.alice.pk}/small/?v=', page)
 
     def test_the_account_page_offers_the_upload(self) -> None:
         self.login(self.alice)
         page = self.client.get(reverse('accounts:account')).content.decode()
         self.assertIn('data-photo-form', page)
-        self.assertIn('ifinmail-photo.js', page)
+        self.assertIn('scopemail-photo.js', page)
 
     def test_a_bad_file_changes_nothing_and_says_why(self) -> None:
         self.login(self.alice)
@@ -295,7 +295,7 @@ class DirectoryTests(PhotoBase):
     def setUp(self) -> None:
         super().setUp()
         self.carol = MailUser.objects.create_user(
-            'carol@ifinmail.test', GOOD, full_name='Carol; "C," O\'Neil'
+            'carol@scopemail.test', GOOD, full_name='Carol; "C," O\'Neil'
         )
 
     def vcards(self) -> dict[str, str]:
@@ -318,7 +318,7 @@ class DirectoryTests(PhotoBase):
         summary = directory.publish()
         self.assertEqual(summary['count'], 1)
         manifest = self.manifest()
-        self.assertEqual(manifest['users'], ['alice@ifinmail.test'])
+        self.assertEqual(manifest['users'], ['alice@scopemail.test'])
         self.assertTrue(manifest['enabled'])
         self.assertEqual(list(self.vcards()), [f'{self.alice.pk}.vcf'])
 
@@ -328,11 +328,11 @@ class DirectoryTests(PhotoBase):
         directory.publish()
         card = self.vcards()[f'{self.alice.pk}.vcf']
         self.assertTrue(card.startswith('BEGIN:VCARD\r\nVERSION:3.0\r\n'))
-        self.assertIn(f'UID:ifinmail-{self.alice.pk}', card)
+        self.assertIn(f'UID:scopemail-{self.alice.pk}', card)
         self.assertIn('FN:Alice Adams', card)
         self.assertIn('N:Adams;Alice;;;', card)
-        self.assertIn('EMAIL;TYPE=INTERNET,PREF:alice@ifinmail.test', card)
-        self.assertIn('ORG:ifinmail.test', card)
+        self.assertIn('EMAIL;TYPE=INTERNET,PREF:alice@scopemail.test', card)
+        self.assertIn('ORG:scopemail.test', card)
         self.assertTrue(card.endswith('END:VCARD\r\n'))
         for line in card.split('\r\n'):
             self.assertLessEqual(len(line.encode()), 75, line[:40])
@@ -389,7 +389,7 @@ class DirectoryTests(PhotoBase):
         self.client.post(reverse('accounts:directory_toggle'), {'enabled': 'on'})
         self.assertFalse(directory.enabled())
         admin = MailUser.objects.create_user(
-            'root@ifinmail.test', GOOD, is_staff=True, is_superuser=True
+            'root@scopemail.test', GOOD, is_staff=True, is_superuser=True
         )
         self.login(admin)
         with patch.object(directory.DirectoryService, '_queue') as queued:
@@ -411,7 +411,7 @@ class DirectoryTests(PhotoBase):
 
     def test_the_mailboxes_page_shows_the_panel(self) -> None:
         admin = MailUser.objects.create_user(
-            'root@ifinmail.test', GOOD, is_staff=True, is_superuser=True
+            'root@scopemail.test', GOOD, is_staff=True, is_superuser=True
         )
         self.login(admin)
         page = self.client.get(reverse('accounts:mailboxes')).content.decode()
@@ -427,10 +427,10 @@ class PhotoApiTests(PhotoBase):
         from backend.apps.domains.models import Domain
         from backend.apps.mail.services import MailboxService
 
-        Domain.objects.create(name='ifinmail.test') if not Domain.objects.exists() else None
-        MailboxService.create('ifinmail.test', 'sales', GOOD)
+        Domain.objects.create(name='scopemail.test') if not Domain.objects.exists() else None
+        MailboxService.create('scopemail.test', 'sales', GOOD)
         self.owner = MailUser.objects.create_user(
-            'root@ifinmail.test', GOOD, is_staff=True, is_superuser=True
+            'root@scopemail.test', GOOD, is_staff=True, is_superuser=True
         )
         row, token = TokenService.create(
             self.owner, 'integration', ['console.access', 'mail.manage'], expires_in_days=30
@@ -438,7 +438,7 @@ class PhotoApiTests(PhotoBase):
         self.key, self.secret = key_id(row.prefix), token.split('.', 2)[2]
         auth = base64.b64encode(f'{self.key}:{self.secret}'.encode()).decode()
         self.auth = {'HTTP_AUTHORIZATION': f'Basic {auth}'}
-        self.url = '/api/v1/mailboxes/sales@ifinmail.test/photo'
+        self.url = '/api/v1/mailboxes/sales@scopemail.test/photo'
 
     def test_set_get_delete_round_trip(self) -> None:
         self.assertEqual(self.client.get(self.url, **self.auth).status_code, 404)
@@ -472,7 +472,7 @@ class PhotoApiTests(PhotoBase):
     def test_unknown_mailbox_and_missing_credentials(self) -> None:
         file = SimpleUploadedFile('p.png', picture(), content_type='image/png')
         missing = self.client.post(
-            '/api/v1/mailboxes/ghost@ifinmail.test/photo', {'photo': file}, **self.auth
+            '/api/v1/mailboxes/ghost@scopemail.test/photo', {'photo': file}, **self.auth
         )
         self.assertEqual(missing.status_code, 404)
         self.assertEqual(self.client.get(self.url).status_code, 401)
@@ -480,7 +480,7 @@ class PhotoApiTests(PhotoBase):
     def test_a_console_login_cannot_be_changed_through_a_key(self) -> None:
         file = SimpleUploadedFile('p.png', picture(), content_type='image/png')
         response = self.client.post(
-            '/api/v1/mailboxes/root@ifinmail.test/photo', {'photo': file}, **self.auth
+            '/api/v1/mailboxes/root@scopemail.test/photo', {'photo': file}, **self.auth
         )
         self.assertIn(response.status_code, (403, 404, 422))
         self.assertIsNone(PhotoService.get(self.owner.pk))

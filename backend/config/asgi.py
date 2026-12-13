@@ -1,5 +1,5 @@
 """
-ASGI config for ifinmail.
+ASGI config for scopemail.
 """
 
 import os

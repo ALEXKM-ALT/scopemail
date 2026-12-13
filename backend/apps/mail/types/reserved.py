@@ -65,7 +65,7 @@ RESERVED_LOCAL_PARTS: frozenset[str] = frozenset(
         'manager',
         'staff',
         'official',
-        'ifinmail',
+        'scopemail',
         'sysadmin',
         'administrator',
         'host',

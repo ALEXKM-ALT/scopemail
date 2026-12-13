@@ -21,9 +21,9 @@ What a receiver gets::
 
     POST <url>
     Content-Type: application/json
-    X-Ifinmail-Event: message.bounced
-    X-Ifinmail-Event-Id: evt_5f0c...        (the same on every retry: deduplicate on it)
-    X-Ifinmail-Signature: t=1760000000,v1=<hex HMAC-SHA256 of "<t>.<body>" with the secret>
+    X-Scopemail-Event: message.bounced
+    X-Scopemail-Event-Id: evt_5f0c...        (the same on every retry: deduplicate on it)
+    X-Scopemail-Signature: t=1760000000,v1=<hex HMAC-SHA256 of "<t>.<body>" with the secret>
 
     {"id": "evt_5f0c...", "type": "message.bounced", "created": "2026-10-15T09:12:03Z",
      "data": {...}}
@@ -482,10 +482,10 @@ def attempt(delivery: WebhookDelivery) -> bool:
             body,
             {
                 'Content-Type': 'application/json',
-                'User-Agent': 'ifinmail-webhooks/1',
-                'X-Ifinmail-Event': delivery.event_type,
-                'X-Ifinmail-Event-Id': delivery.event_id,
-                'X-Ifinmail-Signature': sign(plugin_secrets.decrypt(row.secret), body, stamp),
+                'User-Agent': 'scopemail-webhooks/1',
+                'X-Scopemail-Event': delivery.event_type,
+                'X-Scopemail-Event-Id': delivery.event_id,
+                'X-Scopemail-Signature': sign(plugin_secrets.decrypt(row.secret), body, stamp),
             },
         )
         error = '' if 200 <= status < 300 else f'answered {status}'

@@ -29,7 +29,7 @@ PAGES = (
 )
 ROOT = Path(__file__).resolve().parents[4]
 SITE_TEMPLATES = ROOT / 'frontend' / 'templates' / 'site'
-SITE_CSS = ROOT / 'frontend' / 'static' / 'css' / 'ifinmail-site.css'
+SITE_CSS = ROOT / 'frontend' / 'static' / 'css' / 'scopemail-site.css'
 
 # Things this project cannot honestly say. A reviewer adding copy meets this list first.
 FORBIDDEN = (
@@ -174,7 +174,7 @@ class ChangelogTests(TestCase):
             response = self.client.get(reverse('changelog'))
         newest = public_pages.changelog_releases()[0]['version']
         self.assertContains(response, newest)
-        self.assertContains(response, 'ifinmail-md')
+        self.assertContains(response, 'scopemail-md')
 
     def test_a_missing_file_gives_an_empty_page_not_an_error(self) -> None:
         public_pages._changelog.cache_clear()

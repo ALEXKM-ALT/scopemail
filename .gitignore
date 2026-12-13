@@ -107,7 +107,7 @@ coverage.xml
 junit.xml
 test-report.xml
 
-# --- ifinmail provisioning ---
+# --- scopemail provisioning ---
 # Environment (contains secrets)
 provisioning/.env
 provisioning/.updates/

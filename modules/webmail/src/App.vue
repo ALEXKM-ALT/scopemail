@@ -32,7 +32,7 @@ onUnmounted(() => {
 
 if (isNative) {
   try {
-    const stored = JSON.parse(localStorage.getItem('ifinmail_prefs_v1') || '{}')
+    const stored = JSON.parse(localStorage.getItem('scopemail_prefs_v1') || '{}')
     applyStatusBar(stored.theme || 'light')
   } catch { /* ignore */ }
   const { prefs } = usePrefs()

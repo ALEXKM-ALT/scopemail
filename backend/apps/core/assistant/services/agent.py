@@ -34,7 +34,7 @@ from backend.apps.core.assistant.types import (
 
 logger = logging.getLogger('backend')
 
-SYSTEM_PROMPT = """You are the administrator's assistant inside ifinmail, a self-hosted mail \
+SYSTEM_PROMPT = """You are the administrator's assistant inside scopemail, a self-hosted mail \
 server (sending, receiving, mailboxes, spam filtering, DNS and certificates on one machine).
 
 How you work:

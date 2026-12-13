@@ -37,10 +37,10 @@ class LoginLockoutTests(TransactionTestCase):
     def setUp(self) -> None:
         SetupState.mark_complete()
         MailUser.objects.create_user(
-            email='alex@ifinmail.test', password='right-pass-123', is_staff=True
+            email='alex@scopemail.test', password='right-pass-123', is_staff=True
         )
         MailUser.objects.create_user(
-            email='dana@ifinmail.test', password='right-pass-456', is_staff=True
+            email='dana@scopemail.test', password='right-pass-456', is_staff=True
         )
 
     def _post(self, email: str, password: str, forwarded_for: str):
@@ -54,27 +54,27 @@ class LoginLockoutTests(TransactionTestCase):
 
     def test_one_persons_failures_do_not_lock_out_others(self) -> None:
         for _ in range(5):
-            self._post('alex@ifinmail.test', 'wrong', '203.0.113.7')
+            self._post('alex@scopemail.test', 'wrong', '203.0.113.7')
         # The same person is now locked out of that account...
-        blocked = self._post('alex@ifinmail.test', 'right-pass-123', '203.0.113.7')
+        blocked = self._post('alex@scopemail.test', 'right-pass-123', '203.0.113.7')
         self.assertContains(blocked, 'locked', status_code=blocked.status_code, html=False)
         self.assertNotEqual(blocked.status_code, 302)
         # ...but someone else on another network, behind the same proxy, signs in normally.
-        other = self._post('dana@ifinmail.test', 'right-pass-456', '198.51.100.9')
+        other = self._post('dana@scopemail.test', 'right-pass-456', '198.51.100.9')
         self.assertEqual(other.status_code, 302)
-        same_account_elsewhere = self._post('alex@ifinmail.test', 'right-pass-123', '198.51.100.9')
+        same_account_elsewhere = self._post('alex@scopemail.test', 'right-pass-123', '198.51.100.9')
         self.assertEqual(same_account_elsewhere.status_code, 302)
 
     def test_failures_are_recorded_with_the_account_and_client_address(self) -> None:
         from axes.models import AccessAttempt
 
-        self._post('alex@ifinmail.test', 'wrong', '203.0.113.7')
+        self._post('alex@scopemail.test', 'wrong', '203.0.113.7')
         attempt = AccessAttempt.objects.get()
-        self.assertEqual(attempt.username, 'alex@ifinmail.test')
+        self.assertEqual(attempt.username, 'alex@scopemail.test')
         self.assertEqual(attempt.ip_address, '203.0.113.7')
 
     def test_a_forged_first_forwarded_entry_does_not_choose_the_address(self) -> None:
         from axes.models import AccessAttempt
 
-        self._post('alex@ifinmail.test', 'wrong', '10.9.9.9, 203.0.113.7')
+        self._post('alex@scopemail.test', 'wrong', '10.9.9.9, 203.0.113.7')
         self.assertEqual(AccessAttempt.objects.get().ip_address, '203.0.113.7')

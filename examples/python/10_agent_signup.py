@@ -11,7 +11,7 @@ by hand: send any mail with a code in it to the address printed, for example fro
 
 import argparse
 
-from ifinmail_client import Client, IfinmailError
+from scopemail_client import Client, ScopemailError
 
 
 def main() -> None:
@@ -23,7 +23,7 @@ def main() -> None:
     api = Client.from_env()
     try:
         inbox = api.inboxes.create(label='sign-up example', ttl_hours=1)
-    except IfinmailError as exc:
+    except ScopemailError as exc:
         raise SystemExit(f'Could not create an inbox: {exc}') from exc
     address = inbox['address']
     print(f'Inbox: {address} (expires {inbox["expires_at"]})')

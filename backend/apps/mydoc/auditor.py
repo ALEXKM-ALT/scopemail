@@ -396,7 +396,7 @@ def _check_missing_filter_backends(
                 f"Clients cannot filter, search, or order results."
             ),
             recommendation=(
-                "Add filter_backends = [IfinstaFilterBackend, SearchFilter, OrderingFilter] "
+                "Add filter_backends = [ScopemailFilterBackend, SearchFilter, OrderingFilter] "
                 "and define filterset_fields, search_fields, ordering_fields."
             ),
             endpoint_path=endpoint.path,
@@ -433,7 +433,7 @@ def _check_unbounded_list(
             ),
             recommendation=(
                 "At minimum, add pagination (PageNumberPagination). Ideally, also add "
-                "IfinstaFilterBackend and SearchFilter for client-side control."
+                "ScopemailFilterBackend and SearchFilter for client-side control."
             ),
             endpoint_path=endpoint.path,
             section_name=section.name,

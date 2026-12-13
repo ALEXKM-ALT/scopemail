@@ -10,7 +10,7 @@ message shows up in the delivery report (06_delivery_report.py).
 
 import argparse
 
-from ifinmail_client import Client, IfinmailError
+from scopemail_client import Client, ScopemailError
 
 
 def main() -> None:
@@ -25,7 +25,7 @@ def main() -> None:
     api = Client.from_env()
     try:
         result = api.send(args.sender, [args.to], args.subject, text=args.text, html=args.html)
-    except IfinmailError as exc:
+    except ScopemailError as exc:
         hints = {
             403: 'The key may not send as that address (or lacks mail.send).',
             409: 'The same Idempotency-Key is still being processed; wait and retry.',

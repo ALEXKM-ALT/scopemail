@@ -13,23 +13,23 @@
 #   sync-plugins.sh --once   apply once and exit (start-up and tests)
 set -u
 
-FILE="${IFINMAIL_RSPAMD_PLUGINS_FILE:-/var/lib/ifinmail/runtime/rspamd-plugins.conf}"
-STATE="${IFINMAIL_RSPAMD_PLUGINS_STATE:-/var/run/ifinmail-rspamd-plugins.sha256}"
-STATUS_DIR="${IFINMAIL_STATUS_DIR:-/var/lib/ifinmail/status}"
-OUT="${IFINMAIL_RSPAMD_OUT:-/var/lib/ifinmail-rspamd}"
+FILE="${SCOPEMAIL_RSPAMD_PLUGINS_FILE:-/var/lib/scopemail/runtime/rspamd-plugins.conf}"
+STATE="${SCOPEMAIL_RSPAMD_PLUGINS_STATE:-/var/run/scopemail-rspamd-plugins.sha256}"
+STATUS_DIR="${SCOPEMAIL_STATUS_DIR:-/var/lib/scopemail/status}"
+OUT="${SCOPEMAIL_RSPAMD_OUT:-/var/lib/scopemail-rspamd}"
 RSPAMADM="${RSPAMADM_BIN:-rspamadm}"
 # PID 1 is Rspamd once the entrypoint has exec'd it; the start-up pass passes RSPAMD_RELOAD=true.
 RELOAD="${RSPAMD_RELOAD:-kill -HUP 1}"
-INTERVAL="${IFINMAIL_SYNC_INTERVAL:-10}"
+INTERVAL="${SCOPEMAIL_SYNC_INTERVAL:-10}"
 # Rspamd leaves rate limits counting but unenforced if Redis was unreachable when it started
 # (verified with Rspamd 3.8.1) until it reloads, and a reload sent while Rspamd is still starting
 # does not take. The watch loop therefore reloads Rspamd once it is serving, and again whenever
 # Redis restarts (its run_id changes, so even a short restart is seen). This also protects the
 # built-in limits in local.d/ratelimit.conf.
-REDIS_ADDR="${IFINMAIL_REDIS_ADDR:-redis:6379}"
-RSPAMD_SCAN_ADDR="${IFINMAIL_RSPAMD_SCAN_ADDR:-127.0.0.1:11333}"
+REDIS_ADDR="${SCOPEMAIL_REDIS_ADDR:-redis:6379}"
+RSPAMD_SCAN_ADDR="${SCOPEMAIL_RSPAMD_SCAN_ADDR:-127.0.0.1:11333}"
 
-log() { echo "ifinmail-rspamd-sync: $*"; }
+log() { echo "scopemail-rspamd-sync: $*"; }
 
 DOMAIN='[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+'
 # ARC seals reuse the DKIM keys the console writes (local.d/dkim_signing.conf uses the same).
@@ -84,7 +84,7 @@ render() { # $1 = directory to write the fragments into
         IFS=',' read -r -a exts <<< "$types"
         for ext in "${exts[@]}"; do printf '/\\.%s$/i\n' "$ext" >> "$dir/blocked_attachments.map"; done
         cat > "$dir/multimap.conf" <<EOF
-IFINMAIL_BLOCKED_ATTACHMENT {
+SCOPEMAIL_BLOCKED_ATTACHMENT {
   type = "filename";
   map = "file://$OUT/blocked_attachments.map";
   regexp = true;
@@ -112,13 +112,13 @@ EOF
         # An allow entry counts only when SPF or DKIM proves the sender (forged senders gain
         # nothing), and it never bypasses attachment or malware rules (those force an action).
         cat > "$dir/composites.conf" <<EOF
-IFINMAIL_SENDER_ALLOWED {
-  expression = "(IFINMAIL_ALLOW_ENV | IFINMAIL_ALLOW_ENV_DOMAIN | IFINMAIL_ALLOW_HDR | IFINMAIL_ALLOW_HDR_DOMAIN) & (R_DKIM_ALLOW | R_SPF_ALLOW)";
+SCOPEMAIL_SENDER_ALLOWED {
+  expression = "(SCOPEMAIL_ALLOW_ENV | SCOPEMAIL_ALLOW_ENV_DOMAIN | SCOPEMAIL_ALLOW_HDR | SCOPEMAIL_ALLOW_HDR_DOMAIN) & (R_DKIM_ALLOW | R_SPF_ALLOW)";
   score = -20.0;
   description = "Sender on the organisation allow list and authenticated";
 }
 EOF
-        printf 'whitelist_symbols = ["IFINMAIL_SENDER_ALLOWED"];\n' >> "$dir/greylist.conf"
+        printf 'whitelist_symbols = ["SCOPEMAIL_SENDER_ALLOWED"];\n' >> "$dir/greylist.conf"
     fi
     [ "${VALUES[greylisting]:-}" = "off" ] && printf 'enabled = false;\n' >> "$dir/greylist.conf"
     spam_thresholds "$dir"
@@ -169,7 +169,7 @@ sender_rules() {
     for where in ENV HDR; do
         for map in addr domain; do
             [ -s "$dir/sender_${kind}_${map}.map" ] || continue
-            symbol="IFINMAIL_${upper}_${where}"; [ "$map" = domain ] && symbol="${symbol}_DOMAIN"
+            symbol="SCOPEMAIL_${upper}_${where}"; [ "$map" = domain ] && symbol="${symbol}_DOMAIN"
             filter="email:addr"; [ "$map" = domain ] && filter="email:domain"
             {
                 echo "$symbol {"
@@ -227,7 +227,7 @@ dnsbl_rules() { # $1 = directory, $2 = list
         IFS=',' read -r -a items <<< "$list"
         for item in "${items[@]}"; do
             host="${item%/*}"; kind="${item##*/}"
-            symbol="IFINMAIL_$(tr '[:lower:].-' '[:upper:]__' <<< "${kind}_${host}")"
+            symbol="SCOPEMAIL_$(tr '[:lower:].-' '[:upper:]__' <<< "${kind}_${host}")"
             [ -z "${seen[$symbol]+set}" ] || continue
             seen[$symbol]=1
             case "$kind" in
@@ -246,7 +246,7 @@ dnsbl_rules() { # $1 = directory, $2 = list
         echo '}'
     } > "$dir/rbl.conf"
     {
-        echo 'group "ifinmail_dns_lists" {'
+        echo 'group "scopemail_dns_lists" {'
         echo '  max_score = 12.0;'
         echo '  description = "DNS lists added in the console";'
         echo '  symbols = {'

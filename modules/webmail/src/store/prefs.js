@@ -1,6 +1,6 @@
 import { ref, watch } from 'vue'
 
-const LS_KEY = 'ifinmail_prefs_v1'
+const LS_KEY = 'scopemail_prefs_v1'
 
 const defaults = {
   signatures: {},        // {accountId: text}

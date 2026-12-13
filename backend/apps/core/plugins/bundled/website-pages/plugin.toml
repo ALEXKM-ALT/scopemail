@@ -4,7 +4,7 @@ manifest_version = 2
 id = "website-pages"
 name = "Website pages"
 version = "1.0.0"
-publisher = "ifinmail"
+publisher = "scopemail"
 category = "operations"
 summary = "Decide which public pages exist, replace their text with your own, and remove every mention of the platform and its open-source project."
 requires_core = "0.0.57"
@@ -109,7 +109,7 @@ help = "Standard: as shipped. Custom: your text from Settings → Website. Off: 
 [[settings]]
 key = "powered_by"
 type = "boolean"
-label = "Footer says the platform is ifinmail"
+label = "Footer says the platform is scopemail"
 default = true
 help = "Untick to remove the \"Powered by\" line."
 

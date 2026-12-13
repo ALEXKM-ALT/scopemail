@@ -32,8 +32,8 @@ automatic rollback (see the README).
 In scope: the console, its API, the provisioning scripts, the container configuration and the
 backup and restore tooling in this repository.
 
-Out of scope: vulnerabilities in third-party software that ifinmail packages (Postfix, Dovecot,
-Rspamd, PostgreSQL, Redis, nginx, Docker) unless ifinmail's configuration makes them exploitable
+Out of scope: vulnerabilities in third-party software that ScopeMail packages (Postfix, Dovecot,
+Rspamd, PostgreSQL, Redis, nginx, Docker) unless ScopeMail's configuration makes them exploitable
 — report those upstream — and findings that need an already-compromised server or administrator.
 
 ## How the project handles dependencies

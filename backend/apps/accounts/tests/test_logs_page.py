@@ -21,7 +21,7 @@ from backend.apps.core.tests.mail_base import MailTablesTestCase
 BACKEND = 'django.contrib.auth.backends.ModelBackend'
 
 
-def record(action: str, detail: str = '', *, user: str = 'root@ifinmail.test', severity='info'):
+def record(action: str, detail: str = '', *, user: str = 'root@scopemail.test', severity='info'):
     AuditService.record(action=action, user=user, detail=detail, severity=severity)
 
 
@@ -32,7 +32,7 @@ class LogsPageTests(MailTablesTestCase):
         SetupState.mark_complete()
         RoleService.ensure_seed()
         self.admin = MailUser.objects.create_user(
-            'root@ifinmail.test', 'Correct-Horse-9', is_staff=True, is_superuser=True
+            'root@scopemail.test', 'Correct-Horse-9', is_staff=True, is_superuser=True
         )
         self.client.force_login(self.admin, backend=BACKEND)
         session = self.client.session
@@ -41,10 +41,10 @@ class LogsPageTests(MailTablesTestCase):
         self.url = reverse('accounts:logs')
 
     def seed(self) -> None:
-        record('mailbox_created', 'alex@ifinmail.test')
-        record('login_failed', 'bad password for sam@ifinmail.test', severity='warning')
+        record('mailbox_created', 'alex@scopemail.test')
+        record('login_failed', 'bad password for sam@scopemail.test', severity='warning')
         record('plugin_failed', 'mailbox-care could not be applied', severity='err')
-        record('domain_verified', 'ifinmail.test', user='system')
+        record('domain_verified', 'scopemail.test', user='system')
 
     def test_page_shows_events_levels_and_integrity(self) -> None:
         self.seed()
@@ -52,8 +52,8 @@ class LogsPageTests(MailTablesTestCase):
         self.assertContains(page, 'System logs')
         for expected in ('mailbox_created', 'login_failed', 'plugin_failed', 'domain_verified'):
             self.assertContains(page, expected)
-        self.assertContains(page, 'ifinmail-badge--danger">Error<')
-        self.assertContains(page, 'ifinmail-badge--warning">Warning<')
+        self.assertContains(page, 'scopemail-badge--danger">Error<')
+        self.assertContains(page, 'scopemail-badge--warning">Warning<')
         self.assertContains(page, 'Intact')
         self.assertContains(page, '4 entries verified')
         self.assertContains(page, 'Showing 1–4 of 4')

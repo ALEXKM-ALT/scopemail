@@ -39,7 +39,7 @@ _SHAPES: dict[str, str] = {
 
 
 @register.simple_tag
-def settings_icon(name: str, css_class: str = 'ifinmail-icon') -> SafeString:
+def settings_icon(name: str, css_class: str = 'scopemail-icon') -> SafeString:
     shape = _SHAPES.get(str(name), _SHAPES[SettingsIcon.GENERAL])
     return format_html(
         '<svg class="{}" viewBox="0 0 24 24" aria-hidden="true">{}</svg>',

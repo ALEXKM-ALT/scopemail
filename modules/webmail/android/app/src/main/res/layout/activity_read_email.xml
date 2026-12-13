@@ -5,13 +5,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/ifm_bg">
+    android:background="@color/spm_bg">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@color/ifm_surface"
+        android:background="@color/spm_surface"
         app:navigationIcon="@drawable/ic_back">
 
         <LinearLayout
@@ -48,7 +48,7 @@
                     android:layout_weight="1"
                     android:text="Project Update"
                     android:textSize="20sp"
-                    android:textColor="@color/ifm_text_primary"
+                    android:textColor="@color/spm_text_primary"
                     android:fontFamily="sans-serif-medium"/>
                 <ImageView
                     android:id="@+id/ivStar"
@@ -68,7 +68,7 @@
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:background="@drawable/bg_avatar_circle"
-                    android:backgroundTint="@color/ifm_avatar_2"
+                    android:backgroundTint="@color/spm_avatar_2"
                     android:gravity="center"
                     android:text="M"
                     android:textColor="#FFFFFF"/>
@@ -84,7 +84,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Maureen Wanjiku"
-                        android:textColor="@color/ifm_text_primary"
+                        android:textColor="@color/spm_text_primary"
                         android:textStyle="bold"
                         android:textSize="14sp"/>
                     <TextView
@@ -92,7 +92,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="to me"
-                        android:textColor="@color/ifm_text_secondary"
+                        android:textColor="@color/spm_text_secondary"
                         android:textSize="12sp"/>
                 </LinearLayout>
 
@@ -101,7 +101,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="09:15"
-                    android:textColor="@color/ifm_text_secondary"
+                    android:textColor="@color/spm_text_secondary"
                     android:textSize="12sp"/>
             </LinearLayout>
 
@@ -110,10 +110,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:textColor="@color/ifm_text_primary"
+                android:textColor="@color/spm_text_primary"
                 android:textSize="14sp"
                 android:lineSpacingExtra="4dp"
-                android:text="Hi Alex,\n\nHere are the latest files for the IFINSTA project. Let me know your feedback.\n\nBest regards,\nMaureen"/>
+                android:text="Hi Alex,\n\nHere are the latest files for the SCOPEMAIL project. Let me know your feedback.\n\nBest regards,\nMaureen"/>
 
             <TextView
                 android:id="@+id/tvAttachmentCount"
@@ -121,7 +121,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:text="2 attachments"
-                android:textColor="@color/ifm_text_secondary"
+                android:textColor="@color/spm_text_secondary"
                 android:textSize="12sp"/>
 
             <!-- Attachment rows (use item_attachment.xml per file via RecyclerView/inflate) -->
@@ -138,7 +138,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:background="@color/ifm_surface"
+        android:background="@color/spm_surface"
         android:padding="12dp"
         android:elevation="4dp">
 

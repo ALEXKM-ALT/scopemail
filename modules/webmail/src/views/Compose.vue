@@ -371,7 +371,7 @@ function saveDraft() {
     savedAt: new Date().toISOString()
   }
   try {
-    localStorage.setItem('ifinmail_draft', JSON.stringify(draft))
+    localStorage.setItem('scopemail_draft', JSON.stringify(draft))
     lastDraftContent = JSON.stringify(draft)
     savedStatus.value = 'Draft saved locally'
     result.value = { success: true, message: 'Draft saved locally on this device.' }
@@ -385,7 +385,7 @@ function saveDraft() {
 
 function loadDraft() {
   try {
-    const saved = localStorage.getItem('ifinmail_draft')
+    const saved = localStorage.getItem('scopemail_draft')
     if (!saved) return
     const draft = JSON.parse(saved)
     if (draft.fromId) fromId.value = draft.fromId
@@ -414,7 +414,7 @@ function autoSaveDraft() {
   if (current !== lastDraftContent) {
     draftSaving.value = true
     try {
-      localStorage.setItem('ifinmail_draft', current)
+      localStorage.setItem('scopemail_draft', current)
       lastDraftContent = current
       savedStatus.value = 'Draft saved locally'
     } catch { /* ignore */ }
@@ -428,7 +428,7 @@ function setupAutoSave() {
 }
 
 function clearDraft() {
-  localStorage.removeItem('ifinmail_draft')
+  localStorage.removeItem('scopemail_draft')
   lastDraftContent = ''
 }
 

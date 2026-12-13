@@ -1,0 +1,544 @@
+/* ══════════════════════════════════════════════════════════════
+   scopemail Smooth theme: the default look.
+
+   Soft edges, quiet depth, calm light surfaces and a technical but
+   friendly feel, for everyday business use. Light only: it never
+   follows the operating system into a dark scheme.
+
+   Everything here is scoped to the smooth and oceanic schemes (Oceanic
+   is Smooth's shapes in a sea-blue palette), so the Light, Dark, Auto
+   and High contrast themes are untouched. Token
+   values (colours, radii, shadows) are in scopemail-variables.css;
+   this file only refines components that need more than a token.
+   Rules: no gradients, no glow, no decorative motion; depth comes
+   from one soft shadow; focus stays clearly visible.
+   ══════════════════════════════════════════════════════════════ */
+
+/* ─── Page and type ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) body {
+    background: var(--scopemail-color-surface-1);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) h1,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) h2,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) h3,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-page-title,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-panel-title {
+    letter-spacing: -0.012em;
+}
+
+/* Small caps labels shout; keep them as quiet sentence-case labels. */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-overline,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-site-overline,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-settings__group-title,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-nav-section {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: var(--scopemail-font-weight-medium);
+}
+
+/* ─── Surfaces: a hairline and one soft shadow instead of a hard edge ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-panel,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-stat-panel,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-table-panel,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-summary,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-settings-overview,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-assistant-proposal,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-dns-provider-card,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-setup-card,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-health-banner,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-hbanner,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-theme-card {
+    border-color: var(--scopemail-color-border-light);
+}
+
+/* Phones keep the flat, full-width list the layout uses there. From tablet up, cards are
+   rounded and lifted by one soft shadow (the older sheets force "none !important"). */
+@media (min-width: 768px) {
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-panel,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-stat-panel,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-table-panel,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-summary,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-settings-overview,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-assistant-proposal,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-dns-provider-card,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-setup-card,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-health-banner,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-hbanner,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-theme-card {
+        border-radius: var(--scopemail-radius-lg);
+        box-shadow: var(--scopemail-shadow-1) !important;
+    }
+}
+
+/* A table wider than the screen scrolls inside its card (never clipped, never the page). */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-table-panel {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-table-panel > table,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-table-panel .scopemail-admin-table {
+    min-width: 100%;
+}
+
+/* Phones: a table without labels scrolls in its card; one that scopemail-tables.js has labelled
+   (.is-stacked) becomes a list of cards, one per row, each value beside its column heading. */
+@media (max-width: 767px) {
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table:not(.is-stacked) {
+        min-width: 32rem;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table:not(.is-stacked) th,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table:not(.is-stacked) td {
+        white-space: nowrap;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked tbody,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked tr,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked tr {
+        padding: var(--scopemail-space-3) var(--scopemail-space-4);
+        border-bottom: 1px solid var(--scopemail-color-border-light);
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked tr:last-child {
+        border-bottom: 0;
+    }
+
+    /* A cell can hold several things (avatar, name, address): the label sits in a left column
+       and everything the cell holds stays in the column beside it, wrapping inside it. */
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked td {
+        position: relative;
+        display: block;
+        min-height: 1.75rem;
+        padding: var(--scopemail-space-1) 0 var(--scopemail-space-1) 40%;
+        border: 0;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+    /* Things that are one value (a status dot with its word, a badge) keep their natural size. */
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked td > .scopemail-status-dot,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked td > .scopemail-badge,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked td .scopemail-btn {
+        width: auto;
+        min-width: 0;
+        flex: none;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked td::before {
+        content: attr(data-label);
+        position: absolute;
+        top: var(--scopemail-space-1);
+        left: 0;
+        width: 36%;
+        color: var(--scopemail-color-text-muted);
+        font-size: var(--scopemail-font-size-body-small);
+        line-height: 1.6;
+    }
+
+    /* An empty value shows a dash, so its label never sits on top of the next row's. */
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked td:empty::after {
+        content: "\2014";
+        color: var(--scopemail-color-text-muted);
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked td[data-label=""]::before {
+        display: none;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked td[data-label=""],
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked td[colspan] {
+        padding-left: 0;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked td[colspan] {
+        text-align: center;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table.is-stacked td[colspan]::before {
+        display: none;
+    }
+}
+
+/* Cells inside a card are separated by whitespace and a faint line, not boxed in. */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-stat-cell,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-summary__cell,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-settings-row,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-timeline-item,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-table-panel-header,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-page-header {
+    border-color: var(--scopemail-color-border-light);
+}
+
+/* ─── Tables ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table th {
+    background: transparent;
+    color: var(--scopemail-color-text-muted);
+    font-weight: var(--scopemail-font-weight-medium);
+    text-transform: none;
+    letter-spacing: 0;
+    border-bottom: 1px solid var(--scopemail-color-border-light);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table td {
+    border-color: var(--scopemail-color-border-light);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table tbody tr {
+    transition: background var(--scopemail-transition);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-table tbody tr:hover {
+    background: var(--scopemail-color-primary-subtle);
+}
+
+/* ─── Controls ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-btn {
+    border-radius: var(--scopemail-radius);
+    font-weight: var(--scopemail-font-weight-medium);
+    transition:
+        background var(--scopemail-transition),
+        border-color var(--scopemail-transition),
+        color var(--scopemail-transition),
+        box-shadow var(--scopemail-transition);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-btn--primary {
+    border-color: transparent;
+    box-shadow: var(--scopemail-shadow-1);
+}
+
+/* The legacy sheets force a primary-coloured edge with !important; here the edge is neutral
+   and the text carries the colour. */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-btn--outline {
+    border-color: var(--scopemail-color-border) !important;
+    background-color: var(--scopemail-surface-container-lowest);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-btn--outline:hover {
+    border-color: var(--scopemail-color-primary) !important;
+    background-color: var(--scopemail-color-primary-subtle) !important;
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-btn--danger {
+    border-color: var(--scopemail-color-border);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-input,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="text"],
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="email"],
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="password"],
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="number"],
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="search"],
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="url"],
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) select,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) textarea {
+    border-color: var(--scopemail-color-border);
+    border-radius: var(--scopemail-radius);
+    background-color: var(--scopemail-surface-container-lowest);
+    transition:
+        border-color var(--scopemail-transition),
+        box-shadow var(--scopemail-transition);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-input:hover,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) select:hover,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) textarea:hover {
+    border-color: var(--scopemail-color-text-muted);
+}
+
+/* A field inside a bordered wrapper (search) draws no edge of its own. */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-global-search input,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-settings__search input {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-global-search:focus-within,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-settings__search:focus-within {
+    border-color: var(--scopemail-color-primary);
+    box-shadow: 0 0 0 3px rgba(var(--scopemail-color-primary-rgb), 0.16);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="checkbox"],
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="radio"] {
+    border-color: var(--scopemail-color-border);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="checkbox"] {
+    border-radius: var(--scopemail-radius-sm);
+}
+
+/* A soft halo in the brand colour; the keyboard outline below stays the strong signal. */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-input:focus,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input:focus,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) select:focus,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) textarea:focus {
+    border-color: var(--scopemail-color-primary);
+    box-shadow: 0 0 0 3px rgba(var(--scopemail-color-primary-rgb), 0.16);
+}
+
+/* ─── Navigation ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-header,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-brand,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-nav,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-settings__nav {
+    border-color: var(--scopemail-color-border-light);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-admin-nav a,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-settings__nav a {
+    border-radius: var(--scopemail-radius);
+    transition: background var(--scopemail-transition), color var(--scopemail-transition);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-global-search,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-settings__search {
+    border-color: var(--scopemail-color-border);
+    border-radius: var(--scopemail-radius-lg);
+    background: var(--scopemail-color-surface-2);
+}
+
+/* ─── Floating layers ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-dropdown-menu {
+    border-color: var(--scopemail-color-border-light);
+    border-radius: var(--scopemail-radius-lg);
+    box-shadow: var(--scopemail-shadow-2);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-modal,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-modal-dialog {
+    border-radius: var(--scopemail-radius-dialog);
+    box-shadow: var(--scopemail-shadow-3);
+}
+
+/* ─── Auth, registration, setup ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-login,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-reg {
+    background: var(--scopemail-color-surface-1);
+    background-image: none;
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-login-card,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-reg-card {
+    border-color: var(--scopemail-color-border-light);
+    border-radius: var(--scopemail-radius-dialog);
+    box-shadow: var(--scopemail-shadow-2);
+}
+
+/* ─── Inner blocks that older pages draw as small square boxes ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-quick-action,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-role-card,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-session-item,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-toolbox-record,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-engine-row,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-codebox,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-assistant-composer,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-assistant-suggestion {
+    border-color: var(--scopemail-color-border-light);
+    border-radius: var(--scopemail-radius-lg);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-toolbox-record,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-codebox {
+    background: var(--scopemail-color-surface-1);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-progress,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-progress span,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-switch,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-slider {
+    border-radius: var(--scopemail-radius-full);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-tooltip__content {
+    border-radius: var(--scopemail-radius);
+    box-shadow: var(--scopemail-shadow-2);
+}
+
+/* ─── Tabs: a soft pill marks the current one ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-tab {
+    border-radius: var(--scopemail-radius);
+    transition: background var(--scopemail-transition), color var(--scopemail-transition);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-tab--active {
+    background: var(--scopemail-color-primary-tint);
+    border-color: transparent;
+}
+
+/* ─── Status chips and pills ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-badge,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-pill {
+    border-color: transparent;
+    padding-inline: var(--scopemail-space-2);
+}
+
+/* ─── Scrollbars: thin and quiet ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]),
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scopemail-color-border) transparent;
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) ::-webkit-scrollbar-thumb {
+    background: var(--scopemail-color-border);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: var(--scopemail-radius-full);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) ::-webkit-scrollbar-thumb:hover {
+    background: var(--scopemail-color-text-muted);
+    background-clip: content-box;
+}
+
+/* ─── Public site ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-site-header {
+    border-bottom-color: var(--scopemail-color-border-light);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-site-window,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-site-note,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-site-download__qr,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-site pre {
+    border-color: var(--scopemail-color-border-light);
+    border-radius: var(--scopemail-radius-lg);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-site-window {
+    box-shadow: var(--scopemail-shadow-2);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-site-item {
+    border-color: var(--scopemail-color-border-light);
+    border-radius: var(--scopemail-radius-lg);
+    box-shadow: var(--scopemail-shadow-1);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-site code {
+    border-color: transparent;
+    border-radius: var(--scopemail-radius-xs);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-site-footer {
+    background: var(--scopemail-surface-container-lowest);
+}
+
+/* The closing call to action is a quiet light band, not a dark block. */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-site-band {
+    background: var(--scopemail-color-primary-subtle);
+    color: var(--scopemail-color-text-primary);
+    border-block: 1px solid var(--scopemail-color-border-light);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-site-band h2 {
+    color: var(--scopemail-color-brand);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-site-band p {
+    color: var(--scopemail-color-text-secondary);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-site-band .scopemail-btn {
+    background: var(--scopemail-color-primary);
+    color: var(--scopemail-on-primary);
+}
+
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-site-band .scopemail-btn:hover {
+    background: var(--scopemail-color-primary-hover);
+}
+
+/* ─── Messages: the tint carries the meaning, not a hard coloured edge ─── */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-login-error,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-error-banner,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-verify-success,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-dns-result--ok,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-dns-result--err,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-deliverability-fix,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-hbanner--danger,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-hbanner--warning,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-hbanner--ok,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-empty-state--danger,
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-flash {
+    border-color: transparent;
+    border-radius: var(--scopemail-radius-lg);
+    box-shadow: none;
+}
+
+/* Tiles in one row are one height, whatever the tallest one holds. */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-stat-panel {
+    align-self: stretch;
+}
+
+/* Theme previews are thumbnails, not features: keep the dark ones small and soft. */
+html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-theme-card__preview {
+    height: 3.5rem;
+    border-color: var(--scopemail-color-border-light);
+    border-radius: var(--scopemail-radius);
+}
+
+/* Phones: a settings row with a long explanation reads top to bottom, not as two squeezed columns. */
+@media (max-width: 767px) {
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-settings-row:has(dd .scopemail-settings-row__help) {
+        display: block;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-settings-row:has(dd .scopemail-settings-row__help) dd {
+        margin-top: var(--scopemail-space-1);
+        text-align: left;
+        justify-content: flex-start;
+    }
+}
+
+/* Phones: things you tap are big enough to tap (about 40 px), not only to see. */
+@media (max-width: 767px) {
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-wordmark--header,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) a.scopemail-link-strong,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) button.scopemail-link-strong,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-site-more,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-login-form__forgot,
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-hc__copy {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="checkbox"],
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="radio"],
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) .scopemail-login-form__checkbox {
+        width: 20px;
+        height: 20px;
+    }
+
+    html:is([data-scheme="smooth"], [data-scheme="oceanic"]) input[type="range"] {
+        height: 32px;
+    }
+}

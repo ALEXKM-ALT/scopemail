@@ -1,13 +1,13 @@
 {% load i18n %}
-<footer class="ifinmail-site-footer">
-    <div class="ifinmail-site-wrap">
-        <div class="ifinmail-site-footer__grid">
+<footer class="scopemail-site-footer">
+    <div class="scopemail-site-wrap">
+        <div class="scopemail-site-footer__grid">
             <div>
-                <a class="ifinmail-site-brand" href="{{ site.home_url }}">
-                    {% include "includes/brand_mark.html" with mark_class="ifinmail-site-brand__logo" size="28" %}
+                <a class="scopemail-site-brand" href="{{ site.home_url }}">
+                    {% include "includes/brand_mark.html" with mark_class="scopemail-site-brand__logo" size="28" %}
                     {% include "includes/brand_name.html" %}
                 </a>
-                <p class="ifinmail-site-footer__about">{{ site.tagline }}</p>
+                <p class="scopemail-site-footer__about">{{ site.tagline }}</p>
             </div>
             {% for column in site.footer_columns %}
             <nav aria-label="{{ column.title }}">
@@ -19,7 +19,7 @@
             </nav>
             {% endfor %}
         </div>
-        <div class="ifinmail-site-footer__base">
+        <div class="scopemail-site-footer__base">
             <p>&copy; {% now 'Y' %} {{ brand.name }}</p>
             {% if site.footer_note %}<p>{{ site.footer_note }}</p>{% elif site.powered_by %}<p>{% blocktrans with name=brand.name %}Powered by {{ name }}, a self-hosted mail platform.{% endblocktrans %}</p>{% endif %}
         </div>

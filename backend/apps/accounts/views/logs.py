@@ -218,7 +218,7 @@ def logs_report(request: HttpRequest) -> HttpResponse:
     if request.GET.get('format') == 'json':
         response = JsonResponse(data, json_dumps_params={'indent': 2})
         response['Content-Disposition'] = (
-            f'attachment; filename="ifinmail-report-{data["period"]}.json"'
+            f'attachment; filename="scopemail-report-{data["period"]}.json"'
         )
         return response
     return render(

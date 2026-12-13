@@ -1,5 +1,5 @@
 """A small in-memory IMAP server for tests: just what ``imap_reader`` uses, with Dovecot's rules
-for the master login (``<mailbox>*ifinmail-console`` and the master password)."""
+for the master login (``<mailbox>*scopemail-console`` and the master password)."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ class FakeIMAP:
     def login(self, user: str, password: str):  # noqa: ANN201
         address, _, master = user.partition('*')
         self.store.logins.append(user)
-        if master != 'ifinmail-console' or password != PASSWORD or address not in self.store.boxes:
+        if master != 'scopemail-console' or password != PASSWORD or address not in self.store.boxes:
             raise imaplib.IMAP4.error('[AUTHENTICATIONFAILED] Authentication failed.')
         self.address = address
         return 'OK', [b'Logged in']
@@ -134,7 +134,7 @@ def message(
     body: str = 'Your verification code is 482913.',
     *,
     sender: str = 'no-reply@service.example',
-    to: str = 'agent@agents.ifinmail.test',
+    to: str = 'agent@agents.scopemail.test',
     html: str = '',
 ) -> bytes:
     lines = [

@@ -62,12 +62,12 @@ class Migration(migrations.Migration):
                 ),
             ],
             options={
-                'db_table': 'ifinmail_error_fingerprint',
+                'db_table': 'scopemail_error_fingerprint',
                 'ordering': ['-last_seen'],
                 'indexes': [
                     models.Index(
                         fields=['status', '-last_seen'],
-                        name='ifinmail_er_status_a9b9ec_idx',
+                        name='scopemail_er_status_a9b9ec_idx',
                     )
                 ],
             },
@@ -139,29 +139,29 @@ class Migration(migrations.Migration):
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.PROTECT,
                         related_name='events',
-                        to='ifinmail_telemetry.errorfingerprint',
+                        to='scopemail_telemetry.errorfingerprint',
                     ),
                 ),
             ],
             options={
-                'db_table': 'ifinmail_error_event',
+                'db_table': 'scopemail_error_event',
                 'ordering': ['-created_at'],
                 'indexes': [
                     models.Index(
                         fields=['fingerprint', '-created_at'],
-                        name='ifinmail_er_fingerp_f1b19d_idx',
+                        name='scopemail_er_fingerp_f1b19d_idx',
                     ),
                     models.Index(
                         fields=['severity', '-created_at'],
-                        name='ifinmail_er_severit_a8838f_idx',
+                        name='scopemail_er_severit_a8838f_idx',
                     ),
                     models.Index(
                         fields=['source', '-created_at'],
-                        name='ifinmail_er_source_618d53_idx',
+                        name='scopemail_er_source_618d53_idx',
                     ),
                     models.Index(
                         fields=['resolved', '-created_at'],
-                        name='ifinmail_er_resolve_9c931f_idx',
+                        name='scopemail_er_resolve_9c931f_idx',
                     ),
                 ],
             },

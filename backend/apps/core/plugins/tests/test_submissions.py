@@ -18,7 +18,7 @@ from backend.apps.core.plugins.types import (
 )
 from backend.apps.core.tests.mail_base import MailTablesTestCase
 
-DEV, REVIEWER = 'dev@ifinmail.test', 'admin@ifinmail.test'
+DEV, REVIEWER = 'dev@scopemail.test', 'admin@scopemail.test'
 
 
 class SubmissionTests(MailTablesTestCase):
@@ -72,7 +72,7 @@ class SubmissionTests(MailTablesTestCase):
     def test_only_the_submitter_or_a_reviewer_can_withdraw(self) -> None:
         row = self.submit()
         with self.assertRaises(PluginError):
-            SubmissionService.withdraw(str(row.id), 'someone@ifinmail.test', is_reviewer=False)
+            SubmissionService.withdraw(str(row.id), 'someone@scopemail.test', is_reviewer=False)
         SubmissionService.withdraw(str(row.id), DEV, is_reviewer=False)
         self.assertEqual(SubmissionService.get(str(row.id)).state, SubmissionState.WITHDRAWN)
         other = self.submit()

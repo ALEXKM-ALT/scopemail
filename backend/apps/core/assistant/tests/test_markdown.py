@@ -52,8 +52,8 @@ def audit(markup: str) -> list[str]:
 
 def body(text: str) -> str:
     out = render(text)
-    assert out.startswith('<div class="ifinmail-md">') and out.endswith('</div>')
-    return out[len('<div class="ifinmail-md">') : -len('</div>')]
+    assert out.startswith('<div class="scopemail-md">') and out.endswith('</div>')
+    return out[len('<div class="scopemail-md">') : -len('</div>')]
 
 
 class BlockTests(SimpleTestCase):
@@ -66,12 +66,12 @@ class BlockTests(SimpleTestCase):
         self.assertEqual(body('   \n\n  '), '')
 
     def test_headings_are_shifted_below_the_page_title(self) -> None:
-        self.assertEqual(body('# A'), '<h3 class="ifinmail-md-h">A</h3>')
-        self.assertEqual(body('###### F'), '<h6 class="ifinmail-md-h">F</h6>')
+        self.assertEqual(body('# A'), '<h3 class="scopemail-md-h">A</h3>')
+        self.assertEqual(body('###### F'), '<h6 class="scopemail-md-h">F</h6>')
         self.assertEqual(body('####### seven'), '<p>####### seven</p>')
-        self.assertEqual(body('## closed ##'), '<h4 class="ifinmail-md-h">closed</h4>')
-        self.assertEqual(body('Title\n====='), '<h3 class="ifinmail-md-h">Title</h3>')
-        self.assertEqual(body('Sub\n---'), '<h4 class="ifinmail-md-h">Sub</h4>')
+        self.assertEqual(body('## closed ##'), '<h4 class="scopemail-md-h">closed</h4>')
+        self.assertEqual(body('Title\n====='), '<h3 class="scopemail-md-h">Title</h3>')
+        self.assertEqual(body('Sub\n---'), '<h4 class="scopemail-md-h">Sub</h4>')
         self.assertEqual(body('#nospace'), '<p>#nospace</p>')
 
     def test_thematic_breaks(self) -> None:
@@ -81,18 +81,18 @@ class BlockTests(SimpleTestCase):
     def test_code_blocks(self) -> None:
         self.assertEqual(
             body('```python\nprint("<hi>")\n```'),
-            '<pre class="ifinmail-md-code" data-lang="python"><code class="language-python">'
+            '<pre class="scopemail-md-code" data-lang="python"><code class="language-python">'
             'print(&quot;&lt;hi&gt;&quot;)\n</code></pre>',
         )
         self.assertIn('~~~', body('````\n~~~\ninside\n~~~\n````'))
         self.assertEqual(
             body('    indented\n      more'),
-            '<pre class="ifinmail-md-code"><code>indented\n  more\n</code></pre>',
+            '<pre class="scopemail-md-code"><code>indented\n  more\n</code></pre>',
         )
         # An unterminated fence runs to the end; markup inside is never interpreted.
         self.assertEqual(
             body('```\n**not bold**'),
-            '<pre class="ifinmail-md-code"><code>**not bold**\n</code></pre>',
+            '<pre class="scopemail-md-code"><code>**not bold**\n</code></pre>',
         )
         # The language is whitelisted: it ends up in an attribute.
         self.assertNotIn('onload', body('```x" onload="alert(1)\ncode\n```'))
@@ -106,7 +106,7 @@ class BlockTests(SimpleTestCase):
         )
         self.assertEqual(
             body('> # h\n> - x'),
-            '<blockquote><h3 class="ifinmail-md-h">h</h3><ul><li>x</li></ul></blockquote>',
+            '<blockquote><h3 class="scopemail-md-h">h</h3><ul><li>x</li></ul></blockquote>',
         )
 
     def test_lists(self) -> None:
@@ -138,7 +138,7 @@ class BlockTests(SimpleTestCase):
     def test_code_inside_list_items(self) -> None:
         out = body('1. Run:\n\n   ```bash\n   make update\n   ```\n2. Done')
         self.assertIn(
-            '<pre class="ifinmail-md-code" data-lang="bash">'
+            '<pre class="scopemail-md-code" data-lang="bash">'
             '<code class="language-bash">make update\n</code></pre>',
             out,
         )
@@ -147,28 +147,28 @@ class BlockTests(SimpleTestCase):
     def test_task_lists(self) -> None:
         self.assertEqual(
             body('- [ ] a\n- [x] b\n- [X] c'),
-            '<ul><li class="ifinmail-md-task"><input type="checkbox" disabled> a</li>'
-            '<li class="ifinmail-md-task"><input type="checkbox" disabled checked> b</li>'
-            '<li class="ifinmail-md-task"><input type="checkbox" disabled checked> c</li></ul>',
+            '<ul><li class="scopemail-md-task"><input type="checkbox" disabled> a</li>'
+            '<li class="scopemail-md-task"><input type="checkbox" disabled checked> b</li>'
+            '<li class="scopemail-md-task"><input type="checkbox" disabled checked> c</li></ul>',
         )
         self.assertEqual(body('- [link]'), '<ul><li>[link]</li></ul>')
 
     def test_tables(self) -> None:
         out = body('| Name | Qty |\n|:-----|----:|\n| a | 1 |\n| b | 2 |')
-        self.assertIn('<th class="ifinmail-md-left">Name</th>', out)
-        self.assertIn('<th class="ifinmail-md-right">Qty</th>', out)
+        self.assertIn('<th class="scopemail-md-left">Name</th>', out)
+        self.assertIn('<th class="scopemail-md-right">Qty</th>', out)
         self.assertEqual(out.count('<tr>'), 3)
-        self.assertTrue(out.startswith('<div class="ifinmail-md-table"><table>'))
+        self.assertTrue(out.startswith('<div class="scopemail-md-table"><table>'))
         # No outer pipes, centre alignment, ragged rows, escaped and code pipes, inline markup.
         out = body('a | b\n:-: | -\n**x** | y | extra\nz\n\\| | `p|q`')
-        self.assertIn('<th class="ifinmail-md-center">a</th>', out)
-        self.assertIn('<td class="ifinmail-md-center"><strong>x</strong></td><td>y</td>', out)
+        self.assertIn('<th class="scopemail-md-center">a</th>', out)
+        self.assertIn('<td class="scopemail-md-center"><strong>x</strong></td><td>y</td>', out)
         self.assertNotIn('extra', out)
-        self.assertIn('<td class="ifinmail-md-center">z</td><td></td>', out)
-        self.assertIn('<td class="ifinmail-md-center">|</td><td><code>p|q</code></td>', out)
+        self.assertIn('<td class="scopemail-md-center">z</td><td></td>', out)
+        self.assertIn('<td class="scopemail-md-center">|</td><td><code>p|q</code></td>', out)
         # A table directly after a sentence, and a delimiter row that does not match.
         self.assertIn(
-            '<p>Here:</p><div class="ifinmail-md-table">', body('Here:\n| a |\n|---|\n| 1 |')
+            '<p>Here:</p><div class="scopemail-md-table">', body('Here:\n| a |\n|---|\n| 1 |')
         )
         self.assertNotIn('<table>', body('| a | b |\n|---|\n| 1 | 2 |'))
 

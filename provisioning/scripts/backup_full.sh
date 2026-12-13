@@ -25,7 +25,7 @@ notify_failure() {
     fi
 }
 
-echo "=== ifinmail Backup: $TIMESTAMP ==="
+echo "=== scopemail Backup: $TIMESTAMP ==="
 
 # Ensure backup directory exists
 mkdir -p /backups
@@ -40,7 +40,7 @@ fi
 echo "[1/7] Backing up PostgreSQL..."
 mkdir -p "$BACKUP_ROOT/postgresql"
 if ! docker compose -f "$COMPOSE_FILE" exec -T postgres \
-    pg_dump -U ifinmail -Fc ifinmail > "$BACKUP_ROOT/postgresql/ifinmail.dump" 2>/dev/null; then
+    pg_dump -U scopemail -Fc scopemail > "$BACKUP_ROOT/postgresql/scopemail.dump" 2>/dev/null; then
     notify_failure "PostgreSQL dump failed"
     rm -rf "$BACKUP_ROOT"
     exit 1
@@ -48,15 +48,15 @@ fi
 
 # Schema-only for quick reference
 docker compose -f "$COMPOSE_FILE" exec -T postgres \
-    pg_dump -U ifinmail --schema-only ifinmail > "$BACKUP_ROOT/postgresql/ifinmail_schema.sql" 2>/dev/null || true
+    pg_dump -U scopemail --schema-only scopemail > "$BACKUP_ROOT/postgresql/scopemail_schema.sql" 2>/dev/null || true
 
 # 2. Mail storage (Maildir)
 echo "[2/7] Backing up mail storage..."
 mkdir -p "$BACKUP_ROOT/mail"
 # Use the mail_data volume directly
-if docker volume ls --format '{{.Name}}' | grep -q 'ifinmail_mail_data'; then
+if docker volume ls --format '{{.Name}}' | grep -q 'scopemail_mail_data'; then
     docker run --rm \
-        -v "ifinmail_mail_data:/source_mail:ro" \
+        -v "scopemail_mail_data:/source_mail:ro" \
         -v "$BACKUP_ROOT/mail:/backup_mail" \
         alpine:latest \
         sh -c "cp -a /source_mail/. /backup_mail/" 2>/dev/null || \
@@ -88,7 +88,7 @@ fi
 
 # DNSSEC signing keys (the DS record at the registrar stops matching if they are lost)
 mkdir -p "$BACKUP_ROOT/dnssec"
-for volume in ifinmail_dns_data docker_dns_data "${COMPOSE_PROJECT_NAME:-docker}_dns_data"; do
+for volume in scopemail_dns_data docker_dns_data "${COMPOSE_PROJECT_NAME:-docker}_dns_data"; do
     if docker volume ls --format '{{.Name}}' | grep -qx "$volume"; then
         docker run --rm -v "$volume:/source_dns:ro" -v "$BACKUP_ROOT/dnssec:/backup_dns" \
             alpine:latest sh -c "cp -a /source_dns/. /backup_dns/ && chmod -R go-rwx /backup_dns" 2>/dev/null \
@@ -99,7 +99,7 @@ done
 
 # Calendars and contacts (CalDAV/CardDAV)
 mkdir -p "$BACKUP_ROOT/dav"
-for volume in ifinmail_dav_data docker_dav_data "${COMPOSE_PROJECT_NAME:-docker}_dav_data"; do
+for volume in scopemail_dav_data docker_dav_data "${COMPOSE_PROJECT_NAME:-docker}_dav_data"; do
     if docker volume ls --format '{{.Name}}' | grep -qx "$volume"; then
         docker run --rm -v "$volume:/source_dav:ro" -v "$BACKUP_ROOT/dav:/backup_dav" \
             alpine:latest sh -c "cp -a /source_dav/. /backup_dav/ && chmod -R go-rwx /backup_dav" 2>/dev/null \
@@ -127,9 +127,9 @@ copy_volume() { # $1 = destination dir, $2... = candidate volume names
     done
     echo "  Warning: no volume found for $dest (skipped)"
 }
-copy_volume "$BACKUP_ROOT/runtime" ifinmail_runtime_data docker_runtime_data "${COMPOSE_PROJECT_NAME:-docker}_runtime_data"
-copy_volume "$BACKUP_ROOT/spool" ifinmail_postfix_spool docker_postfix_spool "${COMPOSE_PROJECT_NAME:-docker}_postfix_spool"
-copy_volume "$BACKUP_ROOT/rspamd-data" ifinmail_rspamd_data docker_rspamd_data "${COMPOSE_PROJECT_NAME:-docker}_rspamd_data"
+copy_volume "$BACKUP_ROOT/runtime" scopemail_runtime_data docker_runtime_data "${COMPOSE_PROJECT_NAME:-docker}_runtime_data"
+copy_volume "$BACKUP_ROOT/spool" scopemail_postfix_spool docker_postfix_spool "${COMPOSE_PROJECT_NAME:-docker}_postfix_spool"
+copy_volume "$BACKUP_ROOT/rspamd-data" scopemail_rspamd_data docker_rspamd_data "${COMPOSE_PROJECT_NAME:-docker}_rspamd_data"
 
 # 6. TLS certificates and Let's Encrypt renewal state
 echo "[6/7] Backing up TLS certificates..."
@@ -161,7 +161,7 @@ Project: $PROJECT_ROOT
 Date: $(date -Iseconds)
 Encryption: $ENCRYPT
 Contents:
-  - PostgreSQL dump (ifinmail.dump + schema)
+  - PostgreSQL dump (scopemail.dump + schema)
   - Mail storage (/var/mail/vhosts)
   - Configuration (postfix, dovecot, rspamd, .env)
   - DKIM keys
@@ -176,7 +176,7 @@ echo "Generating SHA256 checksums..."
 
 # Compress
 echo "Compressing backup..."
-ARCHIVE_NAME="/backups/ifinmail_backup_${TIMESTAMP}.tar.gz"
+ARCHIVE_NAME="/backups/scopemail_backup_${TIMESTAMP}.tar.gz"
 tar -czf "$ARCHIVE_NAME" -C "$BACKUP_ROOT" .
 
 # Encrypt if enabled
@@ -196,7 +196,7 @@ rm -rf "$BACKUP_ROOT"
 
 # Clean old backups
 echo "Cleaning backups older than $RETENTION_DAYS days..."
-find /backups -name "ifinmail_backup_*.tar.gz*" -mtime +$RETENTION_DAYS -delete 2>/dev/null || true
+find /backups -name "scopemail_backup_*.tar.gz*" -mtime +$RETENTION_DAYS -delete 2>/dev/null || true
 
 # Report
 SIZE=$(du -h "$ARCHIVE_NAME" | cut -f1)

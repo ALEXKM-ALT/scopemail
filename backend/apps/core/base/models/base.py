@@ -4,10 +4,10 @@ from django.db import models
 
 
 class CoreModel(models.Model):
-    """Abstract base model for all ifinmail models.
+    """Abstract base model for all scopemail models.
 
     Provides a UUID primary key and standard timestamp fields.
-    Every model in the ifinmail platform must inherit from this base
+    Every model in the scopemail platform must inherit from this base
     (AGENTS.md § Governance — Core Apps).
     """
 

@@ -6,8 +6,8 @@ assembles them and sets how callers authenticate. Every operation is authenticat
 ``GET /health`` (liveness). The machine-readable contract is ``/api/v1/openapi.json``; each
 operation states ``x-required-scope``.
 
-Authentication: an API key and its secret, as HTTP Basic (``curl -u ifm_<key>:<secret>``) or as one
-Bearer value (``ifm.<key>.<secret>``). See ``services.tokens`` and ``viewsets.auth``.
+Authentication: an API key and its secret, as HTTP Basic (``curl -u spm_<key>:<secret>``) or as one
+Bearer value (``spm.<key>.<secret>``). See ``services.tokens`` and ``viewsets.auth``.
 
 Versioning lives in ``backend/config/api_versions.py``: a breaking change is a new ``NinjaAPI``
 instance mounted at ``/api/v2/`` while v1 keeps answering. Within v1 only additions are made.
@@ -27,9 +27,9 @@ api = ContractAPI(
     urls_namespace='api_v1',
     auth=[TokenBearer(), KeyBasic()],
     docs_url=None,
-    title='ifinmail API',
+    title='scopemail API',
     description=(
-        'Integration API for the ifinmail mail platform. Authenticate with an API key and '
+        'Integration API for the scopemail mail platform. Authenticate with an API key and '
         'secret (HTTP Basic) or one Bearer token; scopes mirror console permission codes.'
     ),
 )

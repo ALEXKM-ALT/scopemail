@@ -26,7 +26,7 @@ from backend.apps.mail.services import containment
 
 URL = '/api/v1/messages'
 GOOD_MESSAGE = {
-    'from': 'billing@ifinmail.test',
+    'from': 'billing@scopemail.test',
     'to': ['ana@example.org'],
     'subject': 'Your invoice',
     'text': 'It is attached to your account.',
@@ -50,7 +50,7 @@ class SendBase(base.ApiBase):
             'mailer',
             ['mail.send'],
             expires_in_days=30,
-            allowed_senders=senders if senders is not None else ['billing@ifinmail.test'],
+            allowed_senders=senders if senders is not None else ['billing@scopemail.test'],
             **kwargs,  # type: ignore[arg-type]
         )
         return {'key': key_id(row.prefix), 'secret': token.split('.', 2)[2]}, row
@@ -75,7 +75,7 @@ class SendingHappyPathTests(SendBase):
                 **GOOD_MESSAGE,
                 'cc': ['bob@example.org'],
                 'bcc': ['audit@example.org'],
-                'reply_to': 'support@ifinmail.test',
+                'reply_to': 'support@scopemail.test',
                 'html': '<p>Hello <b>Ana</b></p>',
             }
         )
@@ -83,15 +83,15 @@ class SendingHappyPathTests(SendBase):
         body = response.json()
         self.assertEqual(body['status'], 'queued')
         self.assertEqual(body['recipients'], 3)
-        self.assertTrue(body['id'].endswith('@ifinmail.test'))
+        self.assertTrue(body['id'].endswith('@scopemail.test'))
         (sent,) = mail.outbox
-        self.assertEqual(sent.from_email, 'billing@ifinmail.test')
+        self.assertEqual(sent.from_email, 'billing@scopemail.test')
         self.assertEqual(sent.to, ['ana@example.org'])
         self.assertEqual(sent.cc, ['bob@example.org'])
         self.assertEqual(
             sorted(sent.recipients()), ['ana@example.org', 'audit@example.org', 'bob@example.org']
         )
-        self.assertEqual(sent.reply_to, ['support@ifinmail.test'])
+        self.assertEqual(sent.reply_to, ['support@scopemail.test'])
         self.assertEqual(sent.extra_headers['Message-ID'], f'<{body["id"]}>')
         self.assertEqual(sent.alternatives[0].mimetype, 'text/html')
         self.assertNotIn(
@@ -106,8 +106,8 @@ class SendingHappyPathTests(SendBase):
     def test_the_audit_trail_names_the_key_and_never_the_content(self) -> None:
         self.send({**GOOD_MESSAGE, 'subject': 'Secret plans', 'text': 'launch codes'})
         event = AuditEvent.objects.get(action='api_message_sent')
-        self.assertIn('api:ifm_', event.user)
-        self.assertIn('billing@ifinmail.test', event.detail)
+        self.assertIn('api:spm_', event.user)
+        self.assertIn('billing@scopemail.test', event.detail)
         self.assertIn('example.org', event.detail)
         self.assertNotIn('Secret plans', event.detail)
         self.assertNotIn('launch codes', event.detail)
@@ -117,7 +117,7 @@ class SendingHappyPathTests(SendBase):
         with patch.object(containment, 'record_send') as record:
             self.send({**GOOD_MESSAGE, 'to': ['a@x.org', 'b@x.org']})
         record.assert_called_once()
-        self.assertEqual(record.call_args.args[0], 'billing@ifinmail.test')
+        self.assertEqual(record.call_args.args[0], 'billing@scopemail.test')
         self.assertEqual(sorted(record.call_args.args[1]), ['a@x.org', 'b@x.org'])
 
     def test_record_send_uses_the_same_keys_and_script_as_rspamd(self) -> None:
@@ -129,15 +129,15 @@ class SendingHappyPathTests(SendBase):
                 return 1
 
         client = Redis()
-        containment.record_send('Billing@IfinMail.test', ['A@x.org', 'b@y.org'], client=client)
+        containment.record_send('Billing@ScopeMail.test', ['A@x.org', 'b@y.org'], client=client)
         script, nkeys, *rest = client.calls[0]
         self.assertEqual(nkeys, 3)
         self.assertEqual(
             rest[:3],
             [
-                'ifinmail:out:billing@ifinmail.test:m',
-                'ifinmail:out:billing@ifinmail.test:r',
-                'ifinmail:out:billing@ifinmail.test:d',
+                'scopemail:out:billing@scopemail.test:m',
+                'scopemail:out:billing@scopemail.test:r',
+                'scopemail:out:billing@scopemail.test:d',
             ],
         )
         self.assertEqual(rest[3:5], [3600, 2])  # window, number of addresses
@@ -161,30 +161,30 @@ class SendingKeyRulesTests(SendBase):
     def test_sender_entries_are_validated_and_matched(self) -> None:
         self.assertEqual(
             normalize_senders(
-                [' Billing@IfinMail.test ', '*@ifinmail.test', 'billing@ifinmail.test']
+                [' Billing@ScopeMail.test ', '*@scopemail.test', 'billing@scopemail.test']
             ),
-            ['billing@ifinmail.test', '*@ifinmail.test'],
+            ['billing@scopemail.test', '*@scopemail.test'],
         )
-        for bad in ('plain', '@ifinmail.test', 'a b@ifinmail.test', '*@unknown.test'):
+        for bad in ('plain', '@scopemail.test', 'a b@scopemail.test', '*@unknown.test'):
             with self.assertRaises(TokenError):
                 normalize_senders([bad])
-        allowed = ['billing@ifinmail.test', '*@news.ifinmail.test']
-        self.assertTrue(sender_allowed(allowed, 'BILLING@ifinmail.test'))
-        self.assertTrue(sender_allowed(allowed, 'anyone@news.ifinmail.test'))
-        self.assertFalse(sender_allowed(allowed, 'ceo@ifinmail.test'))
+        allowed = ['billing@scopemail.test', '*@news.scopemail.test']
+        self.assertTrue(sender_allowed(allowed, 'BILLING@scopemail.test'))
+        self.assertTrue(sender_allowed(allowed, 'anyone@news.scopemail.test'))
+        self.assertFalse(sender_allowed(allowed, 'ceo@scopemail.test'))
         self.assertFalse(sender_allowed(allowed, 'billing@evil.test'))
-        self.assertFalse(sender_allowed([], 'billing@ifinmail.test'))
+        self.assertFalse(sender_allowed([], 'billing@scopemail.test'))
 
     def test_only_what_the_key_names_can_be_used_as_from(self) -> None:
-        response = self.send({**GOOD_MESSAGE, 'from': 'ceo@ifinmail.test'})
+        response = self.send({**GOOD_MESSAGE, 'from': 'ceo@scopemail.test'})
         self.assertEqual(response.status_code, 403)
-        self.assertIn('may not send as ceo@ifinmail.test', response.json()['detail'])
+        self.assertIn('may not send as ceo@scopemail.test', response.json()['detail'])
         self.assertEqual(mail.outbox, [])
 
     def test_a_wildcard_allows_any_address_on_that_domain_only(self) -> None:
-        auth, _ = self.sender_key(['*@ifinmail.test'])
+        auth, _ = self.sender_key(['*@scopemail.test'])
         self.assertEqual(
-            self.send({**GOOD_MESSAGE, 'from': 'any@ifinmail.test'}, **auth).status_code, 202
+            self.send({**GOOD_MESSAGE, 'from': 'any@scopemail.test'}, **auth).status_code, 202
         )
         self.assertEqual(
             self.send({**GOOD_MESSAGE, 'from': 'any@other.test'}, **auth).status_code, 403
@@ -192,7 +192,7 @@ class SendingKeyRulesTests(SendBase):
 
     def test_a_removed_domain_stops_the_key_at_send_time(self) -> None:
         auth, _ = self.sender_key()
-        Domain.objects.filter(name='ifinmail.test').delete()
+        Domain.objects.filter(name='scopemail.test').delete()
         response = self.send(**auth)
         self.assertEqual(response.status_code, 403)
         self.assertIn('not a domain on this server', response.json()['detail'])
@@ -207,7 +207,7 @@ class SendingKeyRulesTests(SendBase):
     def test_a_support_role_cannot_even_mint_a_sending_key(self) -> None:
         from backend.apps.accounts.services.roles import RoleService
 
-        helper = MailUser.objects.create_user('help@ifinmail.test', base.GOOD, is_staff=True)
+        helper = MailUser.objects.create_user('help@scopemail.test', base.GOOD, is_staff=True)
         RoleService.assign(helper, 'support')
         with self.assertRaises(TokenError):
             TokenService.create(
@@ -215,20 +215,20 @@ class SendingKeyRulesTests(SendBase):
                 'x',
                 ['mail.send'],
                 expires_in_days=30,
-                allowed_senders=['billing@ifinmail.test'],
+                allowed_senders=['billing@scopemail.test'],
             )
 
     def test_the_owner_losing_the_scope_stops_the_key(self) -> None:
         from backend.apps.accounts.services.roles import RoleService
 
-        helper = MailUser.objects.create_user('ops@ifinmail.test', base.GOOD, is_staff=True)
+        helper = MailUser.objects.create_user('ops@scopemail.test', base.GOOD, is_staff=True)
         RoleService.assign(helper, 'administrator')
         row, token = TokenService.create(
             helper,
             'ops',
             ['mail.send'],
             expires_in_days=30,
-            allowed_senders=['billing@ifinmail.test'],
+            allowed_senders=['billing@scopemail.test'],
         )
         auth = {'key': key_id(row.prefix), 'secret': token.split('.', 2)[2]}
         self.assertEqual(self.send(**auth).status_code, 202)
@@ -287,10 +287,10 @@ class OutboundPolicyTests(SendBase):
         self.assertEqual(fine.status_code, 202)
 
     def test_internal_only_mailboxes_may_only_write_to_hosted_domains(self) -> None:
-        policy = {'sending.internal_only': {'mailboxes': 'billing@ifinmail.test'}}
+        policy = {'sending.internal_only': {'mailboxes': 'billing@scopemail.test'}}
         with capabilities(**policy):
             outside = self.send()
-            inside = self.send({**GOOD_MESSAGE, 'to': ['staff@ifinmail.test']})
+            inside = self.send({**GOOD_MESSAGE, 'to': ['staff@scopemail.test']})
         self.assertEqual(outside.status_code, 403)
         self.assertEqual(inside.status_code, 202)
 
@@ -314,7 +314,7 @@ class OutboundPolicyTests(SendBase):
         self.assertIn('Retry-After', third)
 
     def test_a_paused_mailbox_cannot_send_through_a_key(self) -> None:
-        with patch.object(containment, 'paused', return_value={'billing@ifinmail.test': {}}):
+        with patch.object(containment, 'paused', return_value={'billing@scopemail.test': {}}):
             response = self.send()
         self.assertEqual(response.status_code, 403)
         self.assertIn('paused', response.json()['detail'])
@@ -388,7 +388,7 @@ class IdempotencyTests(SendBase):
 
     def test_a_failed_attempt_can_be_retried_with_the_same_key(self) -> None:
         auth, _ = self.sender_key()
-        with patch.object(containment, 'paused', return_value={'billing@ifinmail.test': {}}):
+        with patch.object(containment, 'paused', return_value={'billing@scopemail.test': {}}):
             self.assertEqual(
                 self.send(headers={'HTTP_IDEMPOTENCY_KEY': 'k2'}, **auth).status_code, 403
             )
@@ -402,7 +402,7 @@ class IdempotencyTests(SendBase):
 
         fingerprint = digest(MessageIn.model_validate(GOOD_MESSAGE).model_dump_json(by_alias=True))
         cache.set(
-            f'apiidem:ifm_{row.prefix}:busy', {'state': 'pending', 'fingerprint': fingerprint}, 60
+            f'apiidem:spm_{row.prefix}:busy', {'state': 'pending', 'fingerprint': fingerprint}, 60
         )
         busy = self.send(headers={'HTTP_IDEMPOTENCY_KEY': 'busy'}, **auth)
         self.assertEqual(busy.status_code, 409)
@@ -469,16 +469,16 @@ class MigrationAndConsoleTests(SendBase):
                 'name': 'Mailer',
                 'scopes': ['mail.send'],
                 'expires_in_days': '30',
-                'senders': 'billing@ifinmail.test\n*@ifinmail.test',
+                'senders': 'billing@scopemail.test\n*@scopemail.test',
                 'send_limit_per_day': '250',
                 'confirm_password': base.GOOD,
             },
         )
         row = APIToken.objects.get(name='Mailer')
-        self.assertEqual(row.allowed_senders, ['billing@ifinmail.test', '*@ifinmail.test'])
+        self.assertEqual(row.allowed_senders, ['billing@scopemail.test', '*@scopemail.test'])
         self.assertEqual(row.send_limit_per_day, 250)
         page = self.client.get(reverse('accounts:api_keys')).content.decode()
-        self.assertIn('Sends as billing@ifinmail.test, *@ifinmail.test', page)
+        self.assertIn('Sends as billing@scopemail.test, *@scopemail.test', page)
 
     def test_the_mailbox_profile_form_does_not_offer_sending(self) -> None:
         from backend.apps.accounts.forms.mailboxes import TokenCreateForm

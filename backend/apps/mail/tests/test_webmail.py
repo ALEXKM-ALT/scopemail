@@ -18,7 +18,7 @@ from backend.apps.mail.services.mailboxes import MailboxService
 from backend.apps.mail.services.messages import Receipt
 from backend.apps.mail.tests.fake_imap import PASSWORD, FakeStore, message
 
-DOMAIN = 'webmail.ifinmail.test'
+DOMAIN = 'webmail.scopemail.test'
 EMAIL = f'alice@{DOMAIN}'
 PASSWORD_VALUE = 'correct-horse-battery'
 

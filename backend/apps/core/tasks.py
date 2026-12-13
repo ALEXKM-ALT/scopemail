@@ -94,7 +94,7 @@ def exposure_check() -> dict[str, object]:
 
 @shared_task(name='core.check_for_updates')
 def check_for_updates() -> dict[str, object]:
-    """Every six hours: is a newer ifinmail release published? (off when disabled)."""
+    """Every six hours: is a newer scopemail release published? (off when disabled)."""
     from backend.apps.core.platform.services.updates import UpdateService
 
     status = UpdateService.check()

@@ -58,17 +58,17 @@ class MailTablesTestCase(TransactionTestCase):
 
     def setUp(self) -> None:
         super().setUp()
-        self.tmp = tempfile.mkdtemp(prefix='ifinmail-test-')
+        self.tmp = tempfile.mkdtemp(prefix='scopemail-test-')
         self.dkim_dir = os.path.join(self.tmp, 'dkim')
         self.runtime_dir = os.path.join(self.tmp, 'runtime')
         env = {
             'DKIM_KEY_DIR': self.dkim_dir,
-            'IFINMAIL_RUNTIME_DIR': self.runtime_dir,
-            'MAIL_HOSTNAME': 'mail.ifinmail.test',
+            'SCOPEMAIL_RUNTIME_DIR': self.runtime_dir,
+            'MAIL_HOSTNAME': 'mail.scopemail.test',
             'DKIM_SELECTOR': 'default',
-            'ADMIN_EMAIL': 'admin@ifinmail.test',
-            'DOMAIN': 'ifinmail.test',
-            'MAIL_DOMAIN': 'ifinmail.test',
+            'ADMIN_EMAIL': 'admin@scopemail.test',
+            'DOMAIN': 'scopemail.test',
+            'MAIL_DOMAIN': 'scopemail.test',
             **self.env,
         }
         patcher = patch.dict(os.environ, env)
@@ -82,5 +82,5 @@ class MailTablesTestCase(TransactionTestCase):
             model.objects.all().delete()
         super().tearDown()
 
-    def make_domain(self, name: str = 'ifinmail.test', *, verified: bool = False) -> Domain:
+    def make_domain(self, name: str = 'scopemail.test', *, verified: bool = False) -> Domain:
         return Domain.objects.create(name=name, verified=verified)

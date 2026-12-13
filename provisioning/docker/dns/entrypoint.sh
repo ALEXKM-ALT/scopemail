@@ -1,5 +1,5 @@
 #!/bin/sh
-# ifinmail dns container: run Knot DNS and keep it in step with what the console publishes.
+# scopemail dns container: run Knot DNS and keep it in step with what the console publishes.
 #
 #   * the console writes /runtime/dns/zones/*.zone and /runtime/dns/knot.generated.conf
 #   * this script reloads Knot within seconds of either changing
@@ -36,7 +36,7 @@ export_ds() {
     done
 }
 
-echo "=== ifinmail dns (Knot) ==="
+echo "=== scopemail dns (Knot) ==="
 knotc -c "$CONF" conf-check || { echo "initial configuration is invalid"; exit 1; }
 
 knotd -c "$CONF" &

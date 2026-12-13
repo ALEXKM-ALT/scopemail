@@ -53,7 +53,7 @@ class FlowParseTests(SimpleTestCase):
         )
         delivered = self.parse(
             pf(
-                'postfix/lmtp[91]: 4F2A91C7B3: to=<alex@ifinmail.test>, relay=dovecot[/run/lmtp], '
+                'postfix/lmtp[91]: 4F2A91C7B3: to=<alex@scopemail.test>, relay=dovecot[/run/lmtp], '
                 'delay=0.1, delays=0/0/0/0.1, dsn=2.0.0, status=sent (250 2.0.0 saved)'
             )
         )
@@ -105,12 +105,12 @@ def write_logs(d: Path, *, postfix: str = '', dovecot: str = '', rspamd: str = '
 class RollupTests(base.AssistantBase):
     def setUp(self) -> None:
         super().setUp()
-        self.dir = Path(tempfile.mkdtemp(prefix='ifm-rollup-'))
+        self.dir = Path(tempfile.mkdtemp(prefix='spm-rollup-'))
         env = patch.dict(
             os.environ,
             {
-                'IFINMAIL_MAIL_LOG_DIR': str(self.dir),
-                'IFINMAIL_ACCESS_LOG': str(self.dir / 'access.json'),
+                'SCOPEMAIL_MAIL_LOG_DIR': str(self.dir),
+                'SCOPEMAIL_ACCESS_LOG': str(self.dir / 'access.json'),
                 'ADMIN_EMAIL': '',
             },
         )
@@ -296,8 +296,8 @@ class ReportTests(base.AssistantBase):
 class MailTraceTests(base.AssistantBase):
     def setUp(self) -> None:
         super().setUp()
-        self.dir = Path(tempfile.mkdtemp(prefix='ifm-trace-'))
-        env = patch.dict(os.environ, {'IFINMAIL_MAIL_LOG_DIR': str(self.dir), 'ADMIN_EMAIL': ''})
+        self.dir = Path(tempfile.mkdtemp(prefix='spm-trace-'))
+        env = patch.dict(os.environ, {'SCOPEMAIL_MAIL_LOG_DIR': str(self.dir), 'ADMIN_EMAIL': ''})
         env.start()
         self.addCleanup(env.stop)
         t = lambda s: syslog(NOW - timedelta(minutes=s))  # noqa: E731
@@ -306,10 +306,10 @@ class MailTraceTests(base.AssistantBase):
             '\n'.join(
                 [
                     f'{t(6)} mail postfix/smtpd[10]: 4F2A91C7B3: client=unknown[203.0.113.4], '
-                    'sasl_method=PLAIN, sasl_username=alex@ifinmail.test',
+                    'sasl_method=PLAIN, sasl_username=alex@scopemail.test',
                     f'{t(6)} mail postfix/cleanup[11]: 4F2A91C7B3: '
-                    'message-id=<abc123@ifinmail.test>',
-                    f'{t(6)} mail postfix/qmgr[12]: 4F2A91C7B3: from=<alex@ifinmail.test>, '
+                    'message-id=<abc123@scopemail.test>',
+                    f'{t(6)} mail postfix/qmgr[12]: 4F2A91C7B3: from=<alex@scopemail.test>, '
                     'size=1834, nrcpt=1 (queue active)',
                     f'{t(5)} mail postfix/smtp[13]: 4F2A91C7B3: to=<bob@example.org>, '
                     'relay=mx.example.org[198.51.100.9]:25, delay=1, dsn=4.2.0, '
@@ -326,12 +326,12 @@ class MailTraceTests(base.AssistantBase):
         )
         (self.dir / 'rspamd.log').write_text(
             f'{stamp} #1(rspamd_proxy) <x>; proxy; rspamd_task_write_log: '
-            'id: <abc123@ifinmail.test>, qid: <4F2A91C7B3>, ip: 203.0.113.4, '
-            'from: <alex@ifinmail.test>, '
+            'id: <abc123@scopemail.test>, qid: <4F2A91C7B3>, ip: 203.0.113.4, '
+            'from: <alex@scopemail.test>, '
             '(default: F (no action): [0.40/15.00] [S])\n'
         )
         (self.dir / 'dovecot.log').write_text(
-            f'{t(3)} lmtp(carol@ifinmail.test)<1><x>: msgid=<abc123@ifinmail.test>: '
+            f'{t(3)} lmtp(carol@scopemail.test)<1><x>: msgid=<abc123@scopemail.test>: '
             'saved mail to INBOX\n'
         )
 
@@ -342,7 +342,7 @@ class MailTraceTests(base.AssistantBase):
         self.assertEqual([t.qid for t in traces], ['4F2A91C7B3'])
         trace = traces[0]
         texts = [s.text for s in trace.steps]
-        self.assertIn('Received from unknown[203.0.113.4], signed in as alex@ifinmail.test', texts)
+        self.assertIn('Received from unknown[203.0.113.4], signed in as alex@scopemail.test', texts)
         self.assertTrue(
             any(t.startswith('Spam filter: no action (score 0.40 of 15.00)') for t in texts)
         )
@@ -350,7 +350,7 @@ class MailTraceTests(base.AssistantBase):
         self.assertTrue(any(t.startswith('Sent to mx.example.org') for t in texts))
         self.assertIn('Delivered to the mailbox (INBOX)', texts)  # joined by Message-ID
         self.assertEqual(trace.outcome, 'delivered')
-        self.assertEqual(trace.sender, 'alex@ifinmail.test')
+        self.assertEqual(trace.sender, 'alex@scopemail.test')
         self.assertEqual(trace.recipients, ['bob@example.org'])
         order = [s.at for s in trace.steps]
         self.assertEqual(order, sorted(order))
@@ -382,13 +382,13 @@ class WeeklyReportTests(base.AssistantBase):
 
         with patch.dict(
             os.environ,
-            {'ADMIN_EMAIL': 'owner@ifinmail.test', 'MAIL_HOSTNAME': 'mail.ifinmail.test'},
+            {'ADMIN_EMAIL': 'owner@scopemail.test', 'MAIL_HOSTNAME': 'mail.scopemail.test'},
         ):
             result = weekly_report()
             self.assertGreaterEqual(result['sent'], 1)
-            self.assertIn('owner@ifinmail.test', mail.outbox[0].to)
+            self.assertIn('owner@scopemail.test', mail.outbox[0].to)
             self.assertIn(
-                'https://mail.ifinmail.test/accounts/logs/report/?period=week', mail.outbox[0].body
+                'https://mail.scopemail.test/accounts/logs/report/?period=week', mail.outbox[0].body
             )
             self.assertIn('MAIL', mail.outbox[0].body)
         mail.outbox.clear()
@@ -419,7 +419,7 @@ class AssistantLogToolTests(base.AssistantBase):
         from backend.apps.core.assistant.services import tools
 
         AuditEvent.objects.create(
-            action='plugin_install', user='admin@ifinmail.test', detail='secret-detail'
+            action='plugin_install', user='admin@scopemail.test', detail='secret-detail'
         )
         tool = tools.get('log_report')
         assert tool is not None

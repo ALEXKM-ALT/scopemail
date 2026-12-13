@@ -129,7 +129,7 @@
     <string name="export_failed_file">Échec de l&apos;export : impossible de créer le fichier</string>
     <string name="export_failed">Échec de l&apos;export : %1$s</string>
     <string name="remove_account_title">Supprimer %1$s ?</string>
-    <string name="remove_account_message">Cela déconnecte la boîte aux lettres d&apos;ifinmail. Les messages sur le serveur ne sont pas supprimés.</string>
+    <string name="remove_account_message">Cela déconnecte la boîte aux lettres d&apos;scopemail. Les messages sur le serveur ne sont pas supprimés.</string>
 
     <!-- Ajout d'un compte -->
     <string name="add_account_subtitle">Connectez une boîte aux lettres existante via IMAP, POP3 ou SMTP.</string>
@@ -145,7 +145,7 @@
     <string name="no_autoconfig">Aucune configuration automatique trouvée pour ce domaine. Proton Mail nécessite son application Bridge ; les autres serveurs personnalisés doivent être saisis manuellement.</string>
     <string name="use_manual">Utiliser la configuration manuelle pour un serveur personnalisé</string>
     <string name="detected_configuration">Configuration détectée</string>
-    <string name="choose_connection">Choisissez comment ifinmail doit se connecter à %1$s.</string>
+    <string name="choose_connection">Choisissez comment scopemail doit se connecter à %1$s.</string>
     <string name="server_summary">Entrant  %1$s:%2$d · %3$s\nSortant  %4$s:%5$d · %6$s</string>
     <string name="security_none">Aucune</string>
     <string name="sign_in_title">Connexion</string>
@@ -161,7 +161,7 @@
     <string name="account_added">Compte ajouté</string>
     <string name="verification_failed">Échec de la vérification</string>
     <string name="cert_title">Faire confiance au certificat de ce serveur ?</string>
-    <string name="cert_message">%1$s utilise un certificat qu&apos;aucune autorité publique n&apos;a signé. Un nouveau serveur ifinmail fait cela tant qu&apos;il n&apos;en a pas obtenu un valide. Comparez l&apos;empreinte avec celle de votre serveur (Paramètres → Certificats TLS) avant de continuer.</string>
+    <string name="cert_message">%1$s utilise un certificat qu&apos;aucune autorité publique n&apos;a signé. Un nouveau serveur scopemail fait cela tant qu&apos;il n&apos;en a pas obtenu un valide. Comparez l&apos;empreinte avec celle de votre serveur (Paramètres → Certificats TLS) avant de continuer.</string>
     <string name="cert_trust">Faire confiance et continuer</string>
     <string name="cert_not_trusted">Le certificat du serveur n&apos;a pas été approuvé.</string>
     <string name="manual_title">Configuration manuelle du serveur</string>

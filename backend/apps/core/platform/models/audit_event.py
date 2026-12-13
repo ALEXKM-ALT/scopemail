@@ -33,7 +33,7 @@ class AuditEvent(models.Model):
 
     class Meta:
         managed = True
-        db_table = 'ifinmail_audit_event'
+        db_table = 'scopemail_audit_event'
         ordering = ['-time']
 
     def __str__(self) -> str:

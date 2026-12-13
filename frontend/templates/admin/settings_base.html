@@ -6,23 +6,23 @@
 {% block header %}{% include "includes/header.html" with hide_search=True %}{% endblock %}
 
 {% block content %}
-<div class="ifinmail-settings{% if active_section == 'settings' %} ifinmail-settings--hub{% endif %}">
-    <div class="ifinmail-settings__body">
+<div class="scopemail-settings{% if active_section == 'settings' %} scopemail-settings--hub{% endif %}">
+    <div class="scopemail-settings__body">
         {% if active_section != 'settings' %}
-        <a class="ifinmail-settings__back" href="{% url 'accounts:settings' %}">
-            <svg class="ifinmail-icon ifinmail-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <a class="scopemail-settings__back" href="{% url 'accounts:settings' %}">
+            <svg class="scopemail-icon scopemail-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             <span>{% trans 'Settings' %}</span>
         </a>
         {% endif %}
         {% if messages %}
-        <ul class="ifinmail-flash-list">
+        <ul class="scopemail-flash-list">
             {% for message in messages %}
-            <li class="ifinmail-flash ifinmail-flash--{% if message.level_tag == 'error' %}error{% else %}success{% endif %}"{% if message.level_tag == 'error' %} role="alert"{% else %} role="status"{% endif %}>{{ message }}</li>
+            <li class="scopemail-flash scopemail-flash--{% if message.level_tag == 'error' %}error{% else %}success{% endif %}"{% if message.level_tag == 'error' %} role="alert"{% else %} role="status"{% endif %}>{{ message }}</li>
             {% endfor %}
         </ul>
         {% endif %}
         {% block settings_content %}{% endblock %}
     </div>
 </div>
-<script src="{% static 'js/ifinmail-settings.js' %}"></script>
+<script src="{% static 'js/scopemail-settings.js' %}"></script>
 {% endblock %}

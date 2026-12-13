@@ -33,7 +33,7 @@ BACKUP_OFFSITE_TARGET=user@host:/absolute/path     # any host you control over S
 ```
 
 Then `sudo make up`, `sudo make offsite-check`, `sudo make backup`, `sudo make backup-key`.
-Move the two files from `/root/ifinmail-backup-key` to a password manager or an encrypted drive and
+Move the two files from `/root/scopemail-backup-key` to a password manager or an encrypted drive and
 delete them from the server.
 
 **Done when** System health shows green for *Two-factor sign-in*, *Off-site backup* and

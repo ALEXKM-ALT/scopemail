@@ -2,7 +2,7 @@
 
 These read the stylesheets and templates as text (there is no browser in the test run), so they
 guard the specific mistakes found in the mobile review: an element that is also
-``.ifinmail-site-wrap`` losing its side gutter to a ``padding: x 0`` shorthand, and the header
+``.scopemail-site-wrap`` losing its side gutter to a ``padding: x 0`` shorthand, and the header
 running past the screen on a tablet.
 """
 
@@ -29,17 +29,17 @@ class SiteWrapGutterTests(SimpleTestCase):
         found: set[str] = set()
         for path in TEMPLATES.glob('*.html'):
             for match in re.finditer(
-                r'class="([^"]*\bifinmail-site-wrap\b[^"]*)"', path.read_text(encoding='utf-8')
+                r'class="([^"]*\bscopemail-site-wrap\b[^"]*)"', path.read_text(encoding='utf-8')
             ):
-                found |= {c for c in match.group(1).split() if c != 'ifinmail-site-wrap'}
+                found |= {c for c in match.group(1).split() if c != 'scopemail-site-wrap'}
         return found
 
     def test_elements_that_are_also_the_page_wrap_keep_their_side_padding(self) -> None:
         companions = self.wrap_companions()
-        self.assertIn('ifinmail-site-docs', companions)  # the case that regressed
+        self.assertIn('scopemail-site-docs', companions)  # the case that regressed
         bad: list[str] = []
         for selector, body in rule_blocks(
-            (STATIC / 'ifinmail-site.css').read_text(encoding='utf-8')
+            (STATIC / 'scopemail-site.css').read_text(encoding='utf-8')
         ):
             names = set(re.findall(r'\.([A-Za-z0-9_-]+)', selector))
             if not names & companions or len(selector.split(',')) > 1 and ' ' in selector:
@@ -54,16 +54,18 @@ class SiteWrapGutterTests(SimpleTestCase):
             if re.search(r'padding-(left|right|inline)[^:]*:\s*0\b', body):
                 bad.append(f'{selector} zeroes a side padding')
         self.assertEqual(
-            bad, [], 'these elements are .ifinmail-site-wrap too: use padding-top/bottom instead'
+            bad, [], 'these elements are .scopemail-site-wrap too: use padding-top/bottom instead'
         )
 
 
 class HeaderBreakpointTests(SimpleTestCase):
     def test_the_menu_button_takes_over_before_the_links_overflow(self) -> None:
-        css = (STATIC / 'ifinmail-site.css').read_text(encoding='utf-8')
+        css = (STATIC / 'scopemail-site.css').read_text(encoding='utf-8')
         widths = [
             int(m.group(1))
-            for m in re.finditer(r'@media \(max-width:\s*(\d+)px\)\s*\{\s*\.ifinmail-site-nav', css)
+            for m in re.finditer(
+                r'@media \(max-width:\s*(\d+)px\)\s*\{\s*\.scopemail-site-nav', css
+            )
         ]
         self.assertTrue(widths, 'nav is never collapsed')
         # Five links and two buttons need about 860px; collapse must start at or above that.
@@ -74,27 +76,27 @@ class AuthPageHeightTests(SimpleTestCase):
     def test_phone_auth_pages_are_one_viewport_and_the_card_only_as_tall_as_its_content(
         self,
     ) -> None:
-        css = (STATIC / 'ifinmail-redesign.css').read_text(encoding='utf-8')
+        css = (STATIC / 'scopemail-redesign.css').read_text(encoding='utf-8')
         marker = 'Phone: auth, registration, setup and error pages fit the viewport'
         self.assertIn(marker, css)
         block = css[css.index(marker) :]
-        card_rule = r'ifinmail-login-card,\s*html\.ifinmail-shell \.ifinmail-reg-card\s*\{[^}]*'
+        card_rule = r'scopemail-login-card,\s*html\.scopemail-shell \.scopemail-reg-card\s*\{[^}]*'
         self.assertRegex(block, card_rule + r'min-height:\s*0\s*!important')
         self.assertIn('min-height: 100dvh !important', block)
 
     def test_phone_auth_card_headers_are_centred_together(self) -> None:
-        css = (STATIC / 'ifinmail-redesign.css').read_text(encoding='utf-8')
+        css = (STATIC / 'scopemail-redesign.css').read_text(encoding='utf-8')
         block = css[
             css.index('Phone: auth, registration, setup and error pages fit the viewport') :
         ]
         for selector in (
-            '.ifinmail-login-card__brand',
-            '.ifinmail-login-card__title',
-            '.ifinmail-login-card__subtitle',
-            '.ifinmail-reg-card__title',
-            '.ifinmail-reg-card__subtitle',
+            '.scopemail-login-card__brand',
+            '.scopemail-login-card__title',
+            '.scopemail-login-card__subtitle',
+            '.scopemail-reg-card__title',
+            '.scopemail-reg-card__subtitle',
         ):
-            self.assertIn(f'html.ifinmail-shell {selector}', block)
+            self.assertIn(f'html.scopemail-shell {selector}', block)
         self.assertIn('text-align: center !important', block)
         self.assertNotIn('text-align: left !important', block)
 
@@ -135,25 +137,27 @@ class PageColumnTests(SimpleTestCase):
             with self.subTest(page=name):
                 html = (TEMPLATES / f'{name}.html').read_text(encoding='utf-8')
                 # the heading's wrap and the content's wrap
-                self.assertGreaterEqual(html.count('ifinmail-site-wrap--page'), 2)
-                self.assertNotIn('ifinmail-site-wrap--reading', html)
-                self.assertNotIn('ifinmail-site-wrap--changelog', html)
+                self.assertGreaterEqual(html.count('scopemail-site-wrap--page'), 2)
+                self.assertNotIn('scopemail-site-wrap--reading', html)
+                self.assertNotIn('scopemail-site-wrap--changelog', html)
 
     def test_the_step_from_heading_to_content_is_tight(self) -> None:
-        css = (STATIC / 'ifinmail-site.css').read_text(encoding='utf-8')
-        head = re.search(r'\.ifinmail-site-pagehead \{([^}]*)\}', css)
+        css = (STATIC / 'scopemail-site.css').read_text(encoding='utf-8')
+        head = re.search(r'\.scopemail-site-pagehead \{([^}]*)\}', css)
         assert head is not None
-        self.assertIn('padding: var(--ifinmail-space-8) 0 var(--ifinmail-space-5)', head.group(1))
-        self.assertIn('.ifinmail-site-pagehead + .ifinmail-site-wrap--page > :first-child', css)
+        self.assertIn('padding: var(--scopemail-space-8) 0 var(--scopemail-space-5)', head.group(1))
+        self.assertIn('.scopemail-site-pagehead + .scopemail-site-wrap--page > :first-child', css)
 
 
 class AssistantScrollTests(SimpleTestCase):
     def test_the_empty_assistant_scrolls_instead_of_clipping_its_composer(self) -> None:
         """The page is exactly one viewport tall with ``overflow: hidden``; the empty state has no
         inner scroller, so on a short screen the composer and suggestions were cut off."""
-        css = (STATIC / 'ifinmail-redesign.css').read_text(encoding='utf-8')
+        css = (STATIC / 'scopemail-redesign.css').read_text(encoding='utf-8')
         rules = {sel: body for sel, body in rule_blocks(css)}
-        chat = rules['html.ifinmail-shell .ifinmail-assistant-chat--empty']
+        chat = rules['html.scopemail-shell .scopemail-assistant-chat--empty']
         self.assertIn('overflow-y: auto', chat)
-        bar = rules['html.ifinmail-shell .ifinmail-assistant-chat--empty .ifinmail-assistant-bar']
+        bar = rules[
+            'html.scopemail-shell .scopemail-assistant-chat--empty .scopemail-assistant-bar'
+        ]
         self.assertIn('position: sticky', bar)

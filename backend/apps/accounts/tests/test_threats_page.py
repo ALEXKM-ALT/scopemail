@@ -49,9 +49,9 @@ def row(
 class ThreatBase(base.AssistantBase):
     def setUp(self) -> None:
         super().setUp()
-        self.dir = Path(tempfile.mkdtemp(prefix='ifm-thr-'))
+        self.dir = Path(tempfile.mkdtemp(prefix='spm-thr-'))
         self.log = self.dir / 'access.json'
-        env = patch.dict(os.environ, {'IFINMAIL_ACCESS_LOG': str(self.log), 'ADMIN_EMAIL': ''})
+        env = patch.dict(os.environ, {'SCOPEMAIL_ACCESS_LOG': str(self.log), 'ADMIN_EMAIL': ''})
         env.start()
         self.addCleanup(env.stop)
 
@@ -86,7 +86,7 @@ class ThreatsPageTests(ThreatBase):
         self.scan()
         digest.run(NOW, summarise=False)
         page = self.client.get(reverse('accounts:threats')).content.decode()
-        self.assertRegex(page, r'Refused</span>\s*<span class="ifinmail-summary__value">5<')
+        self.assertRegex(page, r'Refused</span>\s*<span class="scopemail-summary__value">5<')
 
     def test_a_quiet_server_says_so(self) -> None:
         self.log.write_text(row('/accounts/login/', 200, '198.51.100.1') + '\n')
@@ -98,12 +98,12 @@ class ThreatsPageTests(ThreatBase):
         self.assertContains(page, 'No access log is being read yet')
 
     def test_only_people_who_may_view_the_audit_see_it_and_only_managers_act(self) -> None:
-        self.login('support@ifinmail.test', role='support')
+        self.login('support@scopemail.test', role='support')
         self.assertEqual(self.client.get(reverse('accounts:threats')).status_code, 200)
         self.assertEqual(self.client.post(reverse('accounts:threats_run')).status_code, 403)
         page = self.client.get(reverse('accounts:threats')).content.decode()
         self.assertNotIn('Check now', page)  # the button is not offered, not just refused
-        outsider = MailUser.objects.create_user('plain@ifinmail.test', base.GOOD, is_staff=False)
+        outsider = MailUser.objects.create_user('plain@scopemail.test', base.GOOD, is_staff=False)
         self.client.force_login(outsider, backend='django.contrib.auth.backends.ModelBackend')
         self.assertIn(self.client.get(reverse('accounts:threats')).status_code, (302, 403))
 
@@ -193,7 +193,7 @@ class BlockFromThreatsTests(ThreatBase):
 
     def test_only_findings_about_a_network_can_be_blocked(self) -> None:
         ThreatFinding.objects.filter(pk=self.finding.pk).update(
-            kind='account_attack', subject='owner@ifinmail.test'
+            kind='account_attack', subject='owner@scopemail.test'
         )
         self.assertContains(self.post(), 'not about a network')
         self.assertEqual(EntryPointService.blocklist(), [])
@@ -203,7 +203,7 @@ class BlockFromThreatsTests(ThreatBase):
         self.assertContains(self.post(finding=str(uuid.uuid4())), 'already gone')
 
     def test_it_takes_the_firewall_permission(self) -> None:
-        self.login('support@ifinmail.test', role='support')
+        self.login('support@scopemail.test', role='support')
         self.assertEqual(
             self.client.post(self.url, {'finding': str(self.finding.pk)}).status_code, 403
         )

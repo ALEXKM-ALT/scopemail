@@ -1,20 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Legacy launcher icon (API 24-25): the full ScopeMail brand mark, verified against scope-logo.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="48dp"
     android:height="48dp"
-    android:viewportWidth="48"
-    android:viewportHeight="48">
-    <path
-        android:fillColor="#1A56DB"
-        android:pathData="M10,0 h28 a10,10 0 0 1 10,10 v28 a10,10 0 0 1 -10,10 h-28 a10,10 0 0 1 -10,-10 v-28 a10,10 0 0 1 10,-10 z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M13,14 h22 a2.5,2.5 0 0 1 2.5,2.5 v15 a2.5,2.5 0 0 1 -2.5,2.5 h-22 a2.5,2.5 0 0 1 -2.5,-2.5 v-15 a2.5,2.5 0 0 1 2.5,-2.5 z" />
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <path android:pathData="M224,0h576a224,224 0 0 1 224,224v576a224,224 0 0 1 -224,224h-576a224,224 0 0 1 -224,-224v-576a224,224 0 0 1 224,-224z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="0"
+                android:endY="1024"
+                android:startColor="#2563EB"
+                android:endColor="#1448C0" />
+        </aapt:attr>
+    </path>
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#1A56DB"
-        android:strokeWidth="2"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="20"
+        android:strokeLineCap="round"
+        android:pathData="M175,80H80v95" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="20"
+        android:strokeLineCap="round"
+        android:pathData="M849,80h95v95" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="20"
+        android:strokeLineCap="round"
+        android:pathData="M80,849v95h95" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="20"
+        android:strokeLineCap="round"
+        android:pathData="M944,849v95h-95" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M196,314h632a46,46 0 0 1 46,46v304a46,46 0 0 1 -46,46h-632a46,46 0 0 1 -46,-46v-304a46,46 0 0 1 46,-46z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#1448C0"
+        android:strokeWidth="46"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M13,18 L24,26 L35,18" />
+        android:pathData="M260,360l252,208 252,-208" />
 </vector>

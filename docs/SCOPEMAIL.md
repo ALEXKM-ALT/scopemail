@@ -6,8 +6,8 @@ provider.
 
 - **Product name:** ScopeMail
 - **Domain:** scopemail.com
-- **Upstream:** [ifinsta/ifinmail](https://github.com/ifinsta/ifinmail)
-- **Base snapshot:** `862ccc07ed3fb84138c1baef4a0c0ac7b6c01e5a`
+- **Repository:** [ALEXKM-ALT/scopemail](https://github.com/ALEXKM-ALT/scopemail)
+- **Version:** 0.1.0 release candidate
 
 ## What is in this repository
 
@@ -24,17 +24,16 @@ The mail data plane (SMTP/IMAP/LMTP, spam filtering, DKIM, TLS) is Postfix, Dove
 Rspamd. Django never stores message bodies; it provisions accounts and reads metadata
 through the mail services.
 
-## Branding policy
+## Naming policy
 
-ScopeMail is a brand-level rename of the upstream product. To stay compatible with the
-upstream release process and existing installations:
+ScopeMail is the only name in the codebase:
 
 - User-facing strings, the console brand, the website and documentation say **ScopeMail**.
-- Internal identifiers stay **ifinmail**: Python packages, environment variables, Docker
-  service names, database tables, the `ifm_` API-key prefix, static file names and CSS
-  class names (`ifinmail-*`).
-- Do not mass-rename internal identifiers. A database or deployment migrated from
-  upstream must keep working.
+- Internal identifiers use it too: Python packages, environment variables, Docker service
+  and volume names, database tables, the `spm_`/`spm.` API-key prefixes, static file names
+  and CSS class names (`scopemail-*`), and the Android `com.scopemail` package.
+- There are no legacy aliases. A deployment created before the rename must be rebuilt from
+  this repository: table names, credential prefixes and service names changed together.
 
 Brand values live in `branding_overrides.json` at the repository root and are loaded by
 `backend/config/branding.py`. When `branding_overrides.json` is absent or a value is
@@ -69,8 +68,7 @@ JSON API under `/webmail/api/`; nginx serves the built assets from `/static/webm
 
 ### Backend (Windows)
 
-The upstream backend targets Django 5.2 and PostgreSQL. For local UI work SQLite is
-sufficient.
+The backend targets Django 5.2 and PostgreSQL. For local UI work SQLite is sufficient.
 
 ```powershell
 py -3.12 -m venv .venv --system-site-packages
@@ -108,14 +106,14 @@ Vite serves <http://localhost:5174> and proxies `/webmail/api` to
 2. **Webmail integration** (done): Django-served SPA, session API, message
    list/read/send, connected accounts, settings and CSRF handling.
 3. **Deployment**: ScopeMail-specific installer defaults, domain presets, backup policy.
-4. **Operations**: monitoring, upgrade path from upstream ifinmail, security review of
-   imported modules.
+4. **Operations**: monitoring, upgrade and rollback path, security review of imported
+   modules.
 5. **Commercial layer** (deferred): billing, M-Pesa and multi-tenancy from the prototype,
    only after the single-tenant appliance is stable.
 
 ## Compatibility and security
 
-- The upstream security model is the source of truth: no message bodies in Django, no
+- The security model is the source of truth: no message bodies in Django, no
   secrets in templates, all media through `backend/apps/core/storage`, all URLs via
   `{% url %}`/`reverse()`.
 - Imported prototype code is treated as untrusted until reviewed. Known findings are in

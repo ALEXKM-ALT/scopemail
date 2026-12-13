@@ -42,21 +42,21 @@ class PublicPageLogoTests(TestCase):
         with override_settings(BRAND_CONFIG=BRAND):
             response = self.client.get(reverse('accounts:login'))
         self.assertContains(response, f'src="{LOGO}"')
-        self.assertNotContains(response, 'ifinmail-login-card__brand--name')
+        self.assertNotContains(response, 'scopemail-login-card__brand--name')
 
     def test_login_card_shows_the_brand_name_without_a_logo(self) -> None:
         with override_settings(BRAND_CONFIG=PLAIN_BRAND):
             response = self.client.get(reverse('accounts:login'))
         self.assertContains(response, 'Acme Mail')
-        self.assertContains(response, 'ifinmail-login-card__brand--name')
-        self.assertNotContains(response, 'ifinmail-login-card__logo')
+        self.assertContains(response, 'scopemail-login-card__brand--name')
+        self.assertNotContains(response, 'scopemail-login-card__logo')
 
     def test_public_pages_show_the_brand_name_without_a_logo(self) -> None:
         with override_settings(BRAND_CONFIG=PLAIN_BRAND):
             response = self.client.get(reverse('landing'))
         self.assertContains(response, 'Acme Mail')
-        self.assertNotContains(response, 'ifinmail-brand-logo')
-        self.assertNotContains(response, 'ifinmail-site-brand__logo')
+        self.assertNotContains(response, 'scopemail-brand-logo')
+        self.assertNotContains(response, 'scopemail-site-brand__logo')
 
     def test_error_page_shows_the_brand_name_without_a_logo(self) -> None:
         with override_settings(BRAND_CONFIG=PLAIN_BRAND):
@@ -69,7 +69,9 @@ class ConsoleSidebarLogoTests(MailTablesTestCase):
     def _login_console(self) -> None:
         from django.utils import timezone
 
-        admin = MailUser.objects.create_user('root@ifinmail.test', 'Correct-Horse-9', is_staff=True)
+        admin = MailUser.objects.create_user(
+            'root@scopemail.test', 'Correct-Horse-9', is_staff=True
+        )
         self.client.force_login(admin, backend='django.contrib.auth.backends.ModelBackend')
         session = self.client.session
         session['mfa_verified_at'] = timezone.now().isoformat()
@@ -88,7 +90,7 @@ class ConsoleSidebarLogoTests(MailTablesTestCase):
             response = self.client.get(reverse('accounts:dashboard'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Acme Mail')
-        self.assertNotContains(response, 'ifinmail-admin-brand-icon')
+        self.assertNotContains(response, 'scopemail-admin-brand-icon')
 
 
 class ManifestBrandingTests(TestCase):
@@ -147,13 +149,13 @@ class StandaloneCardBrandTests(TestCase):
         self.assertIn('brand.logo_url', source)
         # One source for the default name: BrandingConfig (DEFAULT_BRAND_NAME), not each template.
         self.assertIn('{{ brand.name }}', source)
-        self.assertNotIn("default:'ifinmail'", source)
-        self.assertIn('ifinmail-login-card__brand--name', source)
+        self.assertNotIn("default:'scopemail'", source)
+        self.assertIn('scopemail-login-card__brand--name', source)
 
 
 class SystemEmailLogoTests(MailTablesTestCase):
     def test_verification_email_carries_the_logo_as_an_absolute_url(self) -> None:
-        user = MailUser.objects.create_user('new@ifinmail.test', 'Correct-Horse-9')
+        user = MailUser.objects.create_user('new@scopemail.test', 'Correct-Horse-9')
         request = RequestFactory().get('/accounts/registration/')
         with override_settings(BRAND_CONFIG=BRAND):
             sent, _ = _send_verification_email(request, user.email)
@@ -163,19 +165,19 @@ class SystemEmailLogoTests(MailTablesTestCase):
         self.assertIn('Acme Mail', body)
 
     def test_password_reset_email_carries_the_logo_as_an_absolute_url(self) -> None:
-        MailUser.objects.create_user('reset@ifinmail.test', 'Correct-Horse-9')
+        MailUser.objects.create_user('reset@scopemail.test', 'Correct-Horse-9')
         with override_settings(BRAND_CONFIG=BRAND):
             response = self.client.post(
-                reverse('accounts:password_reset'), {'email': 'reset@ifinmail.test'}
+                reverse('accounts:password_reset'), {'email': 'reset@scopemail.test'}
             )
         self.assertEqual(response.status_code, 302)
         body = mail.outbox[0].alternatives[0][0]
         self.assertIn(f'src="http://testserver{LOGO}"', body)
 
     def test_password_reset_email_falls_back_without_a_logo(self) -> None:
-        MailUser.objects.create_user('reset2@ifinmail.test', 'Correct-Horse-9')
+        MailUser.objects.create_user('reset2@scopemail.test', 'Correct-Horse-9')
         with override_settings(BRAND_CONFIG=PLAIN_BRAND):
-            self.client.post(reverse('accounts:password_reset'), {'email': 'reset2@ifinmail.test'})
+            self.client.post(reverse('accounts:password_reset'), {'email': 'reset2@scopemail.test'})
         body = mail.outbox[0].alternatives[0][0]
         self.assertNotIn('<img', body)
         self.assertIn('Acme Mail', body)
@@ -187,7 +189,7 @@ class DefaultBrandNameTests(SimpleTestCase):
         offenders = [
             str(path.relative_to(templates))
             for path in templates.rglob('*.html')
-            if "default:'ifinmail'" in path.read_text(encoding='utf-8')
+            if "default:'scopemail'" in path.read_text(encoding='utf-8')
         ]
         self.assertEqual(offenders, [])
 

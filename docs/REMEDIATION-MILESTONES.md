@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This plan turns ifinmail from a collection of working pieces into a self-managing mail appliance with real internal organs: durable state, service contracts, background jobs, generated mail-server configuration, observability, safe maintenance boundaries, and end-to-end certification.
+This plan turns scopemail from a collection of working pieces into a self-managing mail appliance with real internal organs: durable state, service contracts, background jobs, generated mail-server configuration, observability, safe maintenance boundaries, and end-to-end certification.
 
 Built-in webmail is intentionally excluded. The target experience is excellent admin, provisioning, client autoconfig, IMAP/SMTP, operations, backups, and deliverability.
 
@@ -802,7 +802,7 @@ For every major object, the UI should show:
 - **Evidence:** the measured fact behind the status.
 - **Impact:** what breaks if ignored.
 - **Action:** the next safe action.
-- **Automation:** whether ifinmail can fix it, guide it, or only verify it.
+- **Automation:** whether scopemail can fix it, guide it, or only verify it.
 - **History:** when it changed and who/what changed it.
 
 Examples:

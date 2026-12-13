@@ -90,7 +90,7 @@ def line(ip='203.0.113.7', uri='/', st=200, at=NOW, ua='Mozilla/5.0', cid='abc12
 
 class AccessLogTests(TestCase):
     def setUp(self) -> None:
-        self.dir = Path(tempfile.mkdtemp(prefix='ifm-log-'))
+        self.dir = Path(tempfile.mkdtemp(prefix='spm-log-'))
         self.path = self.dir / 'access.json'
 
     def test_networks_are_what_a_firewall_rule_would_name(self) -> None:
@@ -173,7 +173,7 @@ class ClassifyTests(TestCase):
             assert found is not None, path
             self.assertEqual((found.name, found.sensitive), (name, sensitive), path)
         self.assertIsNone(classify.probe_class('/accounts/login/'))
-        self.assertIsNone(classify.probe_class('/static/css/ifinmail-site.css'))
+        self.assertIsNone(classify.probe_class('/static/css/scopemail-site.css'))
         self.assertEqual(classify.probe_class('/search', 'q=1 union select 1').name, 'injection')
 
     def test_hostile_text_is_neutralised(self) -> None:
@@ -330,7 +330,7 @@ class RuleTests(TestCase):
         found = rules.analyze([], guessing, NOW)
         self.assertEqual(found[0].kind, 'api_key_guessing')
         targeted = [
-            auth('api_auth_failed', who='api:ifm_abc123', net='203.0.113.0/24', reason='bad_secret')
+            auth('api_auth_failed', who='api:spm_abc123', net='203.0.113.0/24', reason='bad_secret')
             for _ in range(3)
         ]
         found = rules.analyze([], targeted, NOW)
@@ -370,10 +370,10 @@ class RuleTests(TestCase):
 
 class DigestRunTests(MailTablesTestCase):
     def setUp(self) -> None:
-        self.dir = Path(tempfile.mkdtemp(prefix='ifm-digest-'))
+        self.dir = Path(tempfile.mkdtemp(prefix='spm-digest-'))
         self.log = self.dir / 'access.json'
         patcher = patch.dict(
-            os.environ, {'IFINMAIL_ACCESS_LOG': str(self.log), 'ADMIN_EMAIL': 'admin@example.test'}
+            os.environ, {'SCOPEMAIL_ACCESS_LOG': str(self.log), 'ADMIN_EMAIL': 'admin@example.test'}
         )
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -599,7 +599,7 @@ class TaskTests(TestCase):
     def test_the_task_reports_and_can_be_switched_off(self) -> None:
         from backend.apps.core.telemetry.tasks import threat_digest
 
-        with patch.dict(os.environ, {'IFINMAIL_ACCESS_LOG': '/nonexistent/access.json'}):
+        with patch.dict(os.environ, {'SCOPEMAIL_ACCESS_LOG': '/nonexistent/access.json'}):
             result = threat_digest()
         self.assertEqual(result['findings'], 0)
         self.assertFalse(result['log'])
@@ -609,7 +609,7 @@ class TaskTests(TestCase):
     def test_collect_reads_reasons_and_networks_from_audit_detail(self) -> None:
         AuditEvent.objects.create(
             time=NOW,
-            user='api:ifm_zzz',
+            user='api:spm_zzz',
             action='api_auth_failed',
             detail='bad_secret from 203.0.113.9',
             severity='warn',
@@ -629,6 +629,6 @@ class TaskTests(TestCase):
                 by_kind['api_auth_failed'].reason,
                 by_kind['api_auth_failed'].net,
             ),
-            ('ifm_zzz', 'bad_secret', '203.0.113.0/24'),
+            ('spm_zzz', 'bad_secret', '203.0.113.0/24'),
         )
         self.assertEqual(by_kind['login_failed'].net, '2001:db8::/48')

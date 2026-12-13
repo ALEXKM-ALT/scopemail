@@ -19,7 +19,7 @@ PRINTED = 'Printed-By-Installer-1'
 
 class MissingLogoTests(SimpleTestCase):
     def _brand(self, logo_url: str, create_file: bool) -> BrandingConfig:
-        base = tempfile.mkdtemp(prefix='ifinmail-brand-')
+        base = tempfile.mkdtemp(prefix='scopemail-brand-')
         if create_file:
             os.makedirs(os.path.join(base, 'media', 'branding'))
             with open(os.path.join(base, 'media', 'branding', 'logo.png'), 'wb') as handle:
@@ -35,7 +35,7 @@ class MissingLogoTests(SimpleTestCase):
     def test_a_logo_whose_upload_is_missing_is_ignored(self) -> None:
         brand = self._brand('/media/branding/logo.png', create_file=False)
         self.assertEqual(brand.logo_url, '')
-        self.assertEqual(brand.name, 'ifinmail')
+        self.assertEqual(brand.name, 'ScopeMail')
 
     def test_an_uploaded_logo_is_kept(self) -> None:
         self.assertEqual(
@@ -72,17 +72,17 @@ class MissingLogoTests(SimpleTestCase):
 class FirstSigninHintTests(MailTablesTestCase):
     def test_login_names_the_installer_admin_and_where_the_password_is(self) -> None:
         MailUser.objects.create_superuser(
-            'admin@ifinmail.test', PRINTED, password_change_required=True
+            'admin@scopemail.test', PRINTED, password_change_required=True
         )
-        with patch.dict(os.environ, {'IFINMAIL_INSTALL_DIR': '/srv/ifinmail'}):
+        with patch.dict(os.environ, {'SCOPEMAIL_INSTALL_DIR': '/srv/scopemail'}):
             response = self.client.get(reverse('accounts:login'))
         self.assertContains(response, 'First sign-in')
-        self.assertContains(response, 'value="admin@ifinmail.test"')
-        self.assertContains(response, '/srv/ifinmail/provisioning/.env')
+        self.assertContains(response, 'value="admin@scopemail.test"')
+        self.assertContains(response, '/srv/scopemail/provisioning/.env')
         self.assertNotContains(response, PRINTED)
 
     def test_no_hint_once_the_password_was_changed(self) -> None:
-        MailUser.objects.create_superuser('admin@ifinmail.test', PRINTED)
+        MailUser.objects.create_superuser('admin@scopemail.test', PRINTED)
         response = self.client.get(reverse('accounts:login'))
         self.assertNotContains(response, 'First sign-in')
-        self.assertNotContains(response, 'admin@ifinmail.test')
+        self.assertNotContains(response, 'admin@scopemail.test')

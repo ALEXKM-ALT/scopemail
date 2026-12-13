@@ -448,7 +448,7 @@ class ClientAccount(models.Model):
     """
 
     SCOPEMAIL, GMAIL, OUTLOOK, ICLOUD, YAHOO, OTHER = (
-        'ifinmail',
+        'scopemail',
         'gmail',
         'outlook',
         'icloud',

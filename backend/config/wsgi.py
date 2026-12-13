@@ -1,5 +1,5 @@
 """
-WSGI config for ifinmail.
+WSGI config for scopemail.
 """
 
 import os

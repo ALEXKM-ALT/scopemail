@@ -388,7 +388,7 @@ def _build(
         reply_to=[campaign.reply_to] if campaign.reply_to else None,
         headers={
             'Message-ID': message_id,
-            'X-Mailer': 'ifinmail-marketing',
+            'X-Mailer': 'scopemail-marketing',
             'Precedence': 'bulk',
             'List-Unsubscribe': f'<{composed.unsubscribe_url}>',
             'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',

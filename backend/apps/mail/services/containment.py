@@ -2,8 +2,8 @@
 
 A stolen password is the most damaging thing that can happen to a mail server's reputation, and
 rate limits only slow it down. Rspamd counts, per logged-in mailbox, the messages, distinct
-recipients and distinct recipient domains of the last hour (``IFINMAIL_OUTBOUND_COUNT`` in
-``rspamd.local.lua``, in Redis under ``ifinmail:out:<login>:{m,r,d}``). This module, run every
+recipients and distinct recipient domains of the last hour (``SCOPEMAIL_OUTBOUND_COUNT`` in
+``rspamd.local.lua``, in Redis under ``scopemail:out:<login>:{m,r,d}``). This module, run every
 minute by the worker, compares those counters with the thresholds of the Outbound policy plugin
 and, when one is crossed:
 
@@ -36,7 +36,7 @@ from backend.apps.core.types import SettingKey
 logger = logging.getLogger('backend')
 
 CAPABILITY = 'sending.containment'
-KEY_PREFIX = 'ifinmail:out:'
+KEY_PREFIX = 'scopemail:out:'
 _KEY_RE = re.compile(r'^' + re.escape(KEY_PREFIX) + r'(?P<login>.+):m$')
 ALERT_EVERY = timedelta(hours=1)
 SCAN_LIMIT = 5000  # mailboxes looked at per run; a hosted server has far fewer

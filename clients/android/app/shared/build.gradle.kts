@@ -31,7 +31,7 @@ kotlin {
     }
     
     android {
-       namespace = "com.ifinmail.app.shared"
+       namespace = "com.scopemail.app.shared"
        compileSdk = libs.versions.android.compileSdk.get().toInt()
        minSdk = libs.versions.android.minSdk.get().toInt()
     
@@ -83,7 +83,7 @@ kotlin {
 compose.resources {
     // Keep the generated accessor class internal and give it a stable, explicit package.
     publicResClass = false
-    packageOfResClass = "com.ifinmail.app.shared.resources"
+    packageOfResClass = "com.scopemail.app.shared.resources"
     generateResClass = always
 }
 

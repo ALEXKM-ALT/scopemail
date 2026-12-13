@@ -9,7 +9,7 @@ inbox or the spam folder: that is only visible from the receiver's side.
 
 import sys
 
-from ifinmail_client import Client
+from scopemail_client import Client
 
 
 def main() -> None:

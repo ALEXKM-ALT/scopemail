@@ -70,7 +70,7 @@ class OpenedTests(EventsBase):
         data = found[0].payload['data']
         self.assertEqual(data['recipient'], 'p0@example.org')
         self.assertEqual(data['campaign'], str(campaign.pk))
-        self.assertEqual(data['sender'], 'news@ifinmail.test')
+        self.assertEqual(data['sender'], 'news@scopemail.test')
         self.assertEqual(data['message_id'], self.person(campaign).message_id)
         self.assertEqual(self.person(campaign).opens, 3)  # still counted
 
@@ -208,7 +208,7 @@ class DeliveryTests(EventsBase):
         self.assertTrue(webhooks.deliver(str(delivery.pk)))
         ((url, body, headers),) = self.receiver.calls
         self.assertEqual(url, 'https://hooks.example.com/in')
-        self.assertEqual(headers['X-Ifinmail-Event'], OPENED)
+        self.assertEqual(headers['X-Scopemail-Event'], OPENED)
         sent = json.loads(body)
         self.assertEqual(sent['type'], OPENED)
         self.assertEqual(sent['data']['recipient'], 'p0@example.org')

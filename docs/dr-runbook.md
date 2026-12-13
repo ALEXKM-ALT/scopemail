@@ -11,10 +11,10 @@ system, with this file and the two things listed under **You need**.
 
 ## You need
 
-1. **The backup key and its passphrase** (`ifinmail-backup-key.asc`, `ifinmail-backup-key.passphrase`),
+1. **The backup key and its passphrase** (`scopemail-backup-key.asc`, `scopemail-backup-key.passphrase`),
    exported earlier with `make backup-key` and kept off the server. Without them the backups cannot
    be opened. If you cannot find them, stop: nothing below works.
-2. **An off-site copy of a backup** (`ifinmail_backup_<timestamp>.tar.gz.gpg`) from the host named in
+2. **An off-site copy of a backup** (`scopemail_backup_<timestamp>.tar.gz.gpg`) from the host named in
    `BACKUP_OFFSITE_TARGET`, or a local copy if the disk survived.
 
 Also useful: your registrar login (nameserver, glue and DS records) and your VPS provider login
@@ -24,7 +24,7 @@ Also useful: your registrar login (nameserver, glue and DS records) and your VPS
 
 | Directory | Contents | Why it matters |
 |---|---|---|
-| `postgresql/ifinmail.dump` | Accounts, mailboxes, domains, audit trail, settings | The system of record |
+| `postgresql/scopemail.dump` | Accounts, mailboxes, domains, audit trail, settings | The system of record |
 | `mail/` | All mailboxes (Maildir) | The mail itself |
 | `dkim/` | DKIM private keys | Irreplaceable: new keys mean re-publishing DNS and a reputation reset |
 | `dnssec/` | Knot zone and DNSSEC keys | A new key means a new DS record at the registrar |
@@ -48,7 +48,7 @@ Note its IP: DNS changes come at the end, after verification.
 export DOMAIN=<domain> ADMIN_EMAIL=<admin address>
 curl -sSL https://raw.githubusercontent.com/ALEXKM-ALT/scopemail/main/provisioning/scripts/bootstrap.sh \
   | sudo bash -s -- --non-interactive
-cd ~/ifinmail && sudo make version          # if the old server ran a pinned release:
+cd ~/scopemail && sudo make version          # if the old server ran a pinned release:
 sudo make update TO=<that release>
 ```
 
@@ -59,12 +59,12 @@ the originals.
 
 ```bash
 mkdir -p /backups && cd /backups
-# copy ifinmail_backup_<timestamp>.tar.gz.gpg here, and the two key files to /root/escrow/
-gpg --batch --pinentry-mode=loopback --passphrase-file /root/escrow/ifinmail-backup-key.passphrase \
-    --import /root/escrow/ifinmail-backup-key.asc
+# copy scopemail_backup_<timestamp>.tar.gz.gpg here, and the two key files to /root/escrow/
+gpg --batch --pinentry-mode=loopback --passphrase-file /root/escrow/scopemail-backup-key.passphrase \
+    --import /root/escrow/scopemail-backup-key.asc
 mkdir restore && gpg --batch --pinentry-mode=loopback \
-    --passphrase-file /root/escrow/ifinmail-backup-key.passphrase \
-    --decrypt ifinmail_backup_<timestamp>.tar.gz.gpg | tar -xz -C restore
+    --passphrase-file /root/escrow/scopemail-backup-key.passphrase \
+    --decrypt scopemail_backup_<timestamp>.tar.gz.gpg | tar -xz -C restore
 cd restore && sha256sum -c SHA256SUMS --quiet && echo "backup intact"
 ```
 
@@ -74,7 +74,7 @@ To prove the key and archive before touching the server, run
 ### 4. Stop the stack and restore secrets and keys
 
 ```bash
-cd ~/ifinmail && sudo make down
+cd ~/scopemail && sudo make down
 cp /backups/restore/configs/dotenv provisioning/.env        # original secrets
 cp -a /backups/restore/dkim/keys/. provisioning/docker/dkim/
 ```
@@ -84,10 +84,10 @@ cp -a /backups/restore/dkim/keys/. provisioning/docker/dkim/
 Volumes are named `<compose project>_<name>` (`docker volume ls`). Start only the database first:
 
 ```bash
-cd ~/ifinmail && COMPOSE="docker compose --env-file provisioning/.env -f provisioning/docker/docker-compose.yml"
+cd ~/scopemail && COMPOSE="docker compose --env-file provisioning/.env -f provisioning/docker/docker-compose.yml"
 $COMPOSE up -d postgres
-$COMPOSE exec -T postgres pg_restore -U ifinmail -d ifinmail --clean --if-exists \
-    < /backups/restore/postgresql/ifinmail.dump
+$COMPOSE exec -T postgres pg_restore -U scopemail -d scopemail --clean --if-exists \
+    < /backups/restore/postgresql/scopemail.dump
 ```
 
 Copy the file volumes back with a throwaway container (repeat per directory/volume pair:

@@ -17,11 +17,11 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "com.ifinmail.MainKt"
+        mainClass = "com.scopemail.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "com.ifinmail"
+            packageName = "com.scopemail"
             packageVersion = "1.0.0"
         }
     }

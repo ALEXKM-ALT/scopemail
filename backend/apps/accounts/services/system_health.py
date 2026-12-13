@@ -35,7 +35,7 @@ GROUP_IDENTITY = 'Server identity'
 GROUP_SERVER = 'Server'
 GROUP_SECURITY = 'Security'
 
-_QUEUE_FILE = os.environ.get('IFINMAIL_STATUS_DIR', '/var/lib/ifinmail/status') + '/mailq.json'
+_QUEUE_FILE = os.environ.get('SCOPEMAIL_STATUS_DIR', '/var/lib/scopemail/status') + '/mailq.json'
 _OUTBOUND_PROBE = ('gmail-smtp-in.l.google.com', 25)
 
 
@@ -710,7 +710,7 @@ def _backups() -> HealthCheck:
         f'Last successful backup {int(hours)} hour(s) ago.',
         ''
         if state == OK
-        else 'The daily backup is not succeeding. See /var/log/ifinmail-backup.log on the server.',
+        else 'The daily backup is not succeeding. See /var/log/scopemail-backup.log on the server.',
     )
 
 
@@ -746,7 +746,7 @@ def _offsite_backup() -> HealthCheck:
             ''
             if level == OK
             else 'The nightly off-site copy has stopped. Check '
-            '/var/log/ifinmail-backup.log, then run "make offsite-check".',
+            '/var/log/scopemail-backup.log, then run "make offsite-check".',
         )
     if state == 'failed':
         return HealthCheck(
@@ -765,7 +765,7 @@ def _offsite_backup() -> HealthCheck:
         'Backups are stored only on this server. If its disk is lost, so are they.',
         'Point the nightly backup at another host you control over SSH, then test it:',
         [
-            ('Setting (provisioning/.env)', 'BACKUP_OFFSITE_TARGET=user@host:/backups/ifinmail'),
+            ('Setting (provisioning/.env)', 'BACKUP_OFFSITE_TARGET=user@host:/backups/scopemail'),
             ('Test', 'make offsite-check'),
         ],
     )
@@ -941,7 +941,7 @@ def _software_version() -> HealthCheck:
         stale = (datetime.now(UTC) - checked).total_seconds() > 6 * 3600
     if stale:
         status = UpdateService.check()
-    install_dir = os.environ.get('IFINMAIL_INSTALL_DIR', '') or 'the install directory'
+    install_dir = os.environ.get('SCOPEMAIL_INSTALL_DIR', '') or 'the install directory'
     if status.available:
         return HealthCheck(
             'version',

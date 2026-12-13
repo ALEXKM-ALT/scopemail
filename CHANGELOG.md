@@ -1,11 +1,12 @@
 # Changelog
 
 ## v0.1.0
-- **ScopeMail is the product.** The console, public site, installer and documentation are
-  branded ScopeMail; internal identifiers (`ifinmail`, `ifm_`, CSS class names, environment
-  variables and API paths) keep their names so existing installations keep working. A shipped
-  logo and mark replace the upstream house mark, and the brand is driven by
-  `branding_overrides.json`.
+- **One name: ScopeMail.** Every identifier now uses ScopeMail: Python packages, environment
+  variables, Docker services and volumes, database tables, CSS/JS assets, the Android
+  `com.scopemail` package, nginx and fail2ban units, and the `spm_` / `spm.` API-key prefixes.
+  Legacy aliases are not kept; a deployment from before the rename must be rebuilt
+  from this repository because schema, credential and service names changed together. The
+  shipped logo and mark are ScopeMail's, driven by `branding_overrides.json`.
 - **Deploy from the ScopeMail repository.** `bootstrap.sh`, `cloud-init.yaml`, the Compose
   updater and the public install command now point at `ALEXKM-ALT/scopemail`; set `UPDATE_REPO`
   to use a fork.
@@ -77,7 +78,7 @@
 ## v0.0.74
 - **Sign-in lockout no longer locks everybody out.** Behind nginx, the lockout counted every
   visitor as the proxy's own address, so five wrong passwords from anyone, including bots and
-  typos like `alex@ifinta.online`, locked every account for an hour, and each blocked try
+  typos like `alex@example.com`, locked every account for an hour, and each blocked try
   restarted the hour. Failures are now counted per account and per client address (the same
   address the audit trail records, never a forged `X-Forwarded-For` entry), and the lockout
   records name the account that was tried. The lockout still lasts an hour (`AXES_COOLOFF_TIME`).
@@ -94,7 +95,7 @@
   and the replaced images on disk: about 5 GB after a few dozen updates. A new
   `docker_clean.sh` runs after every successful update and daily at 04:50 (`make docker-clean`
   to run it now, `--deep` to empty the build cache, `--dry-run` to look first). It removes
-  images without a name, unused `ifinmail/*` test tags, stopped stack containers, build cache
+  images without a name, unused `scopemail/*` test tags, stopped stack containers, build cache
   unused for a week and anything above 3 GB, or all of it when the disk is 85% full. It never
   touches volumes, images in use or other projects' Docker objects.
 
@@ -206,8 +207,8 @@
   - Webhooks are created under **Settings → Webhooks** (they hear about all API mail) or by a key
     with `POST /api/v1/webhooks` (they hear only about that key's mail). Webhooks can be tested,
     switched off and on, and removed, and their deliveries are listed for 14 days.
-  - Every event is signed (`X-Ifinmail-Signature: t=…,v1=` HMAC-SHA256 of `t.body`) and carries
-    an `X-Ifinmail-Event-Id` to deduplicate on. Failed deliveries are retried after 1 min, 5 min,
+  - Every event is signed (`X-Scopemail-Signature: t=…,v1=` HMAC-SHA256 of `t.body`) and carries
+    an `X-Scopemail-Event-Id` to deduplicate on. Failed deliveries are retried after 1 min, 5 min,
     30 min, 2 h, 6 h, 12 h and 24 h, and a receiver answering `410` is switched off.
   - **Address safety:** https and public addresses only, unless the plugin allows plain http or
     private networks. An address is never allowed to reach the server itself or a metadata
@@ -233,7 +234,7 @@
 ## v0.0.63
 - **Python samples for integrators.** `examples/python` has a single-file client and eight
   runnable examples, and the Documentation page's API section now has a Python walk-through.
-  - **The client** (`ifinmail_client.py`, needs only `requests`): key and secret from the
+  - **The client** (`scopemail_client.py`, needs only `requests`): key and secret from the
     environment, every failure raised as one error with the server's own message, waiting out a
     `429` by its `Retry-After`, retrying reads (and writes that carry an idempotency key) on a
     gateway error but never a plain write, and following `limit`/`offset` pages for you.
@@ -430,8 +431,8 @@
   - **Pages:** the documentation's console address and API examples show *this* server instead of
     `mail.your-domain`; the Android manifest and download page use the same origin; the project's
     repository links and the install command come from `UPDATE_REPO` in one place.
-  - **Defaults that named other people's domains are gone:** `support@ifinmail.io` and
-    `https://ifinmail.dev/docs` (and `support@example.com` in the sidebar). Without `SUPPORT_EMAIL`
+  - **Defaults that named other people's domains are gone:** `support@scopemail.io` and
+    `https://scopemail.dev/docs` (and `support@example.com` in the sidebar). Without `SUPPORT_EMAIL`
     the Support link opens the troubleshooting section of this server's own docs; the Documentation
     link is this server's `/docs/`.
   - **Literal paths removed** from settings (`LOGIN_URL` and friends are URL names), password-reset
@@ -479,7 +480,7 @@
 - **Phone and tablet layout review.** Every public page, the sign-in/registration/setup/error
   pages and the console were rendered at 360, 390 and 768 px and measured for text on the screen
   edge, horizontal scroll and page height. Fixed:
-  - **Docs page had no side padding** (also on tablets): `.ifinmail-site-docs` is also the page
+  - **Docs page had no side padding** (also on tablets): `.scopemail-site-docs` is also the page
     wrap and a `padding: x 0` shorthand removed its gutter.
   - **Auth pages did not fit the viewport.** The page and the card were both forced to `100dvh`
     with `!important`, so the card filled the screen and the "Back to sign in" / footer link fell
@@ -551,8 +552,8 @@
   - Migration `accounts 0012` adds `accounts_user_profile`. Privacy page and README updated.
 
 ## v0.0.41
-- **A logo and a design for it.** ifinmail now has its own identity: an open envelope whose flap
-  is a roof, with the wordmark set in two weights (**ifin**mail).
+- **A logo and a design for it.** ScopeMail now has its own identity: an open envelope whose flap
+  is a roof, with the wordmark set in two weights (**Scope**Mail).
   - **Where it shows:** the console sidebar, sign-in / registration / setup / error cards, the
     public site header and footer, the browser tab and home-screen icon, the web-app manifest
     (PNG, maskable and SVG icons), the Branding settings preview, and the system emails
@@ -892,7 +893,7 @@
 ## v0.0.25
 - **Every container now has a healthcheck.** The firewall agent was the only one without: Docker
   could say it was "Up" while the agent was frozen or the rules it was meant to enforce had been
-  rejected. Its check is real: the agent's heartbeat is fresh, `nft` answers, the `inet ifinmail`
+  rejected. Its check is real: the agent's heartbeat is fresh, `nft` answers, the `inet scopemail`
   table exists when rules were applied, and the last rule set was not rejected. "Waiting for rules
   from the console" is healthy; a rejected rule set, a silent agent or a vanished table is not.
   Checked against the real agent in five states (waiting, applied, rejected, recovered, frozen).
@@ -984,7 +985,7 @@
   authentication, every operation with its scope, rules; read from the live contract so it cannot
   describe an endpoint that does not exist) and *API keys* (which keys exist, owner, scopes, expiry,
   last use, and what looks wrong: expired, unused, too broad, owner no longer holds a scope; plus
-  failed authentications and changes made with keys). Secrets never reach it, and `ifs_` / `ifm.`
+  failed authentications and changes made with keys). Secrets never reach it, and `sps_` / `spm.`
   values are masked if they appear anywhere. Two suggestions on the start page: *How can a program
   manage mailboxes through the API?* and *Are my API keys set up safely?*
 - Found while moving them: the old error-log endpoint returned blank fields for every event (it
@@ -1021,8 +1022,8 @@
   are made; a breaking change will be `/api/v2/` beside it. The old unversioned `/api/<path>`
   answers `308` to the same path under `/api/v1/` (with `Deprecation` and `Link` headers), so
   existing scrapers and scripts keep working.
-- **API keys: a key and a secret.** Settings → **API keys** creates a key (`ifm_…`, public) and a
-  secret (`ifs_…`, shown once, stored only as a hash and compared in constant time). Present them
+- **API keys: a key and a secret.** Settings → **API keys** creates a key (`spm_…`, public) and a
+  secret (`sps_…`, shown once, stored only as a hash and compared in constant time). Present them
   as HTTP Basic (`curl -u key:secret`) or as one Bearer value. A key has scopes that can never
   exceed its creator's permissions, an expiry (at most 90 days), an optional network allow-list and
   a calls-per-minute limit (default 120; `429` with `Retry-After`, `X-RateLimit-*` on every reply).
@@ -1237,7 +1238,7 @@
   - a notice in the Inbox at 80% and 95% of the quota, delivered even when the mailbox is full.
 - New extension point `postfix.sender_policy`; new keys on `rspamd.policy`, `postfix.main` and
   `dovecot.policy`. Both submission ports now read their recipient restrictions from one parameter
-  (`ifinmail_submission_restrictions`), unchanged by default.
+  (`scopemail_submission_restrictions`), unchanged by default.
 - A plugin value that is removed from `postfix.main` restores this server's value from
   `main.cf.template`, not Postfix's built-in default.
 - Fix: Rspamd counted but did not enforce sending limits (including the built-in 100 an hour) if
@@ -1263,7 +1264,7 @@
   and acknowledges only what took effect. Partner TLS uses a `texthash:` map, so no `postmap` step.
 - Extension-point values can be normalised (e.g. `EXE, .js` becomes `exe,js`).
 - The Rspamd and Dovecot containers mount the runtime volume (read-only) and the status volume.
-- 240 handled edge cases documented in `.agents/skills/ifinmail-plugins/`.
+- 240 handled edge cases documented in `.agents/skills/scopemail-plugins/`.
 
 ## v0.0.4
 - **Marketplace** (sidebar, after Settings): browse, install, configure, enable, disable, update and
@@ -1278,7 +1279,7 @@
 - The postfix watcher applies a second file (`postfix-plugins.conf`) with its own allow-list.
 - System health reports failed or unapplied plugins. A `plugins.reconcile` job runs every 10 minutes
   and writes only when something drifted.
-- Guide, state machines and 215 handled edge cases: `.agents/skills/ifinmail-plugins/`.
+- Guide, state machines and 215 handled edge cases: `.agents/skills/scopemail-plugins/`.
 
 ## v0.0.3
 - `make audit-verify` and `make reset-mfa EMAIL=...` replace the `docker compose exec` commands

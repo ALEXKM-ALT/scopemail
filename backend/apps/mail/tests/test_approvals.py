@@ -18,7 +18,7 @@ from backend.apps.mail.services import approvals
 
 PLUGIN = 'human-approval'
 BODY = {
-    'from': 'bot@ifinmail.test',
+    'from': 'bot@scopemail.test',
     'to': ['ana@example.org'],
     'subject': 'Hello',
     'text': 'Hi Ana',
@@ -42,12 +42,12 @@ class ApprovalBase(base.ApiBase):
             '+'.join(scopes),
             scopes,
             expires_in_days=30,
-            allowed_senders=['bot@ifinmail.test', 'ops@ifinmail.test'],
+            allowed_senders=['bot@scopemail.test', 'ops@scopemail.test'],
         )
         return {'key': key_id(row.prefix), 'secret': token.split('.', 2)[2], 'prefix': row.prefix}
 
     def enable(self, **settings: object) -> None:
-        InstallationService.install(PLUGIN, settings, 'root@ifinmail.test')
+        InstallationService.install(PLUGIN, settings, 'root@scopemail.test')
 
     def api(self, method: str, path: str, auth: dict, body: dict | None = None):  # noqa: ANN201
         return self.call(
@@ -73,7 +73,7 @@ class RuleTests(ApprovalBase):
             mail.outbox[-1].subject if mail.outbox else '', 'A message is waiting for approval'
         )
         self.assertEqual(len([m for m in mail.outbox if m.subject == BODY['subject']]), 0)
-        inside = self.send(self.agent, to=['root@ifinmail.test'])
+        inside = self.send(self.agent, to=['root@scopemail.test'])
         self.assertEqual(inside.json()['status'], 'queued')
         not_agent = self.send(self.plain)
         self.assertEqual(not_agent.json()['status'], 'queued')
@@ -82,14 +82,14 @@ class RuleTests(ApprovalBase):
         self.enable(rule='all', applies_to='all')
         for auth in (self.agent, self.plain):
             self.assertEqual(
-                self.send(auth, to=['root@ifinmail.test']).json()['status'], 'pending_approval'
+                self.send(auth, to=['root@scopemail.test']).json()['status'], 'pending_approval'
             )
 
     def test_first_contact_holds_only_new_recipients(self) -> None:
         self.enable(rule='first_contact')
         first = self.send(self.agent)
         self.assertEqual(first.json()['status'], 'pending_approval')
-        approvals.approve(first.json()['id'], actor='root@ifinmail.test')
+        approvals.approve(first.json()['id'], actor='root@scopemail.test')
         again = self.send(self.agent)
         self.assertEqual(again.json()['status'], 'queued')  # Ana is known now
         new = self.send(self.agent, to=['bob@example.org'])
@@ -97,7 +97,7 @@ class RuleTests(ApprovalBase):
 
     def test_invalid_mail_is_refused_not_held(self) -> None:
         self.enable(rule='all')
-        self.assertEqual(self.send(self.agent, **{'from': 'ceo@ifinmail.test'}).status_code, 403)
+        self.assertEqual(self.send(self.agent, **{'from': 'ceo@scopemail.test'}).status_code, 403)
         self.assertFalse(PendingMessage.objects.exists())
 
 
@@ -152,7 +152,7 @@ class DecisionTests(ApprovalBase):
         from backend.apps.accounts.models import APIToken
 
         APIToken.objects.filter(prefix=self.agent['prefix']).delete()
-        row = approvals.approve(self.held_id, actor='root@ifinmail.test')
+        row = approvals.approve(self.held_id, actor='root@scopemail.test')
         self.assertEqual(row.status, 'failed')
         self.assertEqual(mail.outbox, [])
 
@@ -160,9 +160,9 @@ class DecisionTests(ApprovalBase):
         from backend.apps.accounts.models import APIToken
 
         APIToken.objects.filter(prefix=self.agent['prefix']).update(
-            allowed_senders=['ops@ifinmail.test']
+            allowed_senders=['ops@scopemail.test']
         )
-        row = approvals.approve(self.held_id, actor='root@ifinmail.test')
+        row = approvals.approve(self.held_id, actor='root@scopemail.test')
         self.assertEqual(row.status, 'failed')
         self.assertIn('may not send', row.note)
 

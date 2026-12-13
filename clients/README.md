@@ -1,11 +1,11 @@
-# ifinmail clients
+# scopemail clients
 
-The apps in `android/` (Kotlin Multiplatform) talk to an ifinmail server only through open
+The apps in `android/` (Kotlin Multiplatform) talk to an scopemail server only through open
 protocols; there is no private REST API. This is the contract they rely on, and how to check it.
 
 ## What a client needs from the server
 
-| Need | ifinmail provides | Where |
+| Need | scopemail provides | Where |
 |------|-------------------|-------|
 | Account discovery | Mozilla autoconfig XML at `https://<domain>/.well-known/autoconfig/mail/config-v1.1.xml` and `https://autoconfig.<domain>/mail/config-v1.1.xml` (IMAP 993 SSL, SMTP 587 STARTTLS, login = full address); Outlook autodiscover | `backend/apps/mail/views` |
 | Incoming mail | IMAP on 993 (implicit TLS) and 143 (STARTTLS, TLS required); POP3 on 995 (implicit TLS) and 110 (STARTTLS) with stable UIDLs; `AUTH=PLAIN`/`LOGIN`, IDLE, MOVE, UIDPLUS, CONDSTORE after login, special-use folders Sent/Drafts/Trash/Junk/Archive created automatically | `provisioning/docker/dovecot` |
@@ -28,11 +28,11 @@ receive between two mailboxes) against any server:
 
 ```sh
 cd clients/android
-IFINMAIL_LIVE=1 IFINMAIL_HOST=mail.example.com \
-IFINMAIL_USER1=a@example.com IFINMAIL_USER2=b@example.com IFINMAIL_PASS='...' \
+SCOPEMAIL_LIVE=1 SCOPEMAIL_HOST=mail.example.com \
+SCOPEMAIL_USER1=a@example.com SCOPEMAIL_USER2=b@example.com SCOPEMAIL_PASS='...' \
 sh gradlew :mail:test --tests '*LiveServerIT*'
 ```
 
 The suite is skipped unless
-`IFINMAIL_LIVE=1` and a password are set; no credentials are stored in the repository.
+`SCOPEMAIL_LIVE=1` and a password are set; no credentials are stored in the repository.
 `DiscoveryAutoConfigSourceTest` pins the autoconfig XML the backend serves.

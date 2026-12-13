@@ -109,7 +109,7 @@ def user_management(request: HttpRequest) -> HttpResponse:
                     'name': str(_('Superuser')),
                     'desc': str(_('Full system access')),
                     'count': str(_('%(count)d Users') % {'count': superuser_count}),
-                    'badge_class': 'ifinmail-badge--info',
+                    'badge_class': 'scopemail-badge--info',
                 },
                 {
                     'name': str(_('Staff')),

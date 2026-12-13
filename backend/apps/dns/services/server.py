@@ -13,7 +13,7 @@ from backend.apps.core.types import SettingKey
 _IP_CACHE_KEY = 'dns-server-ip'
 _IP_CACHE_SECONDS = 3600
 # The dns container mounts the runtime volume here; the app writes the same files
-# under IFINMAIL_RUNTIME_DIR, so the generated Knot configuration uses this path.
+# under SCOPEMAIL_RUNTIME_DIR, so the generated Knot configuration uses this path.
 DEFAULT_CONTAINER_RUNTIME = '/runtime'
 
 

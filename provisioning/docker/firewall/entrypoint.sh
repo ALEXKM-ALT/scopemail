@@ -1,10 +1,10 @@
 #!/bin/sh
-# ifinmail firewall agent.
+# scopemail firewall agent.
 #
 # The console renders /runtime/firewall.nft (a complete, self-replacing nftables rule set for
-# table "inet ifinmail"). This agent validates it, applies it atomically, and reports the outcome
+# table "inet scopemail"). This agent validates it, applies it atomically, and reports the outcome
 # in /runtime/firewall-status.json so the console can show whether the rules are really in force.
-# Only the "inet ifinmail" table is ever touched; SSH and everything else are left alone.
+# Only the "inet scopemail" table is ever touched; SSH and everything else are left alone.
 set -u
 
 RUNTIME="${RUNTIME:-/runtime}"
@@ -20,7 +20,7 @@ ok=false
 # only looks every ten minutes; this acts within seconds. Static files are not counted (a stale
 # page can miss several), and the exempt set (this server, its own side, the allow-list) is never
 # banned. It only runs while the console's rules include the penalty box (the cap is on).
-ACCESS_LOG="${ACCESS_LOG:-/var/log/ifinmail/access.json}"
+ACCESS_LOG="${ACCESS_LOG:-/var/log/scopemail/access.json}"
 SCAN_LIMIT="${SCAN_BAN_THRESHOLD:-30}"
 SCAN_DIR="${SCAN_STATE_DIR:-/tmp/scan}"
 log_offset=-1
@@ -32,7 +32,7 @@ message="Waiting for rules from the console."
 penalised() {
     n=0
     for set in penalty4 penalty6; do
-        c="$(nft list set inet ifinmail "$set" 2>/dev/null | grep -o 'expires' | wc -l)"
+        c="$(nft list set inet scopemail "$set" 2>/dev/null | grep -o 'expires' | wc -l)"
         n=$(( n + ${c:-0} ))
     done
     echo "$n"
@@ -60,7 +60,7 @@ refused_since_last_look() {
 
 scan_log() {
     [ -r "$ACCESS_LOG" ] || return 0
-    nft list set inet ifinmail penalty4 >/dev/null 2>&1 || return 0
+    nft list set inet scopemail penalty4 >/dev/null 2>&1 || return 0
     size="$(wc -c < "$ACCESS_LOG" 2>/dev/null)" || return 0
     if [ "$log_offset" -lt 0 ]; then
         log_offset=$size  # the past was the digest's business: start at the end
@@ -77,9 +77,9 @@ scan_log() {
     for ip in $(cat "$SCAN_DIR/now" "$SCAN_DIR/prev1" "$SCAN_DIR/prev2" \
             | awk -v limit="$SCAN_LIMIT" '{ n[$1]++ } END { for (a in n) if (n[a] >= limit) print a }'); do
         case "$ip" in *:*) family=6 ;; *) family=4 ;; esac
-        nft get element inet ifinmail "exempt$family" "{ $ip }" >/dev/null 2>&1 && continue
-        nft get element inet ifinmail "penalty$family" "{ $ip }" >/dev/null 2>&1 && continue
-        if nft add element inet ifinmail "penalty$family" "{ $ip }" 2>/dev/null; then
+        nft get element inet scopemail "exempt$family" "{ $ip }" >/dev/null 2>&1 && continue
+        nft get element inet scopemail "penalty$family" "{ $ip }" >/dev/null 2>&1 && continue
+        if nft add element inet scopemail "penalty$family" "{ $ip }" 2>/dev/null; then
             scan_bans=$(( scan_bans + 1 ))
             echo "$(date -u +%Y-%m-%dT%H:%M:%SZ): scan-ban $ip (refused $SCAN_LIMIT+ times in ~15 s)"
         fi
@@ -109,12 +109,12 @@ apply_rules() {
 
 cleanup() {
     # Stopping the agent removes our table so a stale rule set can never outlive it.
-    nft delete table inet ifinmail 2>/dev/null
+    nft delete table inet scopemail 2>/dev/null
     exit 0
 }
 trap cleanup TERM INT
 
-echo "=== ifinmail firewall agent ==="
+echo "=== scopemail firewall agent ==="
 since_report=$HEARTBEAT
 while :; do
     if [ -r "$RULES" ]; then

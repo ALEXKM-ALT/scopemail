@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 def runtime_dir() -> Path:
-    return Path(os.environ.get('IFINMAIL_RUNTIME_DIR', '/var/lib/ifinmail/runtime'))
+    return Path(os.environ.get('SCOPEMAIL_RUNTIME_DIR', '/var/lib/scopemail/runtime'))
 
 
 def write_runtime_file(name: str, text: str, *, mode: int = 0o644) -> Path:

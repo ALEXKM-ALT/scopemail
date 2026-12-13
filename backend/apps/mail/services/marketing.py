@@ -62,7 +62,7 @@ MAX_MERGE_KEYS = 20
 MAX_MERGE_VALUE = 200
 _LOOKUP_CHUNK = 500  # addresses per database lookup
 
-_OPTOUT_SALT = 'ifinmail.marketing.optout.v1'
+_OPTOUT_SALT = 'scopemail.marketing.optout.v1'
 _OPTOUT_MAX_AGE = 5 * 365 * 24 * 3600  # an old email's link keeps working for years
 
 # {{first_name}} or {{first_name|there}}: a name, and an optional fallback for a missing value.

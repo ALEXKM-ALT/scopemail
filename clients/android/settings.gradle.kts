@@ -1,4 +1,4 @@
-rootProject.name = "Ifinmail"
+rootProject.name = "Scopemail"
 
 pluginManagement {
     repositories {

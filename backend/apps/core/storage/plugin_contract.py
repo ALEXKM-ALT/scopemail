@@ -64,7 +64,7 @@ def _encrypted(value: str) -> str | None:
 
 def _prefix(value: str) -> str | None:
     ok = _PREFIX.match(value) and '..' not in value and not value.startswith('/')
-    return None if ok else 'must be a simple path such as ifinmail/mail-example-com'
+    return None if ok else 'must be a simple path such as scopemail/mail-example-com'
 
 
 def _choice(*allowed: str) -> Callable[[str], str | None]:

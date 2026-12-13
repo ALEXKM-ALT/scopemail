@@ -2,8 +2,8 @@
 
 Two spellings of the same credential (see ``services.tokens``):
 
-* HTTP Basic, ``Authorization: Basic base64(ifm_<key>:<secret>)`` — what ``curl -u`` sends.
-* Bearer, ``Authorization: Bearer ifm.<key>.<secret>``.
+* HTTP Basic, ``Authorization: Basic base64(spm_<key>:<secret>)`` — what ``curl -u`` sends.
+* Bearer, ``Authorization: Bearer spm.<key>.<secret>``.
 
 Scopes are checked per operation *and* intersected with the owner's current permissions, so
 narrowing a role instantly narrows outstanding keys. Keys are machine credentials: they do not

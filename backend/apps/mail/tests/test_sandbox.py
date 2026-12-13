@@ -31,13 +31,13 @@ class SandboxBase(send_base.SendBase):
             name,
             ['mail.send'],
             expires_in_days=30,
-            allowed_senders=senders or ['billing@ifinmail.test'],
+            allowed_senders=senders or ['billing@scopemail.test'],
             sandbox=True,
         )
         return {'key': key_id(row.prefix), 'secret': token.split('.', 2)[2], 'prefix': row.prefix}
 
     def enable(self, **settings: object) -> None:
-        InstallationService.install(PLUGIN, settings, 'root@ifinmail.test')
+        InstallationService.install(PLUGIN, settings, 'root@scopemail.test')
 
     def send_as(self, auth: dict[str, str], body: dict | None = None, headers: dict | None = None):  # noqa: ANN201
         return self.call(
@@ -80,7 +80,7 @@ class SandboxCaptureTests(SandboxBase):
                     **GOOD,
                     'cc': ['bob@example.org'],
                     'html': '<p>Hi</p>',
-                    'reply_to': 'help@ifinmail.test',
+                    'reply_to': 'help@scopemail.test',
                 },
             )
         self.assertEqual(response.status_code, 202, response.content)
@@ -88,14 +88,14 @@ class SandboxCaptureTests(SandboxBase):
         self.assertEqual(mail.outbox, [])
         counted.assert_not_called()  # test traffic never looks like a compromised mailbox
         row = SandboxMessage.objects.get()
-        self.assertEqual(row.sender, 'billing@ifinmail.test')
+        self.assertEqual(row.sender, 'billing@scopemail.test')
         self.assertEqual(row.to, ['ana@example.org'])
         self.assertEqual(row.cc, ['bob@example.org'])
         self.assertEqual(row.html, '<p>Hi</p>')
         self.assertEqual(row.message_id, response.json()['id'])
 
     def test_every_real_check_still_applies(self) -> None:
-        wrong_sender = self.send_as(self.auth, {**GOOD, 'from': 'ceo@ifinmail.test'})
+        wrong_sender = self.send_as(self.auth, {**GOOD, 'from': 'ceo@scopemail.test'})
         self.assertEqual(wrong_sender.status_code, 403)
         from backend.apps.domains.models import Domain
 
@@ -155,7 +155,7 @@ class SandboxCaptureTests(SandboxBase):
         self.assertEqual(SandboxMessage.objects.count(), 1)
 
     def test_each_key_keeps_at_most_its_cap(self) -> None:
-        InstallationService.configure(PLUGIN, {'max_messages': 10}, 'root@ifinmail.test')
+        InstallationService.configure(PLUGIN, {'max_messages': 10}, 'root@scopemail.test')
         for n in range(12):
             self.send_as(self.auth, {**GOOD, 'subject': f'm{n}'})
         subjects = set(SandboxMessage.objects.values_list('subject', flat=True))
@@ -209,7 +209,7 @@ class SandboxConsoleTests(SandboxBase):
                     'name': 'ci',
                     'scopes': ['mail.send'],
                     'expires_in_days': 30,
-                    'senders': 'billing@ifinmail.test',
+                    'senders': 'billing@scopemail.test',
                     'sandbox': 'on',
                 },
             )

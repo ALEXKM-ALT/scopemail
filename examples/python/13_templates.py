@@ -19,7 +19,7 @@ is created, so editing or deleting a template never changes a campaign that exis
 import argparse
 from pathlib import Path
 
-from ifinmail_client import Client, IfinmailError
+from scopemail_client import Client, ScopemailError
 
 HINTS = {
     403: 'The key lacks marketing.send, or Marketing is switched off.',
@@ -94,7 +94,7 @@ def main() -> None:
         else:
             api.delete_template(args.template_id)
             print('deleted')
-    except IfinmailError as exc:
+    except ScopemailError as exc:
         raise SystemExit(f'Failed. {HINTS.get(exc.status) or exc.detail}') from exc
 
 

@@ -7,7 +7,7 @@
 
 import argparse
 
-from ifinmail_client import Client, IfinmailError
+from scopemail_client import Client, ScopemailError
 
 
 def main() -> None:
@@ -31,7 +31,7 @@ def main() -> None:
         else:
             api.delete_alias(args.alias_id)
             print('removed')
-    except IfinmailError as exc:
+    except ScopemailError as exc:
         raise SystemExit(f'{args.command} failed: {exc}') from exc
 
 

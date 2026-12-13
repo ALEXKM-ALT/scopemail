@@ -37,12 +37,12 @@ from backend.apps.core.tests.mail_base import MailTablesTestCase
 
 MODEL_BACKEND = 'django.contrib.auth.backends.ModelBackend'
 GOOD = 'Correct-Horse-9'
-HOST = 'mail.ifinmail.test'
+HOST = 'mail.scopemail.test'
 
 
 def make_cert(
     cn: str = HOST,
-    sans: tuple[str, ...] = (HOST, 'ifinmail.test'),
+    sans: tuple[str, ...] = (HOST, 'scopemail.test'),
     days: int = 60,
     started: int = -1,
     key: object | None = None,
@@ -115,11 +115,11 @@ class UploadValidationTests(SimpleTestCase):
                 validate_upload(cert, private, host)
 
     def test_a_wildcard_certificate_covers_its_hosts_but_not_deeper_names(self) -> None:
-        pem, key = make_cert(cn='*.ifinmail.test', sans=('*.ifinmail.test',))
+        pem, key = make_cert(cn='*.scopemail.test', sans=('*.scopemail.test',))
         info = validate_upload(pem, key, HOST)[0]
-        self.assertTrue(info.covers('mail.ifinmail.test'))
-        self.assertFalse(info.covers('a.b.ifinmail.test'))
-        self.assertFalse(info.covers('ifinmail.test'))
+        self.assertTrue(info.covers('mail.scopemail.test'))
+        self.assertFalse(info.covers('a.b.scopemail.test'))
+        self.assertFalse(info.covers('scopemail.test'))
 
     def test_oversized_input_is_refused(self) -> None:
         with self.assertRaises(CertificateError):
@@ -148,7 +148,7 @@ class TLSRuntimeTests(MailTablesTestCase):
         assert cert is not None
         self.assertEqual(cert.subject, HOST)
         self.assertEqual(cert.status, 'warn')
-        self.assertTrue(cert.covers('ifinmail.test'))
+        self.assertTrue(cert.covers('scopemail.test'))
 
     def test_the_fingerprint_is_shown_the_way_mail_apps_and_openssl_show_it(self) -> None:
         live = self.certs / 'live' / HOST
@@ -296,7 +296,7 @@ class EntryPointTests(MailTablesTestCase):
         self.assertIn('hook forward', rules)
         self.assertIn('hook input', rules)
         self.assertEqual(rules.count('ct state established,related accept'), 2)
-        self.assertIn('delete table inet ifinmail', rules)  # replaced atomically
+        self.assertIn('delete table inet scopemail', rules)  # replaced atomically
 
     def test_the_agent_status_reflects_whether_the_rules_are_in_force(self) -> None:
         self.assertFalse(EntryPointService.agent_status().reporting)
@@ -340,7 +340,7 @@ class EdgePagesTests(MailTablesTestCase):
 
     def login(self, staff: bool = True) -> None:
         user = MailUser.objects.create_user(
-            'root@ifinmail.test', GOOD, is_staff=staff, is_superuser=staff
+            'root@scopemail.test', GOOD, is_staff=staff, is_superuser=staff
         )
         self.client.force_login(user, backend=MODEL_BACKEND)
         if staff:
@@ -372,7 +372,7 @@ class EdgePagesTests(MailTablesTestCase):
         self.login()
         for name in ('accounts:certificates', 'accounts:network'):
             html = self.client.get(reverse(name)).content.decode()
-            self.assertIn('ifinmail-settings__nav', html, msg=name)
+            self.assertIn('scopemail-settings__nav', html, msg=name)
         self.assertIn(
             'TLS certificates', self.client.get(reverse('accounts:settings')).content.decode()
         )

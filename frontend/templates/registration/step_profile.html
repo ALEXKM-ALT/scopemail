@@ -5,35 +5,35 @@
 {% block title %}{% blocktrans trimmed with name=brand.name %}Create Your Account — {{ name }}{% endblocktrans %}{% endblock %}
 
 {% block body_layout %}
-<main class="ifinmail-reg">
+<main class="scopemail-reg">
 
-  <div class="ifinmail-reg-card ifinmail-fade-in">
+  <div class="scopemail-reg-card scopemail-fade-in">
     {% include "includes/card_brand.html" %}
     {% include "registration/_stepper.html" with current=1 %}
 
-    <h1 class="ifinmail-reg-card__title">{% trans 'Create your profile' %}</h1>
-    <p class="ifinmail-reg-card__subtitle">{% trans "Start with your email address. You'll set up the rest in a moment." %}</p>
+    <h1 class="scopemail-reg-card__title">{% trans 'Create your profile' %}</h1>
+    <p class="scopemail-reg-card__subtitle">{% trans "Start with your email address. You'll set up the rest in a moment." %}</p>
 
     {% if error %}
-      <div class="ifinmail-error-banner">{{ error }}</div>
+      <div class="scopemail-error-banner">{{ error }}</div>
     {% endif %}
 
-    <form method="post" action="{% url 'accounts:reg_profile' %}" class="ifinmail-login-form ifinmail-form-submit">
+    <form method="post" action="{% url 'accounts:reg_profile' %}" class="scopemail-login-form scopemail-form-submit">
       {% csrf_token %}
 
-      <div class="ifinmail-login-form__group">
-        <label class="ifinmail-login-form__label" for="email">{% trans 'Email address' %}</label>
-        <input type="email" name="email" id="email" class="ifinmail-login-form__input" required autofocus autocomplete="email" placeholder="you@example.com" value="{{ email }}">
-        <span class="ifinmail-field-hint" id="email-hint"></span>
+      <div class="scopemail-login-form__group">
+        <label class="scopemail-login-form__label" for="email">{% trans 'Email address' %}</label>
+        <input type="email" name="email" id="email" class="scopemail-login-form__input" required autofocus autocomplete="email" placeholder="you@example.com" value="{{ email }}">
+        <span class="scopemail-field-hint" id="email-hint"></span>
       </div>
 
-      <button type="submit" class="ifinmail-btn ifinmail-btn--primary ifinmail-btn--full ifinmail-login-form__submit" id="submit-btn">
-        <span class="ifinmail-btn__spinner"></span>
-        <span class="ifinmail-btn__text">{% trans 'Continue' %}</span>
+      <button type="submit" class="scopemail-btn scopemail-btn--primary scopemail-btn--full scopemail-login-form__submit" id="submit-btn">
+        <span class="scopemail-btn__spinner"></span>
+        <span class="scopemail-btn__text">{% trans 'Continue' %}</span>
       </button>
     </form>
 
-    <p class="ifinmail-reg-card__footer-link">
+    <p class="scopemail-reg-card__footer-link">
       {% trans 'Already have an account?' %} <a href="{% url 'accounts:login' %}">{% trans 'Sign in' %}</a>
     </p>
   </div>
@@ -43,5 +43,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/ifinmail-registration.js' %}"></script>
+<script src="{% static 'js/scopemail-registration.js' %}"></script>
 {% endblock %}

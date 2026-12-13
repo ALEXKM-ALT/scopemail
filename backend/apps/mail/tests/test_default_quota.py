@@ -24,8 +24,8 @@ class _Editor:
 class QuotaBackfillTests(MailTablesTestCase):
     def test_unlimited_rows_move_to_the_new_default(self) -> None:
         self.make_domain()
-        MailboxService.create('ifinmail.test', 'legacy', GOOD, quota_bytes=0)
-        MailboxService.create('ifinmail.test', 'custom', GOOD, quota_bytes=5_000_000)
+        MailboxService.create('scopemail.test', 'legacy', GOOD, quota_bytes=0)
+        MailboxService.create('scopemail.test', 'custom', GOOD, quota_bytes=5_000_000)
         backfill_mod.backfill_default_quota(None, _Editor(connection))
         rows = {m.local_part: m.quota_bytes for m in Mailbox.objects.all()}
         self.assertEqual(rows['legacy'], DEFAULT_QUOTA_BYTES)
@@ -33,7 +33,7 @@ class QuotaBackfillTests(MailTablesTestCase):
 
     def test_backfill_is_idempotent(self) -> None:
         self.make_domain()
-        MailboxService.create('ifinmail.test', 'legacy', GOOD, quota_bytes=0)
+        MailboxService.create('scopemail.test', 'legacy', GOOD, quota_bytes=0)
         backfill_mod.backfill_default_quota(None, _Editor(connection))
         backfill_mod.backfill_default_quota(None, _Editor(connection))
         self.assertEqual(Mailbox.objects.get().quota_bytes, DEFAULT_QUOTA_BYTES)
@@ -45,5 +45,5 @@ class QuotaServiceDefaultTests(MailTablesTestCase):
 
         self.make_domain()
         user = MailUser.objects.create_user('pending@elsewhere.test', GOOD)
-        mailbox = MailboxService.claim_for_login(user, 'ifinmail.test', 'pending')
+        mailbox = MailboxService.claim_for_login(user, 'scopemail.test', 'pending')
         self.assertEqual(mailbox.quota_bytes, DEFAULT_QUOTA_BYTES)

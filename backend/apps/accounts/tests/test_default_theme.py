@@ -16,7 +16,7 @@ MODEL_BACKEND = 'django.contrib.auth.backends.ModelBackend'
 
 class DefaultThemeTests(MailTablesTestCase):
     def sign_in(self, **flags: bool) -> None:
-        user = MailUser.objects.create_user('root@ifinmail.test', 'Correct-Horse-9', **flags)
+        user = MailUser.objects.create_user('root@scopemail.test', 'Correct-Horse-9', **flags)
         self.client.force_login(user, backend=MODEL_BACKEND)
         session = self.client.session
         session['mfa_verified_at'] = timezone.now().isoformat()
@@ -24,7 +24,7 @@ class DefaultThemeTests(MailTablesTestCase):
 
     def default_in_page(self, url: str) -> str:
         html = self.client.get(url).content.decode()
-        match = re.search(r'ifinmail-theme-init\.js"\s+data-default="(\w*)"', html)
+        match = re.search(r'scopemail-theme-init\.js"\s+data-default="(\w*)"', html)
         assert match, 'the theme bootstrap carries the default'
         return match.group(1)
 

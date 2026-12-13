@@ -6,7 +6,7 @@
 
 import argparse
 
-from ifinmail_client import Client, IfinmailError
+from scopemail_client import Client, ScopemailError
 
 CHECKS = ('mx_verified', 'spf_verified', 'dkim_verified', 'dmarc_verified')
 
@@ -25,7 +25,7 @@ def main() -> None:
     if args.add:
         try:
             created = api.add_domain(args.add)
-        except IfinmailError as exc:  # 422: not a valid domain name
+        except ScopemailError as exc:  # 422: not a valid domain name
             raise SystemExit(f'Could not add {args.add}: {exc.detail}') from exc
         print('added' if created.get('created') else 'already existed', args.add)
         for record in created.get('dns_records', []):

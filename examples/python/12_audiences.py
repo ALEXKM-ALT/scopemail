@@ -22,7 +22,7 @@ import argparse
 import csv
 from pathlib import Path
 
-from ifinmail_client import Client, IfinmailError
+from scopemail_client import Client, ScopemailError
 
 HINTS = {
     403: 'The key lacks marketing.send, or does not send from that domain.',
@@ -94,7 +94,7 @@ def main() -> None:
         else:
             api.delete_audience(args.audience_id)
             print('deleted')
-    except IfinmailError as exc:
+    except ScopemailError as exc:
         raise SystemExit(f'Failed. {HINTS.get(exc.status) or exc.detail}') from exc
 
 

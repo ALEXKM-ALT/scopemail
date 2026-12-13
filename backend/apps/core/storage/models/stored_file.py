@@ -37,7 +37,7 @@ class StoredFile(CoreModel):
     )
 
     class Meta:
-        db_table = 'ifinmail_stored_file'
+        db_table = 'scopemail_stored_file'
         ordering = ['-created_at']
         indexes = [
             models.Index(fields=['entity_type', 'entity_id']),

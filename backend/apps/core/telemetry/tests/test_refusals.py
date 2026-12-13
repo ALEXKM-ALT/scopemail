@@ -71,15 +71,21 @@ class AllowedHostsScriptTests(SimpleTestCase):
 
     def test_it_lists_the_consoles_hosts_the_mail_host_and_the_server(self) -> None:
         out = self.run_script(
-            ALLOWED_HOSTS='ifinsta.online,mail.ifinsta.online,api,localhost,127.0.0.1',
-            MAIL_HOSTNAME='mail.ifinsta.online',
+            ALLOWED_HOSTS='scopemail.online,mail.scopemail.online,api,localhost,127.0.0.1',
+            MAIL_HOSTNAME='mail.scopemail.online',
             SERVER_IP='203.0.113.5',
         )
         self.assertIn('default 0;', out)
-        for host in ('ifinsta.online', 'mail.ifinsta.online', 'api', '203.0.113.5', '127.0.0.1'):
+        for host in (
+            'scopemail.online',
+            'mail.scopemail.online',
+            'api',
+            '203.0.113.5',
+            '127.0.0.1',
+        ):
             self.assertIn(f'    {host} 1;', out)
         self.assertNotIn('autodiscover', out)  # setup names are let through by path instead
-        self.assertEqual(out.count('mail.ifinsta.online 1;'), 1)  # nginx rejects a repeated key
+        self.assertEqual(out.count('mail.scopemail.online 1;'), 1)  # nginx rejects a repeated key
 
     def test_a_wildcard_or_an_empty_list_fails_open(self) -> None:
         for allowed in ('*', ''):

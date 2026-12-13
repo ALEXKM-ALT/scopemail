@@ -106,12 +106,12 @@ class OutboundPolicyWiringTests(SimpleTestCase):
     def test_submission_services_take_their_recipient_limit_from_one_parameter(self) -> None:
         master = _read('postfix', 'master.cf')
         self.assertEqual(
-            master.count('-o smtpd_recipient_limit=$ifinmail_recipient_limit'), 2
+            master.count('-o smtpd_recipient_limit=$scopemail_recipient_limit'), 2
         )  # submission and smtps, never port 25
         main = _read('postfix', 'main.cf')
-        self.assertRegex(main, r'(?m)^ifinmail_recipient_limit = \d+\r?$')
+        self.assertRegex(main, r'(?m)^scopemail_recipient_limit = \d+\r?$')
         script = _read('postfix', 'sync-overrides.sh')
-        self.assertIn('ifinmail_recipient_limit', script)
+        self.assertIn('scopemail_recipient_limit', script)
 
     def test_rspamd_counters_use_the_keys_the_console_reads(self) -> None:
         from backend.apps.mail.services import containment
@@ -202,7 +202,7 @@ class ContainerContractTests(SimpleTestCase):
         # One server, one scheduler: beat runs inside the worker, not in its own container.
         self.assertIn('celery", "-A", "backend.config.celery", "worker", "--beat"', compose)
         self.assertNotIn('  beat:', compose)
-        self.assertIn('runtime_data:/var/lib/ifinmail/runtime:ro', compose)  # postfix reads
+        self.assertIn('runtime_data:/var/lib/scopemail/runtime:ro', compose)  # postfix reads
         self.assertIn('runtime_data:/runtime ', compose)  # certbot reads and reports back (rw)
         self.assertNotIn('runtime_data:/runtime:ro', compose)
         self.assertNotIn('profiles:', compose.split('  certbot:')[1].split('  # ---')[0])
@@ -213,8 +213,8 @@ class ContainerContractTests(SimpleTestCase):
 
         services = yaml.safe_load(_read('docker-compose.yml'))['services']
         api, worker = services['api'], services['worker']
-        self.assertIn('mail_status:/var/lib/ifinmail/status:ro', worker['volumes'])
-        for key in ('IFINMAIL_INSTALL_DIR', 'DNS_SERVER_ENABLED', 'DAV_ENABLED', 'MAIL_HOSTNAME'):
+        self.assertIn('mail_status:/var/lib/scopemail/status:ro', worker['volumes'])
+        for key in ('SCOPEMAIL_INSTALL_DIR', 'DNS_SERVER_ENABLED', 'DAV_ENABLED', 'MAIL_HOSTNAME'):
             self.assertIn(key, api['environment'], key)
             self.assertIn(key, worker['environment'], key)
 
@@ -256,14 +256,14 @@ class ContainerContractTests(SimpleTestCase):
         self.assertRegex(entry, r'if \[ "\$#" -gt 0 \]; then\s+exec certbot "\$@"')
 
     def test_nginx_never_lets_clients_choose_the_host_django_sees(self) -> None:
-        conf = _read('nginx', 'conf.d', 'ifinmail.conf')
+        conf = _read('nginx', 'conf.d', 'scopemail.conf')
         self.assertEqual(conf.count('proxy_set_header Host __SSL_CERT_HOSTNAME__;'), 2)
         self.assertEqual(conf.count('proxy_set_header X-Original-Host $host;'), 2)
         self.assertNotIn("script-src 'self' 'unsafe-inline'", conf)
 
     def test_api_image_can_write_the_shared_directories(self) -> None:
         dockerfile = _read('Dockerfile')
-        self.assertIn('/var/lib/ifinmail/runtime', dockerfile)
+        self.assertIn('/var/lib/scopemail/runtime', dockerfile)
         self.assertIn('/etc/dkim', dockerfile)
 
     def test_entrypoint_provisions_existing_domains_on_every_start(self) -> None:
@@ -340,7 +340,7 @@ class AuthoritativeServerContractTests(SimpleTestCase):
         conf = _read('dns', 'knot.conf')
         for line in (
             'dnssec-signing: on',
-            'dnssec-policy: ifinmail',
+            'dnssec-policy: scopemail',
             'zonefile-load: difference-no-serial',
             'global-module: mod-rrl/default',
             'nsec3: on',
@@ -372,7 +372,7 @@ class AuthoritativeServerContractTests(SimpleTestCase):
     def test_the_firewall_agent_validates_before_applying_and_cleans_up(self) -> None:
         script = _read('firewall', 'entrypoint.sh')
         self.assertIn('nft -c -f', script)
-        self.assertIn('delete table inet ifinmail', script)
+        self.assertIn('delete table inet scopemail', script)
         self.assertNotIn('flush ruleset', script)  # only our own table is ever touched
 
     def test_provisioning_detects_the_address_and_explains_delegation(self) -> None:
@@ -411,7 +411,7 @@ class AuthoritativeServerContractTests(SimpleTestCase):
         self.assertIn('media_data:/app/media', compose['services']['api']['volumes'])
         self.assertIn('media_data:/app/media:ro', compose['services']['nginx']['volumes'])
         self.assertIn('media_data', compose['volumes'])
-        nginx = _read('nginx', 'conf.d', 'ifinmail.conf')
+        nginx = _read('nginx', 'conf.d', 'scopemail.conf')
         self.assertIn('location /media/', nginx)
         # Served from the disk when the file is there, otherwise handed to the console (media in
         # object storage): see core.storage.views.media.
@@ -493,13 +493,13 @@ class DavContractTests(SimpleTestCase):
         import yaml
 
         dav = yaml.safe_load(_read('docker-compose.yml'))['services']['dav']
-        self.assertIn('runtime_data:/var/lib/ifinmail/runtime:ro', dav['volumes'])  # read-only
+        self.assertIn('runtime_data:/var/lib/scopemail/runtime:ro', dav['volumes'])  # read-only
         self.assertIn('directory-sync.heartbeat', ' '.join(dav['healthcheck']['test']))
         entry = _read('dav', 'entrypoint.sh')
         self.assertIn('directory-sync.py &', entry)
         self.assertIn('exec python -m radicale', entry)
         self.assertIn('directory-sync.py', _read('dav', 'Dockerfile'))
-        self.assertIn('/var/lib/ifinmail/runtime/directory', _read('dav', 'directory-sync.py'))
+        self.assertIn('/var/lib/scopemail/runtime/directory', _read('dav', 'directory-sync.py'))
 
     def test_the_socket_radicale_uses_is_the_one_dovecot_creates(self) -> None:
         master = _read('dovecot', 'conf.d', '10-master.conf')
@@ -507,7 +507,7 @@ class DavContractTests(SimpleTestCase):
         self.assertIn('/var/run/dovecot', _read('dovecot', 'dovecot.conf'))
 
     def test_nginx_serves_dav_and_the_rfc_6764_well_known_paths(self) -> None:
-        conf = _read('nginx', 'conf.d', 'ifinmail.conf')
+        conf = _read('nginx', 'conf.d', 'scopemail.conf')
         for line in (
             'location = /.well-known/caldav',
             'location = /.well-known/carddav',
@@ -651,7 +651,7 @@ class HealthcheckContractTests(SimpleTestCase):
 
     def test_the_firewall_check_reads_the_agents_heartbeat_and_the_kernel_table(self) -> None:
         script = _read('firewall', 'healthcheck.sh')
-        for needle in ('firewall-status.json', 'nft list table inet ifinmail', 'rejected'):
+        for needle in ('firewall-status.json', 'nft list table inet scopemail', 'rejected'):
             self.assertIn(needle, script)
         self.assertIn('healthcheck.sh', _read('firewall', 'Dockerfile'))
         shell = shutil.which('sh')
@@ -670,10 +670,10 @@ class MailLogContractTests(SimpleTestCase):
     def test_the_console_reads_the_same_volume_the_mail_services_write(self) -> None:
         compose = _read('docker-compose.yml')
         self.assertRegex(compose, r'(?m)^  mail_logs:')
-        self.assertEqual(compose.count('mail_logs:/var/log/ifinmail\n'), 0)  # never bare
-        writers = compose.count('- mail_logs:/var/log/ifinmail ')
+        self.assertEqual(compose.count('mail_logs:/var/log/scopemail\n'), 0)  # never bare
+        writers = compose.count('- mail_logs:/var/log/scopemail ')
         self.assertGreaterEqual(writers, 2)  # postfix and dovecot
-        self.assertIn('mail_logs:/var/log/ifinmail-mail:ro', compose)  # worker, read-only
+        self.assertIn('mail_logs:/var/log/scopemail-mail:ro', compose)  # worker, read-only
 
     def test_each_service_logs_to_the_file_and_still_to_the_container_output(self) -> None:
         postfix = _read('postfix', 'entrypoint.sh')
@@ -681,10 +681,10 @@ class MailLogContractTests(SimpleTestCase):
         self.assertIn('tail -n 0 -F "$MAIL_LOG"', postfix)
         self.assertIn('maillog_file=/dev/stdout', postfix)  # the fallback without the volume
         dovecot = _read('dovecot', 'entrypoint.sh')
-        self.assertIn('/etc/dovecot/ifinmail-log.conf', dovecot)
+        self.assertIn('/etc/dovecot/scopemail-log.conf', dovecot)
         self.assertIn('tail -n 0 -F "$MAIL_LOG"', dovecot)
         conf = _read('dovecot', 'dovecot.conf')
-        self.assertIn('!include_try /etc/dovecot/ifinmail-log.conf', conf)
+        self.assertIn('!include_try /etc/dovecot/scopemail-log.conf', conf)
 
     def test_the_logs_are_rotated_and_stay_readable_by_the_console(self) -> None:
         reopeners = (('postfix', 'pkill -x postlogd'), ('dovecot', 'doveadm log reopen'))
@@ -692,7 +692,7 @@ class MailLogContractTests(SimpleTestCase):
             script = _read(service, 'log-rotate.sh')
             self.assertIn(reopen, script)
             self.assertIn('chmod 0644', script)  # a fresh file would otherwise be root-only
-            self.assertIn('ifinmail-log-rotate', _read(service, 'Dockerfile'))
+            self.assertIn('scopemail-log-rotate', _read(service, 'Dockerfile'))
 
     def test_scanner_hosts_do_not_flood_the_log_with_tracebacks(self) -> None:
         production = (ROOT / 'backend' / 'config' / 'settings' / 'production.py').read_text()
@@ -704,11 +704,11 @@ class MailLogContractTests(SimpleTestCase):
 
     def test_the_firewall_agent_reports_the_penalty_box(self) -> None:
         agent = _read('firewall', 'entrypoint.sh')
-        self.assertIn('nft list set inet ifinmail "$set"', agent)
+        self.assertIn('nft list set inet scopemail "$set"', agent)
         self.assertIn('"penalised":%s', agent)
 
     def test_nginx_closes_slow_requests(self) -> None:
-        conf = _read('nginx', 'conf.d', 'ifinmail.conf')
+        conf = _read('nginx', 'conf.d', 'scopemail.conf')
         for directive in (
             'client_header_timeout 10s;',
             'client_body_timeout 20s;',
@@ -721,10 +721,10 @@ class MailLogContractTests(SimpleTestCase):
     def test_the_firewall_reads_the_access_log_read_only_to_ban_scanners(self) -> None:
         compose = _read('docker-compose.yml')
         firewall = compose[compose.index('\n  firewall:') : compose.index('\n  certbot:')]
-        self.assertIn('nginx_logs:/var/log/ifinmail:ro', firewall)
+        self.assertIn('nginx_logs:/var/log/scopemail:ro', firewall)
         agent = _read('firewall', 'entrypoint.sh')
         self.assertIn('SCAN_BAN_THRESHOLD:-30', agent)
-        self.assertIn('nft get element inet ifinmail "exempt$family"', agent)  # never the exempt
+        self.assertIn('nft get element inet scopemail "exempt$family"', agent)  # never the exempt
         self.assertIn('uri !~ /^\\/static\\//', agent)  # static files do not count
         self.assertIn('"scan_bans":%s', agent)
         from backend.apps.core.platform.services.entrypoints import SCAN_BAN_THRESHOLD
@@ -732,8 +732,8 @@ class MailLogContractTests(SimpleTestCase):
         self.assertEqual(SCAN_BAN_THRESHOLD, 30)  # the page quotes the agent's default
 
     def test_nginx_closes_unknown_hosts_without_waking_the_console(self) -> None:
-        conf = _read('nginx', 'conf.d', 'ifinmail.conf')
-        self.assertIn('if ($ifm_refuse) { return 444; }', conf)
+        conf = _read('nginx', 'conf.d', 'scopemail.conf')
+        self.assertIn('if ($spm_refuse) { return 444; }', conf)
         # the setup names keep working: their real paths are exempt from the Host check
         for path in ('mta-sts.txt', 'autoconfig/mail/config-v1', 'autodiscover/autodiscover'):
             self.assertIn(path, conf)
@@ -748,15 +748,15 @@ class LogFoundationContractTests(SimpleTestCase):
     """Logs that survive an update, and healthchecks that do not write lines every 30 seconds."""
 
     def test_rspamd_logs_to_the_shared_volume_and_is_rotated(self) -> None:
-        self.assertIn('/var/log/ifinmail/rspamd.log', _read('rspamd', 'local.d', 'logging.inc'))
+        self.assertIn('/var/log/scopemail/rspamd.log', _read('rspamd', 'local.d', 'logging.inc'))
         entry = _read('rspamd', 'entrypoint.sh')
         self.assertIn('tail -n 0 -F "$MAIL_LOG"', entry)
-        self.assertIn('ifinmail-log-rotate', entry)
+        self.assertIn('scopemail-log-rotate', entry)
         self.assertIn('kill -USR1 1', _read('rspamd', 'log-rotate.sh'))
         self.assertIn('chmod 0644', _read('rspamd', 'log-rotate.sh'))
         compose = _read('docker-compose.yml')
         block = compose[compose.index('\n  rspamd:') : compose.index('\n  resolver:')]
-        self.assertIn('mail_logs:/var/log/ifinmail', block)
+        self.assertIn('mail_logs:/var/log/scopemail', block)
 
     def test_the_spam_filter_resolves_through_the_stacks_own_resolver(self) -> None:
         options = _read('rspamd', 'local.d', 'options.inc')
@@ -786,7 +786,7 @@ class ExposureHardeningContractTests(SimpleTestCase):
     """Findings of the first real exposure scan, kept fixed."""
 
     def test_nginx_does_not_name_its_version_and_says_each_header_once(self) -> None:
-        conf = _read('nginx', 'conf.d', 'ifinmail.conf')
+        conf = _read('nginx', 'conf.d', 'scopemail.conf')
         self.assertIn('server_tokens off;', conf)
         for header in ('Strict-Transport-Security', 'X-Content-Type-Options', 'X-Frame-Options'):
             self.assertIn(f'proxy_hide_header {header};', conf)

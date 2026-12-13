@@ -41,7 +41,7 @@ KINDS: dict[str, tuple[str, str, float]] = {
     'uribl': ('Link blocklist', 'A site linked from the message is listed.', 3.0),
     'dnswl': ('Allow list', 'The server that delivered the message is trusted.', -2.0),
 }
-# The base thresholds are Rspamd's ifinmail defaults
+# The base thresholds are Rspamd's scopemail defaults
 # (provisioning/docker/rspamd/local.d/actions.conf) and are what sensitivity 5 means. Each
 # step stricter lowers them by a tenth of the base.
 BASE = {'greylist': 4.0, 'junk': 6.0, 'rewrite': 8.0, 'reject': 15.0}
@@ -73,7 +73,7 @@ def clamp_level(value: Any) -> int:
 
 def thresholds(level: int) -> dict[str, float]:
     """Score at which each action starts, for a sensitivity: 1 is the most permissive, 10 the
-    strictest, 5 the ifinmail default. Steps of 0.5 keep the numbers readable."""
+    strictest, 5 the scopemail default. Steps of 0.5 keep the numbers readable."""
     factor = 1 + (DEFAULT_LEVEL - level) * STEP
     return {name: max(0.5, round(base * factor * 2) / 2) for name, base in BASE.items()}
 

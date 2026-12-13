@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-echo "=== ifinmail entrypoint ==="
+echo "=== scopemail entrypoint ==="
 
 run_as_app() {
     if [ "$(id -u)" = "0" ]; then
@@ -89,7 +89,7 @@ run_as_app python manage.py compilemessages || echo "WARNING: compilemessages fa
 chmod -R 644 /app/staticfiles
 find /app/staticfiles -type d -exec chmod 755 {} \;
 
-echo "=== Starting ifinmail ==="
+echo "=== Starting scopemail ==="
 if [ "$(id -u)" = "0" ]; then
     exec su app -s /bin/sh -c 'exec "$@"' -- sh "$@"
 else

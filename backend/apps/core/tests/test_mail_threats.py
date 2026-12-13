@@ -65,8 +65,8 @@ def relay(ip: str, minutes: int = 3) -> str:
 def unknown(ip: str, n: int, minutes: int = 3) -> str:
     return (
         f'{stamp(minutes)} mail postfix/smtpd[40]: NOQUEUE: reject: RCPT from unknown[{ip}]: '
-        f'550 5.1.1 <user{n}@ifinmail.test>: Recipient address rejected: User unknown in '
-        'virtual mailbox table; from=<a@b.test> to=<user@ifinmail.test> proto=ESMTP helo=<x>'
+        f'550 5.1.1 <user{n}@scopemail.test>: Recipient address rejected: User unknown in '
+        'virtual mailbox table; from=<a@b.test> to=<user@scopemail.test> proto=ESMTP helo=<x>'
     )
 
 
@@ -82,10 +82,10 @@ class ParseTests(SimpleTestCase):
         )
 
     def test_a_failed_dovecot_login_counts_its_attempts_and_names_the_account(self) -> None:
-        event = self.parse(dovecot_fail('203.0.113.9', 'bob@ifinmail.test', attempts=4))
+        event = self.parse(dovecot_fail('203.0.113.9', 'bob@scopemail.test', attempts=4))
         assert event is not None
         self.assertEqual(
-            (event.kind, event.weight, event.who), ('auth_failed', 4, 'bob@ifinmail.test')
+            (event.kind, event.weight, event.who), ('auth_failed', 4, 'bob@scopemail.test')
         )
 
     def test_a_line_exactly_as_real_dovecot_wrote_it(self) -> None:
@@ -101,9 +101,9 @@ class ParseTests(SimpleTestCase):
         )
 
     def test_a_successful_login(self) -> None:
-        event = self.parse(dovecot_ok('203.0.113.9', 'bob@ifinmail.test'))
+        event = self.parse(dovecot_ok('203.0.113.9', 'bob@scopemail.test'))
         assert event is not None
-        self.assertEqual((event.kind, event.who), ('login_success', 'bob@ifinmail.test'))
+        self.assertEqual((event.kind, event.who), ('login_success', 'bob@scopemail.test'))
 
     def test_relay_attempts_and_unknown_recipients(self) -> None:
         event = self.parse(relay('198.51.100.4'))
@@ -228,12 +228,12 @@ class RuleTests(SimpleTestCase):
 class EndToEndTests(base.AssistantBase):
     def setUp(self) -> None:
         super().setUp()
-        self.dir = Path(tempfile.mkdtemp(prefix='ifm-mail-'))
+        self.dir = Path(tempfile.mkdtemp(prefix='spm-mail-'))
         env = patch.dict(
             os.environ,
             {
-                'IFINMAIL_MAIL_LOG_DIR': str(self.dir),
-                'IFINMAIL_ACCESS_LOG': str(self.dir / 'none.json'),
+                'SCOPEMAIL_MAIL_LOG_DIR': str(self.dir),
+                'SCOPEMAIL_ACCESS_LOG': str(self.dir / 'none.json'),
                 'ADMIN_EMAIL': '',
             },
         )
@@ -247,7 +247,7 @@ class EndToEndTests(base.AssistantBase):
         self.addCleanup(server.stop)
 
     def spray(self, ip: str = '203.0.113.9') -> None:
-        lines = [dovecot_fail(ip, f'user{i}@ifinmail.test', attempts=3) for i in range(6)]
+        lines = [dovecot_fail(ip, f'user{i}@scopemail.test', attempts=3) for i in range(6)]
         lines += [sasl(ip) for _ in range(5)]
         (self.dir / 'dovecot.log').write_text('\n'.join(lines) + '\n')
 
@@ -270,8 +270,8 @@ class EndToEndTests(base.AssistantBase):
         self.spray()
         result = digest.run(NOW, summarise=False)
         facts = str(summarize.facts(result.summary, result.findings))
-        self.assertNotIn('user0@ifinmail.test', facts)
-        self.assertIn('u***@ifinmail.test', facts)
+        self.assertNotIn('user0@scopemail.test', facts)
+        self.assertIn('u***@scopemail.test', facts)
         self.assertIn("'mail_failures': 23", facts)
 
     def test_with_automatic_blocking_on_the_network_is_blocked_then_released(self) -> None:

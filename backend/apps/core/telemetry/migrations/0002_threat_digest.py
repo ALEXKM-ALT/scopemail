@@ -7,7 +7,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ('ifinmail_telemetry', '0001_initial'),
+        ('scopemail_telemetry', '0001_initial'),
     ]
 
     operations = [
@@ -34,7 +34,7 @@ class Migration(migrations.Migration):
                 ('tokens', models.PositiveIntegerField(default=0)),
                 ('summarised_at', models.DateTimeField(blank=True, null=True)),
             ],
-            options={'db_table': 'ifinmail_threat_digest', 'ordering': ['-hour']},
+            options={'db_table': 'scopemail_threat_digest', 'ordering': ['-hour']},
         ),
         migrations.CreateModel(
             name='ThreatFinding',
@@ -63,7 +63,7 @@ class Migration(migrations.Migration):
                 ('notified_at', models.DateTimeField(blank=True, null=True)),
             ],
             options={
-                'db_table': 'ifinmail_threat_finding',
+                'db_table': 'scopemail_threat_finding',
                 'ordering': ['-severity', '-last_seen'],
             },
         ),

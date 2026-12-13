@@ -28,7 +28,7 @@ class Migration(migrations.Migration):
                     'provider',
                     models.CharField(
                         choices=[
-                            ('ifinmail', 'ScopeMail'),
+                            ('scopemail', 'ScopeMail'),
                             ('gmail', 'Gmail'),
                             ('outlook', 'Outlook'),
                             ('icloud', 'iCloud'),

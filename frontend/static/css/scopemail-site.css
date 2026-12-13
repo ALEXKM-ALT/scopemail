@@ -1,0 +1,1317 @@
+/* ══════════════════════════════════════════════════════════════
+   scopemail public site: landing, features, pricing, security,
+   docs, changelog, about, contact, terms, privacy.
+
+   Loaded after the console stylesheets, only by templates/site/.
+   Flat and typographic: borders, no shadows, no gradients, blue
+   only where something is interactive. Colours, radii and spacing
+   come from the tokens in scopemail-variables.css, so the dark and
+   contrast themes work without a line of their own.
+   ══════════════════════════════════════════════════════════════ */
+
+/* Fonts are served from this server: reading the site tells no third party who visited. */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('../fonts/inter-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400 600;
+    font-display: swap;
+    src: url('../fonts/jetbrains-mono-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.scopemail-site {
+    --site-measure: 68ch;
+    --site-wrap: 1120px;
+    --site-pad: var(--scopemail-space-6);
+    --site-section: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
+    --site-h1: clamp(1.875rem, 1.3rem + 2.2vw, 2.75rem);
+    --site-h2: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--scopemail-surface-container-lowest);
+    color: var(--scopemail-color-text-primary);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+}
+
+.scopemail-site-main {
+    flex: 1;
+}
+
+.scopemail-site-wrap {
+    width: 100%;
+    max-width: calc(var(--site-wrap) + 2 * var(--site-pad));
+    margin: 0 auto;
+    padding-left: var(--site-pad);
+    padding-right: var(--site-pad);
+}
+
+.scopemail-site-skip {
+    position: absolute;
+    left: var(--scopemail-space-4);
+    top: -100px;
+    z-index: 100;
+    padding: var(--scopemail-space-2) var(--scopemail-space-3);
+    border-radius: var(--scopemail-radius);
+    background: var(--scopemail-color-primary);
+    color: var(--scopemail-on-primary);
+    font-weight: var(--scopemail-font-weight-medium);
+}
+
+.scopemail-site-skip:focus {
+    top: var(--scopemail-space-2);
+}
+
+/* ── Header ─────────────────────────────────────────────────── */
+
+.scopemail-site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: 60px;
+    background: var(--scopemail-surface-container-lowest);
+    border-bottom: 1px solid var(--scopemail-color-border-light);
+}
+
+.scopemail-site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--scopemail-space-6);
+    height: 100%;
+}
+
+.scopemail-site a.scopemail-site-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--scopemail-space-2);
+    min-height: 44px;
+    color: var(--scopemail-color-brand);
+    font-size: 1.125rem;
+    font-weight: var(--scopemail-font-weight-bold);
+    letter-spacing: -0.02em;
+}
+
+.scopemail-site-brand__logo {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}
+
+.scopemail-site-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--scopemail-space-1);
+    flex: 1;
+}
+
+.scopemail-site-nav a {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    min-height: 36px;
+    padding: 0 var(--scopemail-space-3);
+    border-radius: var(--scopemail-radius);
+    color: var(--scopemail-color-text-secondary);
+    font-size: var(--scopemail-font-size-base);
+    font-weight: var(--scopemail-font-weight-medium);
+    text-decoration: none;
+}
+
+.scopemail-site-nav a:hover {
+    background: var(--scopemail-color-surface-2);
+    color: var(--scopemail-color-text-primary);
+    text-decoration: none;
+}
+
+.scopemail-site-nav a[aria-current='page'] {
+    color: var(--scopemail-color-primary);
+    background: var(--scopemail-color-primary-tint);
+}
+
+.scopemail-site-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--scopemail-space-2);
+}
+
+.scopemail-site-menu {
+    display: none;
+    margin-left: auto;
+}
+
+/* ── Signed-in person in the public header ──────────────────── */
+
+.scopemail-site-account {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--scopemail-space-2);
+    min-width: 0;
+    margin-right: var(--scopemail-space-1);
+}
+
+.scopemail-site-account__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.scopemail-site-account__text strong,
+.scopemail-site-account__text small {
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.scopemail-site-account__text strong {
+    font-size: var(--scopemail-font-size-body-small);
+    font-weight: var(--scopemail-font-weight-semibold);
+    color: var(--scopemail-color-text-primary);
+}
+
+.scopemail-site-account__text small {
+    font-size: var(--scopemail-font-size-caption);
+    color: var(--scopemail-color-text-muted);
+}
+
+/* In the desktop header the person is an avatar and a name; the address is shown in the menu. */
+.scopemail-site-actions .scopemail-site-account__text small {
+    display: none;
+}
+
+.scopemail-site-actions .scopemail-site-account__text strong {
+    max-width: 10rem;
+}
+
+/* Name, "Open console" and "Sign out" take about 300px more than "Sign in" + "Get started": the
+   links get a little less padding, and below 1200px the Menu button takes over (the page column
+   is 1120px, so a wider window does not give a signed-in header more room). */
+.scopemail-site-header--session .scopemail-site-nav a {
+    padding-left: var(--scopemail-space-2);
+    padding-right: var(--scopemail-space-2);
+}
+
+@media (max-width: 1199px) {
+    .scopemail-site-header--session .scopemail-site-nav,
+    .scopemail-site-header--session .scopemail-site-actions {
+        display: none;
+    }
+
+    .scopemail-site-header--session .scopemail-site-menu {
+        display: block;
+    }
+}
+
+/* Inside the Menu panel the account is a row above its two buttons. */
+.scopemail-site-account--menu {
+    padding: var(--scopemail-space-3) 0;
+    margin: var(--scopemail-space-2) 0 0;
+    border-top: 1px solid var(--scopemail-color-border-light);
+}
+
+.scopemail-site-account--menu .scopemail-site-account__text small {
+    display: block;
+}
+
+/* ── Explanatory pages: heading and content share one centred column ──
+   Features, pricing, security, about, contact, docs, download, changelog, terms and privacy all
+   sit in the same column, so moving between them never shifts the page, and a title/label column
+   on the left with the text beside it reads the way the changelog does. */
+
+.scopemail-site {
+    --site-column: 56rem;
+}
+
+.scopemail-site-wrap--page {
+    max-width: calc(var(--site-column) + 2 * var(--site-pad));
+}
+
+/* Heading to first content: one tight step, not a banner and a section of padding. */
+.scopemail-site-pagehead + .scopemail-site-wrap--page > :first-child,
+.scopemail-site-pagehead + .scopemail-site-docs,
+.scopemail-site-pagehead + .scopemail-site-section {
+    padding-top: var(--scopemail-space-5);
+}
+
+.scopemail-site-menu summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--scopemail-space-2);
+    min-height: 44px;
+    padding: 0 var(--scopemail-space-2);
+    border-radius: var(--scopemail-radius);
+    color: var(--scopemail-color-text-primary);
+    font-weight: var(--scopemail-font-weight-medium);
+    cursor: pointer;
+    list-style: none;
+}
+
+.scopemail-site-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.scopemail-site-menu summary:focus-visible {
+    outline: var(--scopemail-focus-ring-width) solid var(--scopemail-focus-ring-color);
+    outline-offset: var(--scopemail-focus-ring-offset);
+}
+
+.scopemail-site-menu[open] .scopemail-site-menu__open,
+.scopemail-site-menu:not([open]) .scopemail-site-menu__close {
+    display: none;
+}
+
+.scopemail-site-menu__panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    padding: var(--scopemail-space-2) var(--scopemail-space-4) var(--scopemail-space-4);
+    background: var(--scopemail-surface-container-lowest);
+    border-bottom: 1px solid var(--scopemail-color-border);
+}
+
+.scopemail-site-menu__panel a:not(.scopemail-btn) {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border-bottom: 1px solid var(--scopemail-color-border-light);
+    color: var(--scopemail-color-text-primary);
+    font-weight: var(--scopemail-font-weight-medium);
+    text-decoration: none;
+}
+
+.scopemail-site-menu__panel a[aria-current='page'] {
+    color: var(--scopemail-color-primary);
+}
+
+.scopemail-site-menu__panel .scopemail-btn {
+    margin-top: var(--scopemail-space-3);
+    min-height: 44px;
+}
+
+/* ── Header as a floating pill (768px and up) ───────────────
+   Brand, links and one inverted call to action sit in a centred capsule. Still flat: a 1px border
+   and a solid fill, no blur and no shadow; only the Menu dropdown floats, so it has one. Phones
+   keep the edge-to-edge bar above (see "Phone" below). Tokens only, so every theme follows. */
+
+@media (min-width: 768px) {
+    .scopemail-site-header {
+        height: auto;
+        padding-top: var(--scopemail-space-3);
+        border-bottom: 0;
+        background: transparent;
+        pointer-events: none;
+    }
+
+    .scopemail-site-header__inner {
+        position: relative;
+        width: fit-content;
+        max-width: calc(100% - 2 * var(--site-pad));
+        height: auto;
+        padding: var(--scopemail-space-2) var(--scopemail-space-2) var(--scopemail-space-2) var(--scopemail-space-4);
+        gap: var(--scopemail-space-6);
+        border: 1px solid var(--scopemail-color-border);
+        border-radius: var(--scopemail-radius-full);
+        background: var(--scopemail-surface-container-lowest);
+        pointer-events: auto;
+    }
+
+    .scopemail-site-nav {
+        flex: 0 1 auto;
+    }
+
+    .scopemail-site-nav a,
+    .scopemail-site-menu summary {
+        border-radius: var(--scopemail-radius-full);
+    }
+
+    .scopemail-site-actions .scopemail-btn {
+        border-radius: var(--scopemail-radius-full);
+    }
+
+    /* The call to action: the page's text colour as the fill, its ground as the label. */
+    .scopemail-site-actions .scopemail-site-cta {
+        border-color: transparent;
+        background: var(--scopemail-color-text-primary);
+        color: var(--scopemail-surface-container-lowest);
+    }
+
+    .scopemail-site-actions .scopemail-site-cta:hover {
+        border-color: transparent;
+        background: var(--scopemail-color-text-secondary);
+        color: var(--scopemail-surface-container-lowest);
+    }
+
+    /* Menu: a dropdown under the pill rather than a full-width sheet under the header. */
+    .scopemail-site-menu {
+        margin-left: 0;
+    }
+
+    .scopemail-site-menu__panel {
+        top: calc(100% + var(--scopemail-space-2));
+        left: auto;
+        right: 0;
+        width: min(22rem, calc(100vw - 2 * var(--site-pad)));
+        border: 1px solid var(--scopemail-color-border);
+        border-radius: var(--scopemail-radius-lg);
+        box-shadow: var(--scopemail-shadow-2);
+    }
+}
+
+/* Tablet: the Menu button replaces the links, so the pill spans the column. */
+@media (min-width: 768px) and (max-width: 879px) {
+    .scopemail-site-header__inner {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+/* ── Sections ───────────────────────────────────────────────── */
+
+.scopemail-site-section {
+    padding: var(--site-section) 0;
+}
+
+.scopemail-site-section--alt {
+    background: var(--scopemail-color-surface-1);
+    border-top: 1px solid var(--scopemail-color-border-light);
+    border-bottom: 1px solid var(--scopemail-color-border-light);
+}
+
+.scopemail-site-head {
+    max-width: var(--site-measure);
+    margin-bottom: var(--scopemail-space-6);
+}
+
+.scopemail-site-head h2,
+.scopemail-site-split__title {
+    margin: 0;
+    color: var(--scopemail-color-brand);
+    font-size: var(--site-h2);
+    font-weight: var(--scopemail-font-weight-bold);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+}
+
+.scopemail-site-head p {
+    margin: var(--scopemail-space-2) 0 0;
+    color: var(--scopemail-color-text-secondary);
+}
+
+.scopemail-site-overline {
+    margin: 0 0 var(--scopemail-space-2);
+    color: var(--scopemail-color-text-muted);
+    font-size: var(--scopemail-font-size-overline);
+    font-weight: var(--scopemail-font-weight-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.scopemail-site-pagehead {
+    padding: var(--scopemail-space-8) 0 var(--scopemail-space-5);
+    border-bottom: 1px solid var(--scopemail-color-border-light);
+}
+
+.scopemail-site-pagehead h1,
+.scopemail-site-hero h1 {
+    margin: 0;
+    max-width: 20ch;
+    color: var(--scopemail-color-brand);
+    font-size: var(--site-h1);
+    font-weight: var(--scopemail-font-weight-bold);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+}
+
+.scopemail-site-pagehead h1 {
+    max-width: 24ch;
+}
+
+.scopemail-site-lede {
+    margin: var(--scopemail-space-4) 0 0;
+    max-width: 60ch;
+    color: var(--scopemail-color-text-secondary);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+}
+
+.scopemail-site-more-row {
+    padding: var(--scopemail-space-6) 0;
+}
+
+.scopemail-site-meta {
+    margin: var(--scopemail-space-3) 0 0;
+    color: var(--scopemail-color-text-muted);
+    font-size: var(--scopemail-font-size-body);
+}
+
+/* ── Hero (landing) ─────────────────────────────────────────── */
+
+.scopemail-site-hero {
+    padding: var(--site-section) 0;
+    border-bottom: 1px solid var(--scopemail-color-border-light);
+}
+
+.scopemail-site-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: var(--scopemail-space-12);
+    align-items: center;
+}
+
+.scopemail-site-hero h1 {
+    max-width: 16ch;
+}
+
+.scopemail-site-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--scopemail-space-3);
+    margin-top: var(--scopemail-space-6);
+}
+
+.scopemail-site .scopemail-btn--lg {
+    height: 44px;
+    font-size: var(--scopemail-font-size-base);
+}
+
+.scopemail-site-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--scopemail-space-2) var(--scopemail-space-5);
+    margin: var(--scopemail-space-5) 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--scopemail-color-text-muted);
+    font-size: var(--scopemail-font-size-body);
+}
+
+/* The product window: a drawn example of System health, labelled as one. */
+.scopemail-site-window {
+    border: 1px solid var(--scopemail-color-border);
+    border-radius: var(--scopemail-radius-dialog);
+    background: var(--scopemail-surface-container-lowest);
+    overflow: hidden;
+}
+
+.scopemail-site-window__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--scopemail-space-3);
+    min-height: 44px;
+    padding: 0 var(--scopemail-space-4);
+    border-bottom: 1px solid var(--scopemail-color-border-light);
+    background: var(--scopemail-color-surface-1);
+}
+
+.scopemail-site-window__title {
+    margin: 0;
+    color: var(--scopemail-color-text-primary);
+    font-size: var(--scopemail-font-size-body);
+    font-weight: var(--scopemail-font-weight-semibold);
+}
+
+.scopemail-site-window__verdict {
+    margin: 0;
+    padding: var(--scopemail-space-4);
+    border-bottom: 1px solid var(--scopemail-color-border-light);
+    font-weight: var(--scopemail-font-weight-semibold);
+}
+
+.scopemail-site-window__verdict span {
+    display: block;
+    margin-top: var(--scopemail-space-1);
+    color: var(--scopemail-color-text-secondary);
+    font-size: var(--scopemail-font-size-body);
+    font-weight: var(--scopemail-font-weight-normal);
+}
+
+.scopemail-site-checks {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.scopemail-site-checks li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--scopemail-space-1) var(--scopemail-space-3);
+    align-items: center;
+    padding: var(--scopemail-space-3) var(--scopemail-space-4);
+    border-bottom: 1px solid var(--scopemail-color-border-light);
+}
+
+.scopemail-site-checks li:last-child {
+    border-bottom: 0;
+}
+
+.scopemail-site-checks__name {
+    color: var(--scopemail-color-text-primary);
+    font-size: var(--scopemail-font-size-body);
+    font-weight: var(--scopemail-font-weight-medium);
+}
+
+.scopemail-site-checks__value {
+    grid-column: 1;
+    overflow-wrap: anywhere;
+    color: var(--scopemail-color-text-muted);
+    font-family: var(--scopemail-font-mono);
+    font-size: var(--scopemail-font-size-body-small);
+}
+
+.scopemail-site-checks .scopemail-site-pill {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+}
+
+.scopemail-site-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 var(--scopemail-space-2);
+    border-radius: var(--scopemail-radius-badge);
+    background: var(--scopemail-color-surface-2);
+    color: var(--scopemail-color-text-secondary);
+    font-size: var(--scopemail-font-size-body-small);
+    font-weight: var(--scopemail-font-weight-semibold);
+    white-space: nowrap;
+}
+
+.scopemail-site-pill--ok {
+    background: var(--scopemail-color-success-tint);
+    color: var(--scopemail-color-success-text);
+}
+
+.scopemail-site-pill--warn {
+    background: var(--scopemail-color-warning-tint);
+    color: var(--scopemail-color-warning-text);
+}
+
+.scopemail-site-pill--info {
+    background: var(--scopemail-color-primary-tint);
+    color: var(--scopemail-color-primary);
+}
+
+/* ── Grids of items ─────────────────────────────────────────── */
+
+.scopemail-site-grid {
+    display: grid;
+    gap: var(--scopemail-space-4);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.scopemail-site-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.scopemail-site-grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.scopemail-site-item {
+    padding: var(--scopemail-space-5);
+    border: 1px solid var(--scopemail-color-border);
+    border-radius: var(--scopemail-radius);
+    background: var(--scopemail-surface-container-lowest);
+}
+
+.scopemail-site-item h3 {
+    margin: 0;
+    color: var(--scopemail-color-text-primary);
+    font-size: 1rem;
+    font-weight: var(--scopemail-font-weight-semibold);
+    line-height: 1.3;
+}
+
+.scopemail-site-item p {
+    margin: var(--scopemail-space-2) 0 0;
+    color: var(--scopemail-color-text-secondary);
+    font-size: var(--scopemail-font-size-base);
+}
+
+.scopemail-site-item p:first-child {
+    margin-top: 0;
+}
+
+.scopemail-site-item .scopemail-site-more {
+    display: inline-block;
+    margin-top: var(--scopemail-space-3);
+}
+
+.scopemail-site a.scopemail-site-more {
+    color: var(--scopemail-color-primary);
+    font-weight: var(--scopemail-font-weight-medium);
+}
+
+.scopemail-site a.scopemail-site-more::after {
+    content: ' \2192';
+}
+
+/* Numbered steps */
+.scopemail-site-steps {
+    display: grid;
+    gap: var(--scopemail-space-4);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+}
+
+.scopemail-site-steps li {
+    padding-top: var(--scopemail-space-4);
+    border-top: 2px solid var(--scopemail-color-brand);
+    counter-increment: step;
+}
+
+.scopemail-site-steps li::before {
+    content: '0' counter(step);
+    display: block;
+    margin-bottom: var(--scopemail-space-2);
+    color: var(--scopemail-color-text-muted);
+    font-family: var(--scopemail-font-mono);
+    font-size: var(--scopemail-font-size-body);
+}
+
+.scopemail-site-steps h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: var(--scopemail-font-weight-semibold);
+}
+
+.scopemail-site-steps p {
+    margin: var(--scopemail-space-2) 0 0;
+    color: var(--scopemail-color-text-secondary);
+}
+
+/* Two columns: a heading on the left, content on the right */
+.scopemail-site-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--scopemail-space-8);
+    padding: var(--scopemail-space-8) 0;
+    border-bottom: 1px solid var(--scopemail-color-border-light);
+}
+
+/* Inside the page column the title is a label beside the text, as a version is in the changelog. */
+.scopemail-site-wrap--page .scopemail-site-split {
+    grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr);
+}
+
+.scopemail-site-split:last-child {
+    border-bottom: 0;
+}
+
+.scopemail-site-split__title {
+    font-size: 1.125rem;
+}
+
+.scopemail-site-split__lede {
+    margin: var(--scopemail-space-2) 0 0;
+    color: var(--scopemail-color-text-secondary);
+}
+
+/* Lists with check marks */
+.scopemail-site-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.scopemail-site-list li {
+    position: relative;
+    padding: var(--scopemail-space-2) 0 var(--scopemail-space-2) var(--scopemail-space-6);
+    border-bottom: 1px solid var(--scopemail-color-border-light);
+    color: var(--scopemail-color-text-secondary);
+}
+
+.scopemail-site-list li:last-child {
+    border-bottom: 0;
+}
+
+.scopemail-site-list li::before {
+    content: '';
+    position: absolute;
+    left: var(--scopemail-space-1);
+    top: 0.85em;
+    width: 10px;
+    height: 5px;
+    border-left: 2px solid var(--scopemail-color-brand);
+    border-bottom: 2px solid var(--scopemail-color-brand);
+    transform: rotate(-45deg);
+}
+
+.scopemail-site-list--plain li::before {
+    width: 6px;
+    height: 6px;
+    top: 1.1em;
+    border: 0;
+    border-radius: var(--scopemail-radius-full);
+    background: var(--scopemail-color-text-muted);
+    transform: none;
+}
+
+.scopemail-site-list strong {
+    color: var(--scopemail-color-text-primary);
+    font-weight: var(--scopemail-font-weight-semibold);
+}
+
+/* ── Code ───────────────────────────────────────────────────── */
+
+.scopemail-site code {
+    padding: 1px 5px;
+    border: 1px solid var(--scopemail-color-border-light);
+    border-radius: var(--scopemail-radius-xs);
+    background: var(--scopemail-color-surface-2);
+    font-family: var(--scopemail-font-mono);
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+}
+
+.scopemail-site pre {
+    margin: var(--scopemail-space-3) 0;
+    padding: var(--scopemail-space-3) var(--scopemail-space-4);
+    border: 1px solid var(--scopemail-color-border);
+    border-radius: var(--scopemail-radius);
+    background: var(--scopemail-color-surface-1);
+    overflow-x: auto;
+    font-size: var(--scopemail-font-size-body);
+    line-height: 1.6;
+}
+
+.scopemail-site pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: inherit;
+    overflow-wrap: normal;
+}
+
+/* ── Prose (docs, legal, about) ─────────────────────────────── */
+
+.scopemail-site-prose {
+    max-width: var(--site-measure);
+    color: var(--scopemail-color-text-secondary);
+}
+
+.scopemail-site-prose > * + * {
+    margin-top: var(--scopemail-space-3);
+}
+
+.scopemail-site-prose h2 {
+    margin-top: var(--scopemail-space-10);
+    padding-top: var(--scopemail-space-6);
+    border-top: 1px solid var(--scopemail-color-border-light);
+    color: var(--scopemail-color-brand);
+    font-size: 1.25rem;
+    font-weight: var(--scopemail-font-weight-bold);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    scroll-margin-top: 76px;
+}
+
+.scopemail-site-prose > h2:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.scopemail-site-prose h3 {
+    margin-top: var(--scopemail-space-6);
+    color: var(--scopemail-color-text-primary);
+    font-size: 1rem;
+    font-weight: var(--scopemail-font-weight-semibold);
+    scroll-margin-top: 76px;
+}
+
+.scopemail-site-prose h2 + *,
+.scopemail-site-prose h3 + * {
+    margin-top: var(--scopemail-space-2);
+}
+
+.scopemail-site-prose ul,
+.scopemail-site-prose ol {
+    padding-left: var(--scopemail-space-6);
+}
+
+.scopemail-site-prose li + li {
+    margin-top: var(--scopemail-space-1);
+}
+
+.scopemail-site-prose strong {
+    color: var(--scopemail-color-text-primary);
+    font-weight: var(--scopemail-font-weight-semibold);
+}
+
+.scopemail-site-prose a {
+    color: var(--scopemail-color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.scopemail-site-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--scopemail-font-size-body);
+}
+
+.scopemail-site-prose th,
+.scopemail-site-prose td {
+    padding: var(--scopemail-space-2) var(--scopemail-space-3);
+    border-bottom: 1px solid var(--scopemail-color-border-light);
+    text-align: left;
+    vertical-align: top;
+}
+
+.scopemail-site-prose th {
+    color: var(--scopemail-color-text-primary);
+    font-weight: var(--scopemail-font-weight-semibold);
+}
+
+.scopemail-site-scroll {
+    overflow-x: auto;
+}
+
+.scopemail-site-note {
+    padding: var(--scopemail-space-3) var(--scopemail-space-4);
+    border: 1px solid var(--scopemail-color-border);
+    border-radius: var(--scopemail-radius);
+    background: var(--scopemail-color-surface-1);
+    color: var(--scopemail-color-text-secondary);
+}
+
+.scopemail-site-note strong {
+    color: var(--scopemail-color-text-primary);
+}
+
+/* Legal pages: one reading column */
+.scopemail-site-legal {
+    padding-top: var(--scopemail-space-5);
+    padding-bottom: calc(2 * var(--site-section));
+}
+
+/* The first heading of a text page starts the page: no rule above it, no extra space. */
+.scopemail-site-prose > h2:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+/* ── Docs: contents beside the text ─────────────────────────── */
+
+.scopemail-site-docs {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--scopemail-space-8);
+    /* Vertical only: this element is also .scopemail-site-wrap, whose side padding is the page
+       gutter. A "padding: x 0" shorthand here removed it and put the text on the screen edge. */
+    padding-top: var(--site-section);
+    padding-bottom: var(--site-section);
+}
+
+.scopemail-site-toc {
+    position: sticky;
+    top: 84px;
+    align-self: start;
+}
+
+.scopemail-site-toc p {
+    margin: 0 0 var(--scopemail-space-2);
+}
+
+.scopemail-site-toc ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.scopemail-site-toc a {
+    display: block;
+    padding: var(--scopemail-space-1_5) 0;
+    color: var(--scopemail-color-text-secondary);
+    font-size: var(--scopemail-font-size-body);
+    text-decoration: none;
+}
+
+.scopemail-site-toc a:hover {
+    color: var(--scopemail-color-primary);
+    text-decoration: none;
+}
+
+/* ── Changelog ──────────────────────────────────────────────── */
+
+.scopemail-site-release {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: var(--scopemail-space-8);
+    padding: var(--scopemail-space-8) 0;
+    border-bottom: 1px solid var(--scopemail-color-border-light);
+}
+
+.scopemail-site-release__version {
+    margin: 0;
+    font-family: var(--scopemail-font-mono);
+    font-size: 1rem;
+    font-weight: var(--scopemail-font-weight-semibold);
+    color: var(--scopemail-color-brand);
+    scroll-margin-top: 76px;
+}
+
+.scopemail-site-release__version .scopemail-site-pill {
+    display: flex;
+    width: max-content;
+    margin-top: var(--scopemail-space-2);
+    font-family: var(--scopemail-font-ui);
+}
+
+.scopemail-site-release .scopemail-md {
+    max-width: var(--site-measure);
+    color: var(--scopemail-color-text-secondary);
+}
+
+.scopemail-site-release .scopemail-md strong {
+    color: var(--scopemail-color-text-primary);
+}
+
+/* ── Download page ──────────────────────────────────────────── */
+
+.scopemail-site-download {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--scopemail-space-8);
+    align-items: start;
+    padding: var(--site-section) 0;
+    border-bottom: 1px solid var(--scopemail-color-border-light);
+}
+
+.scopemail-site-download__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--scopemail-space-3);
+    margin: 0;
+    font-size: var(--site-h2);
+    font-weight: var(--scopemail-font-weight-bold);
+}
+
+.scopemail-site-download__facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--scopemail-space-2) var(--scopemail-space-5);
+    margin: var(--scopemail-space-6) 0 0;
+    font-size: var(--scopemail-font-size-body);
+}
+
+.scopemail-site-download__facts dt {
+    color: var(--scopemail-color-text-muted);
+}
+
+.scopemail-site-download__facts dd {
+    margin: 0;
+    color: var(--scopemail-color-text-secondary);
+    font-family: var(--scopemail-font-mono);
+    overflow-wrap: anywhere;
+}
+
+/* A scannable code is dark on light whatever the theme, so it keeps a white ground. */
+.scopemail-site-download__qr {
+    margin: 0;
+    padding: var(--scopemail-space-3);
+    border: 1px solid var(--scopemail-color-border);
+    border-radius: var(--scopemail-radius);
+    background: var(--scopemail-color-white);
+    color: var(--scopemail-color-text-muted);
+    text-align: center;
+    font-size: var(--scopemail-font-size-body);
+}
+
+.scopemail-site-download__qr img {
+    display: block;
+    margin: 0 auto var(--scopemail-space-2);
+}
+
+.scopemail-site-download__steps {
+    padding-left: var(--scopemail-space-6);
+}
+
+/* ── Closing band ───────────────────────────────────────────── */
+
+.scopemail-site-band {
+    padding: var(--site-section) 0;
+    background: var(--scopemail-band-bg);
+    color: var(--scopemail-on-band);
+}
+
+.scopemail-site-band__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--scopemail-space-6);
+}
+
+.scopemail-site-band h2 {
+    margin: 0;
+    font-size: var(--site-h2);
+    font-weight: var(--scopemail-font-weight-bold);
+    letter-spacing: -0.015em;
+}
+
+.scopemail-site-band p {
+    margin: var(--scopemail-space-1) 0 0;
+    color: var(--scopemail-on-dark-muted);
+}
+
+.scopemail-site-band .scopemail-btn {
+    border-color: transparent;
+    background: var(--scopemail-on-band);
+    color: var(--scopemail-band-bg);
+}
+
+.scopemail-site-band .scopemail-btn:hover {
+    background: var(--scopemail-on-dark-muted);
+}
+
+/* ── Footer ─────────────────────────────────────────────────── */
+
+.scopemail-site-footer {
+    border-top: 1px solid var(--scopemail-color-border-light);
+    background: var(--scopemail-color-surface-1);
+}
+
+.scopemail-site-footer__grid {
+    display: grid;
+    /* as many link columns as there are (pages can be switched off), never an empty gap */
+    grid-template-columns: minmax(0, 1.4fr) repeat(auto-fit, minmax(8rem, 1fr));
+    gap: var(--scopemail-space-8);
+    padding: var(--scopemail-space-10) 0 var(--scopemail-space-8);
+}
+
+.scopemail-site-footer__about {
+    margin: var(--scopemail-space-2) 0 0;
+    max-width: 30ch;
+    color: var(--scopemail-color-text-muted);
+    font-size: var(--scopemail-font-size-body);
+}
+
+.scopemail-site-footer h2 {
+    margin: 0 0 var(--scopemail-space-2);
+    color: var(--scopemail-color-text-primary);
+    font-size: var(--scopemail-font-size-body);
+    font-weight: var(--scopemail-font-weight-semibold);
+}
+
+.scopemail-site-footer ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.scopemail-site-footer li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--scopemail-color-text-secondary);
+    font-size: var(--scopemail-font-size-body);
+    text-decoration: none;
+}
+
+.scopemail-site-footer li a:hover {
+    color: var(--scopemail-color-primary);
+    text-decoration: underline;
+}
+
+.scopemail-site-footer__base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--scopemail-space-2) var(--scopemail-space-6);
+    padding: var(--scopemail-space-4) 0;
+    border-top: 1px solid var(--scopemail-color-border-light);
+    color: var(--scopemail-color-text-muted);
+    font-size: var(--scopemail-font-size-body-small);
+}
+
+.scopemail-site-footer__base p {
+    margin: 0;
+}
+
+/* ── Focus ──────────────────────────────────────────────────── */
+
+.scopemail-site a:focus-visible {
+    outline: var(--scopemail-focus-ring-width) solid var(--scopemail-focus-ring-color);
+    outline-offset: var(--scopemail-focus-ring-offset);
+    border-radius: var(--scopemail-radius-xs);
+}
+
+/* ── Tablet and below ───────────────────────────────────────── */
+
+@media (max-width: 959px) {
+    .scopemail-site-hero__grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--scopemail-space-8);
+    }
+
+    .scopemail-site-grid,
+    .scopemail-site-grid--4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .scopemail-site-footer__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .scopemail-site-footer__grid > :first-child {
+        grid-column: 1 / -1;
+    }
+
+    .scopemail-site-docs {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--scopemail-space-6);
+    }
+
+    .scopemail-site-toc {
+        position: static;
+    }
+
+    .scopemail-site-toc p {
+        display: none;
+    }
+
+    .scopemail-site-toc ul {
+        display: flex;
+        gap: var(--scopemail-space-4);
+        overflow-x: auto;
+        border-bottom: 1px solid var(--scopemail-color-border-light);
+    }
+
+    .scopemail-site-toc a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        white-space: nowrap;
+    }
+
+    .scopemail-site-split,
+    .scopemail-site-wrap--page .scopemail-site-split {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--scopemail-space-4);
+    }
+
+    .scopemail-site-download {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ── Header: switch to the Menu button before the links run out of room ──
+   The five links and two buttons need about 860px; the phone block below only collapsed them
+   under 768px, so a tablet got a header that ran past the screen edge (horizontal scrollbar). */
+
+@media (max-width: 879px) {
+    .scopemail-site-nav,
+    .scopemail-site-actions {
+        display: none;
+    }
+
+    .scopemail-site-menu {
+        display: block;
+    }
+}
+
+/* ── Phone: one continuous surface, edge to edge ────────────── */
+
+@media (max-width: 767px) {
+    .scopemail-site {
+        --site-pad: var(--scopemail-space-4);
+    }
+
+    .scopemail-site-nav,
+    .scopemail-site-actions {
+        display: none;
+    }
+
+    .scopemail-site-menu {
+        display: block;
+    }
+
+    .scopemail-site-brand__logo {
+        display: none;
+    }
+
+    .scopemail-site-grid,
+    .scopemail-site-grid--2,
+    .scopemail-site-grid--4,
+    .scopemail-site-steps {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .scopemail-site-item {
+        padding: var(--scopemail-space-4) 0;
+        border: 0;
+        border-top: 1px solid var(--scopemail-color-border-light);
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .scopemail-site-steps li {
+        padding: var(--scopemail-space-4) 0;
+        border-top: 1px solid var(--scopemail-color-border-light);
+    }
+
+    .scopemail-site-window {
+        border-left: 0;
+        border-right: 0;
+        border-radius: 0;
+        margin-left: calc(-1 * var(--site-pad));
+        margin-right: calc(-1 * var(--site-pad));
+    }
+
+    .scopemail-site-actions-row .scopemail-btn {
+        flex: 1 1 100%;
+    }
+
+    .scopemail-site-release {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--scopemail-space-3);
+    }
+
+    .scopemail-site-band__inner {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .scopemail-site-band .scopemail-btn {
+        min-height: 44px;
+    }
+
+    .scopemail-site-footer li a {
+        min-height: 44px;
+    }
+
+    .scopemail-site-prose table {
+        display: block;
+        overflow-x: auto;
+    }
+}

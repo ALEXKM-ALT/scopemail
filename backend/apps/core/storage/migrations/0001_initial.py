@@ -61,7 +61,7 @@ class Migration(migrations.Migration):
                 ),
             ],
             options={
-                'db_table': 'ifinmail_stored_file',
+                'db_table': 'scopemail_stored_file',
                 'ordering': ['-created_at'],
             },
         ),
@@ -69,7 +69,7 @@ class Migration(migrations.Migration):
             model_name='storedfile',
             index=models.Index(
                 fields=['entity_type', 'entity_id'],
-                name='ifinmail_st_entity_93fa19_idx',
+                name='scopemail_st_entity_93fa19_idx',
             ),
         ),
     ]

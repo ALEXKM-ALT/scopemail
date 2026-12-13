@@ -36,13 +36,13 @@ class MailUserModelTests(TransactionTestCase):
         super().tearDownClass()
 
     def test_create_user(self) -> None:
-        user = MailUser.objects.create_user(email='test@ifinmail.test', password='pass')
-        self.assertEqual(user.email, 'test@ifinmail.test')
+        user = MailUser.objects.create_user(email='test@scopemail.test', password='pass')
+        self.assertEqual(user.email, 'test@scopemail.test')
         self.assertTrue(user.is_active)
         self.assertFalse(user.is_staff)
 
     def test_create_superuser(self) -> None:
-        user = MailUser.objects.create_superuser(email='super@ifinmail.test', password='pass')
+        user = MailUser.objects.create_superuser(email='super@scopemail.test', password='pass')
         self.assertTrue(user.is_staff)
         self.assertTrue(user.is_superuser)
 

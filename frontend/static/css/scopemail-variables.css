@@ -1,0 +1,516 @@
+/* ══════════════════════════════════════════════════════════════
+   scopemail Design Tokens — scopemail-aligned v2.0
+   Palette: Navy #0F2B5B · Blue 600 #1A56DB · Gray scale
+   Compact, Gmail-enterprise aesthetic. No decorative shadows.
+   ══════════════════════════════════════════════════════════════ */
+
+:root {
+    /* ════════════════════════════════════════════════════════════
+       §3 Color — Primary Token System
+       ════════════════════════════════════════════════════════════ */
+    --scopemail-color-primary: #1A56DB;
+    --scopemail-color-primary-hover: #1648c0;
+    --scopemail-color-primary-tint: #E8F0FE;
+    --scopemail-color-primary-subtle: #F0F4FF;
+    --scopemail-color-primary-rgb: 26, 86, 219;
+
+    --scopemail-color-brand: #0F2B5B;
+    /* Always-dark brand band (landing CTA): same in every theme except contrast */
+    --scopemail-band-bg: #0F2B5B;
+    --scopemail-on-band: #FFFFFF;
+
+    --scopemail-color-text-primary: #111827;
+    --scopemail-color-text-secondary: #374151;
+    --scopemail-color-text-muted: #656D7A;  /* 4.7:1 on surface-2 */
+
+    --scopemail-color-border: #D1D5DB;
+    --scopemail-color-border-light: #E5E7EB;
+    --scopemail-color-surface-2: #F3F4F6;
+    --scopemail-color-surface-1: #F9FAFB;
+    --scopemail-bg-grid-color: rgba(15, 43, 91, 0.03);
+
+    --scopemail-color-danger: #DC2626;
+    --scopemail-color-danger-tint: #FEE2E2;
+    --scopemail-color-warning: #D97706;
+    --scopemail-color-warning-tint: #FEF3C7;
+    --scopemail-color-success: #059669;
+    --scopemail-color-success-tint: #D1FAE5;
+    /* Status text on tints: darker than the fills so pills clear 4.5:1 */
+    --scopemail-color-success-text: #047857;
+    --scopemail-color-warning-text: #B45309;
+    --scopemail-color-danger-text: #B91C1C;
+    --scopemail-color-info: #0284C7;
+    --scopemail-color-info-tint: #E0F2FE;
+
+    /* ════════════════════════════════════════════════════════════
+       Neutrals, overlays and patterns (so no literal colours leak
+       into component CSS)
+       ════════════════════════════════════════════════════════════ */
+    --scopemail-color-white: #FFFFFF;
+    --scopemail-color-black: #000000;
+    --scopemail-overlay-scrim: rgba(17, 24, 39, 0.5);
+    --scopemail-surface-glass: rgba(255, 255, 255, 0.85);
+    --scopemail-on-dark-muted: rgba(255, 255, 255, 0.8);
+    --scopemail-sheen: rgba(255, 255, 255, 0.4);
+    --scopemail-spinner-track-on-light: rgba(17, 24, 39, 0.15);
+    --scopemail-spinner-track-on-dark: rgba(255, 255, 255, 0.3);
+    --scopemail-focus-ring-danger: rgba(220, 38, 38, 0.16);
+    --scopemail-watermark: rgba(15, 23, 42, 0.04);
+    --scopemail-bg-grid-image:
+        linear-gradient(var(--scopemail-bg-grid-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--scopemail-bg-grid-color) 1px, transparent 1px);
+    --scopemail-bg-grid-size: 32px 32px;
+    --scopemail-chevron-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23656d7a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    --scopemail-skeleton-shimmer: linear-gradient(90deg, transparent, var(--scopemail-sheen), transparent);
+
+    /* ════════════════════════════════════════════════════════════
+       Working tokens (consumed by component CSS)
+       ════════════════════════════════════════════════════════════ */
+    --scopemail-surface: var(--scopemail-color-surface-1);
+    --scopemail-surface-bright: #ffffff;
+    --scopemail-surface-container-lowest: #ffffff;
+    --scopemail-surface-container-low: var(--scopemail-color-surface-2);
+    --scopemail-surface-container: var(--scopemail-color-surface-2);
+    --scopemail-surface-container-high: #E5E7EB;
+    --scopemail-surface-container-highest: #D1D5DB;
+    --scopemail-surface-dim: #d8dadc;
+    --scopemail-inverse-surface: #2D3133;
+    --scopemail-inverse-on-surface: #EFF1F3;
+
+    --scopemail-secondary: var(--scopemail-color-primary);
+    --scopemail-on-secondary: #ffffff;
+    --scopemail-secondary-fixed: #DBE1FF;
+    --scopemail-secondary-fixed-dim: var(--scopemail-color-primary-tint);
+    --scopemail-on-secondary-fixed: #00174B;
+    --scopemail-on-secondary-fixed-variant: #003EA8;
+
+    --scopemail-on-surface: var(--scopemail-color-text-primary);
+    --scopemail-on-surface-variant: var(--scopemail-color-text-secondary);
+    --scopemail-outline: var(--scopemail-color-text-muted);
+    --scopemail-outline-variant: var(--scopemail-color-border);
+
+    /* Sidebar — scopemail white pattern */
+    --scopemail-primary: var(--scopemail-color-primary);
+    --scopemail-on-primary: #ffffff;
+    --scopemail-primary-container: #ffffff;
+    --scopemail-on-primary-container: var(--scopemail-color-text-secondary);
+    --scopemail-primary-container-border: var(--scopemail-color-border);
+    --scopemail-primary-container-hover: var(--scopemail-color-surface-1);
+    --scopemail-primary-container-active: var(--scopemail-color-primary-tint);
+
+    /* Semantic */
+    --scopemail-error: var(--scopemail-color-danger);
+    --scopemail-on-error: #ffffff;
+    --scopemail-error-container: var(--scopemail-color-danger-tint);
+    --scopemail-on-error-container: #93000A;
+
+    --scopemail-success: var(--scopemail-color-success);
+    --scopemail-success-container: var(--scopemail-color-success-tint);
+    --scopemail-on-success-container: #002105;
+
+    --scopemail-warning: var(--scopemail-color-warning);
+    --scopemail-warning-container: var(--scopemail-color-warning-tint);
+    --scopemail-on-warning-container: #2D2000;
+
+    /* Backward-compat aliases */
+    --scopemail-bg: var(--scopemail-surface-container-lowest);
+    --scopemail-bg-secondary: var(--scopemail-surface-container);
+    --scopemail-bg-tertiary: var(--scopemail-surface-container-high);
+    --scopemail-text: var(--scopemail-on-surface);
+    --scopemail-text-secondary: var(--scopemail-on-surface-variant);
+    --scopemail-text-muted: var(--scopemail-outline);
+    --scopemail-border-light: var(--scopemail-outline-variant);
+    --scopemail-border: var(--scopemail-outline-variant);
+    --scopemail-border-hover: var(--scopemail-outline);
+    --scopemail-border-strong: var(--scopemail-outline);
+    --scopemail-primary-hover: var(--scopemail-color-primary-hover);
+    --scopemail-primary-light: var(--scopemail-color-primary-tint);
+    --scopemail-danger: var(--scopemail-color-danger);
+    --scopemail-danger-light: var(--scopemail-color-danger-tint);
+    --scopemail-success-light: var(--scopemail-color-success-tint);
+    --scopemail-warning-light: var(--scopemail-color-warning-tint);
+
+    /* ════════════════════════════════════════════════════════════
+       §4 Typography — Inter + JetBrains Mono (scopemail-aligned)
+       ════════════════════════════════════════════════════════════ */
+    --scopemail-font-ui: 'Inter', -apple-system, BlinkMacSystemFont,
+        'Segoe UI', Helvetica, Arial, sans-serif;
+    --scopemail-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono',
+        Consolas, 'Liberation Mono', monospace;
+
+    --scopemail-font-weight-normal: 400;
+    --scopemail-font-weight-medium: 500;
+    --scopemail-font-weight-semibold: 600;
+    --scopemail-font-weight-bold: 700;
+
+    --scopemail-line-height: 1.45;
+    --scopemail-line-height-tight: 1.3;
+
+    /* Type scale — compact enterprise (scopemail-aligned) */
+    --scopemail-font-size-display: 1.375rem;    /* 22px */
+    --scopemail-font-size-page-title: 1.125rem; /* 18px — admin page titles */
+    --scopemail-font-size-h1: 1.125rem;         /* 18px */
+    --scopemail-font-size-h2: 0.9375rem;        /* 15px */
+    --scopemail-font-size-h3: 0.875rem;         /* 14px */
+    --scopemail-font-size-body-large: 0.875rem; /* 14px */
+    --scopemail-font-size-body: 0.8125rem;      /* 13px — default */
+    --scopemail-font-size-body-small: 0.75rem;  /* 12px */
+    --scopemail-font-size-label: 0.75rem;       /* 12px */
+    --scopemail-font-size-caption: 0.6875rem;   /* 11px */
+    --scopemail-font-size-overline: 0.6875rem;   /* 11px — Overline per §4 */
+    --scopemail-font-size-code: 0.8125rem;      /* 13px */
+
+    /* Utility aliases */
+    --scopemail-font-size-xs: var(--scopemail-font-size-caption);
+    --scopemail-font-size-sm: var(--scopemail-font-size-body);
+    --scopemail-font-size-base: 0.9375rem;
+    --scopemail-font-size-lg: 1rem;
+    --scopemail-font-size-xl: var(--scopemail-font-size-h2);
+    --scopemail-font-size-2xl: var(--scopemail-font-size-h1);
+    --scopemail-font-size-3xl: var(--scopemail-font-size-display);
+    --scopemail-font-size-4xl: 1.75rem;
+
+    /* ════════════════════════════════════════════════════════════
+       §5 Spacing — 4px base grid (scopemail-aligned)
+       ════════════════════════════════════════════════════════════ */
+    --scopemail-space-0_5: 0.125rem;  /* 2px */
+    --scopemail-space-1:   0.25rem;   /* 4px */
+    --scopemail-space-1_5: 0.375rem;  /* 6px */
+    --scopemail-space-2:   0.5rem;    /* 8px */
+    --scopemail-space-2_5: 0.625rem;  /* 10px */
+    --scopemail-space-3:   0.75rem;   /* 12px */
+    --scopemail-space-3_5: 0.875rem;  /* 14px */
+    --scopemail-space-4:   1rem;      /* 16px */
+    --scopemail-space-5:   1.25rem;   /* 20px */
+    --scopemail-space-6:   1.5rem;    /* 24px */
+    --scopemail-space-7:   1.75rem;   /* 28px */
+    --scopemail-space-8:   2rem;      /* 32px */
+    --scopemail-space-9:   2.25rem;   /* 36px */
+    --scopemail-space-10:  2.5rem;    /* 40px */
+    --scopemail-space-11:  2.75rem;   /* 44px */
+    --scopemail-space-12:  3rem;      /* 48px */
+    --scopemail-space-16:  4rem;      /* 64px */
+
+    /* Layout tokens */
+    --scopemail-sidebar-width: 208px;
+    --scopemail-sidebar-rail-width: 52px;
+    --scopemail-container-max-width: 1280px;
+    --scopemail-gutter: 20px;
+    --scopemail-margin-mobile: 16px;
+    --scopemail-stack-gap: 12px;
+    --scopemail-section-gap: 20px;
+    --scopemail-header-height: 48px;
+    --scopemail-footer-height: 32px;
+
+    /* Sidebar nav */
+    --scopemail-sidebar-nav-item-height: 32px;
+    --scopemail-sidebar-active-bg: #E8F0FE;
+    --scopemail-sidebar-active-color: #1A56DB;
+    --scopemail-sidebar-hover-bg: #F9FAFB;
+    --scopemail-sidebar-text: #374151;
+    --scopemail-sidebar-text-muted: #656D7A;
+
+    /* ════════════════════════════════════════════════════════════
+       Border Radii — compact enterprise
+       ════════════════════════════════════════════════════════════ */
+    --scopemail-radius-sm: 0.125rem;   /* 2px */
+    --scopemail-radius-xs: 0.25rem;    /* 4px */
+    --scopemail-radius:    0.5rem;     /* 8px — buttons, inputs, cards */
+    --scopemail-radius-md: 0.5rem;     /* 8px */
+    --scopemail-radius-badge: 0.3125rem; /* 5px — pills */
+    --scopemail-radius-dialog: 0.75rem;  /* 12px — dialogs, auth cards */
+    --scopemail-radius-lg: 0.5rem;     /* 8px — panels, cards */
+    --scopemail-radius-xl: 0.5rem;     /* 8px */
+    --scopemail-radius-full: 9999px;
+
+    /* ════════════════════════════════════════════════════════════
+       §6 Elevation — no decorative shadows (scopemail spec)
+       ════════════════════════════════════════════════════════════ */
+    --scopemail-shadow-none: none;
+    --scopemail-shadow-1: none;
+    /* Floating layers only (menus, dialogs). Cards never use these. */
+    --scopemail-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.10), 0 2px 4px rgba(0, 0, 0, 0.06);
+    --scopemail-shadow-3: 0 8px 24px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.08);
+    --scopemail-shadow-4: none;
+    --scopemail-shadow-sm: none;
+    --scopemail-shadow-md: none;
+    --scopemail-shadow-lg: none;
+    --scopemail-shadow-xl: none;
+
+    /* ════════════════════════════════════════════════════════════
+       §8 Motion (scopemail-aligned durations)
+       ════════════════════════════════════════════════════════════ */
+    --scopemail-duration-fast: 100ms;
+    --scopemail-duration-normal: 150ms;
+    --scopemail-duration-slow: 250ms;
+    --scopemail-duration-deliberate: 350ms;
+    --scopemail-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --scopemail-easing-fluent: cubic-bezier(0, 0, 0, 1);
+
+    --scopemail-transition-fast: 100ms var(--scopemail-easing-fluent);
+    --scopemail-transition: 150ms var(--scopemail-easing-standard);
+    --scopemail-transition-slow: 250ms var(--scopemail-easing-standard);
+
+    /* ════════════════════════════════════════════════════════════
+       Focus Ring — 2px blue outline
+       ════════════════════════════════════════════════════════════ */
+    --scopemail-focus-ring-width: 2px;
+    --scopemail-focus-ring-color: var(--scopemail-color-primary);
+    --scopemail-focus-ring-offset: 2px;
+
+    /* ════════════════════════════════════════════════════════════
+       Theme previews (Appearance cards). Fixed: each card shows its
+       own theme whatever theme is active.
+       ════════════════════════════════════════════════════════════ */
+    --scopemail-preview-smooth-bg: #F3F6FA;
+    --scopemail-preview-smooth-bar: #FFFFFF;
+    --scopemail-preview-smooth-btn: #3B6FE8;
+    --scopemail-preview-oceanic-bg: #E4F1F5;
+    --scopemail-preview-oceanic-bar: #FFFFFF;
+    --scopemail-preview-oceanic-btn: #0C6A8A;
+    --scopemail-preview-light-bg: #F3F4F6;
+    --scopemail-preview-light-bar: #FFFFFF;
+    --scopemail-preview-light-btn: #1A56DB;
+    --scopemail-preview-dark-bg: #0B1220;
+    --scopemail-preview-dark-bar: #1F2937;
+    --scopemail-preview-dark-btn: #60A5FA;
+    --scopemail-preview-auto-bg: linear-gradient(90deg, var(--scopemail-preview-light-bg) 50%, var(--scopemail-preview-dark-bg) 50%);
+    --scopemail-preview-auto-bar: #9CA3AF;
+    --scopemail-preview-contrast-bg: #000000;
+    --scopemail-preview-contrast-bar: #FFD400;
+    --scopemail-preview-contrast-btn: #FFD400;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   Themes. scopemail-theme-init.js sets html[data-scheme] to
+   light | dark | contrast (data-theme holds the person's choice,
+   which may be "auto"). Light is the :root default above.
+   Only token values change here; component CSS stays untouched.
+   ══════════════════════════════════════════════════════════════ */
+/* Smooth: the default. Light only, soft edges, quiet depth. Primary and brand colours are left
+   alone so a custom brand colour keeps working. Component refinements: scopemail-smooth.css.
+   Oceanic shares these shapes and surfaces; its own colours follow in the next block. */
+html[data-scheme="smooth"],
+html[data-scheme="oceanic"] {
+    color-scheme: light;
+
+    --scopemail-color-border: #E2E7EE;
+    --scopemail-color-border-light: #EBEFF4;
+    --scopemail-color-surface-1: #F5F7FA;
+    --scopemail-color-surface-2: #EFF2F7;
+    --scopemail-bg-grid-color: transparent;
+    --scopemail-surface-container-high: #E8ECF2;
+    --scopemail-surface-container-highest: #DCE2EA;
+    --scopemail-watermark: transparent;
+
+    --scopemail-sidebar-active-bg: #EBF1FE;
+    --scopemail-sidebar-hover-bg: #F1F4F9;
+
+    --scopemail-radius-sm: 0.375rem;      /* 6px */
+    --scopemail-radius-xs: 0.5rem;        /* 8px */
+    --scopemail-radius: 0.625rem;         /* 10px: buttons, inputs */
+    --scopemail-radius-md: 0.625rem;
+    --scopemail-radius-badge: 9999px;     /* pills */
+    --scopemail-radius-dialog: 1.125rem;  /* 18px: dialogs, auth cards */
+    --scopemail-radius-lg: 0.875rem;      /* 14px: panels */
+    --scopemail-radius-xl: 1rem;
+
+    --scopemail-shadow-1: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.04);
+    --scopemail-shadow-2: 0 6px 18px rgba(16, 24, 40, 0.08), 0 1px 3px rgba(16, 24, 40, 0.05);
+    --scopemail-shadow-3: 0 14px 34px rgba(16, 24, 40, 0.12), 0 2px 6px rgba(16, 24, 40, 0.06);
+
+    --scopemail-duration-fast: 120ms;
+    --scopemail-duration-normal: 180ms;
+    --scopemail-transition-fast: 120ms var(--scopemail-easing-standard);
+    --scopemail-transition: 180ms var(--scopemail-easing-standard);
+}
+
+/* Oceanic: Smooth's soft shapes in a light sea-blue palette (deep navy text, teal-blue accent,
+   sea-glass surfaces). Light only. It sets the accent itself, so it replaces a custom brand colour
+   like Dark does. Every text/background pair below is checked in test_oceanic_theme.py. */
+html[data-scheme="oceanic"] {
+    --scopemail-color-primary: #0C6A8A;
+    --scopemail-color-primary-hover: #0A5772;
+    --scopemail-color-primary-tint: #DDF0F5;
+    --scopemail-color-primary-subtle: #EBF6F9;
+    --scopemail-color-primary-rgb: 12, 106, 138;
+    --scopemail-color-brand: #0B3C5D;
+    --scopemail-band-bg: #0B3C5D;
+
+    --scopemail-color-text-primary: #0B2433;
+    --scopemail-color-text-secondary: #2F4858;
+    --scopemail-color-text-muted: #4B6575;
+
+    --scopemail-color-border: #C5DAE2;
+    --scopemail-color-border-light: #D8E8ED;
+    --scopemail-color-surface-1: #EAF4F7;
+    --scopemail-color-surface-2: #E1EEF2;
+    --scopemail-surface-container-high: #D6E7EC;
+    --scopemail-surface-container-highest: #C5DAE2;
+    --scopemail-surface-dim: #C9DEE5;
+    --scopemail-inverse-surface: #0B2A3A;
+    --scopemail-inverse-on-surface: #E4F1F5;
+
+    --scopemail-color-info: #0369A1;
+    --scopemail-color-info-tint: #DBEFF9;
+
+    --scopemail-secondary-fixed: #CFEBF2;
+    --scopemail-on-secondary-fixed: #00252F;
+    --scopemail-on-secondary-fixed-variant: #0A5772;
+
+    --scopemail-sidebar-active-bg: #D6EEF4;
+    --scopemail-sidebar-active-color: #0A5772;
+    --scopemail-sidebar-hover-bg: #E4F1F5;
+    --scopemail-sidebar-text: #2F4858;
+    --scopemail-sidebar-text-muted: #4B6575;
+
+    --scopemail-chevron-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b6575' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    --scopemail-shadow-1: 0 1px 2px rgba(11, 60, 93, 0.05), 0 1px 3px rgba(11, 60, 93, 0.05);
+    --scopemail-shadow-2: 0 6px 18px rgba(11, 60, 93, 0.10), 0 1px 3px rgba(11, 60, 93, 0.06);
+    --scopemail-shadow-3: 0 14px 34px rgba(11, 60, 93, 0.14), 0 2px 6px rgba(11, 60, 93, 0.07);
+}
+
+html[data-scheme="dark"] {
+    color-scheme: dark;
+
+    --scopemail-color-primary: #7BAAFF;
+    --scopemail-color-primary-hover: #9CBFFF;
+    --scopemail-color-primary-tint: rgba(123, 170, 255, 0.16);
+    --scopemail-color-primary-subtle: rgba(123, 170, 255, 0.08);
+    --scopemail-color-primary-rgb: 123, 170, 255;
+    --scopemail-color-brand: #E5ECFF;
+    --scopemail-band-bg: #14305F;
+
+    --scopemail-color-text-primary: #F3F4F6;
+    --scopemail-color-text-secondary: #D1D5DB;
+    --scopemail-color-text-muted: #9CA3AF;
+
+    --scopemail-color-border: #374151;
+    --scopemail-color-border-light: #263041;
+    --scopemail-color-surface-2: #1B2433;
+    --scopemail-color-surface-1: #0B1220;
+    --scopemail-bg-grid-color: rgba(255, 255, 255, 0.03);
+
+    --scopemail-color-danger: #F87171;
+    --scopemail-color-danger-tint: rgba(248, 113, 113, 0.16);
+    --scopemail-color-warning: #FBBF24;
+    --scopemail-color-warning-tint: rgba(251, 191, 36, 0.16);
+    --scopemail-color-success: #34D399;
+    --scopemail-color-success-tint: rgba(52, 211, 153, 0.16);
+    --scopemail-color-success-text: #6EE7B7;
+    --scopemail-color-warning-text: #FCD34D;
+    --scopemail-color-danger-text: #FCA5A5;
+    --scopemail-color-info: #38BDF8;
+    --scopemail-color-info-tint: rgba(56, 189, 248, 0.16);
+
+    --scopemail-overlay-scrim: rgba(0, 0, 0, 0.65);
+    --scopemail-surface-glass: rgba(17, 26, 43, 0.85);
+    --scopemail-on-dark-muted: rgba(255, 255, 255, 0.8);
+    --scopemail-sheen: rgba(255, 255, 255, 0.06);
+    --scopemail-spinner-track-on-light: rgba(255, 255, 255, 0.2);
+    --scopemail-focus-ring-danger: rgba(248, 113, 113, 0.3);
+    --scopemail-watermark: rgba(255, 255, 255, 0.04);
+    --scopemail-chevron-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    --scopemail-surface-bright: #111A2B;
+    --scopemail-primary-container: #111A2B;
+    --scopemail-surface-container-lowest: #111A2B;
+    --scopemail-surface-container-high: #263041;
+    --scopemail-surface-container-highest: #374151;
+    --scopemail-surface-dim: #0B1220;
+    --scopemail-inverse-surface: #E5E7EB;
+    --scopemail-inverse-on-surface: #111827;
+
+    --scopemail-on-secondary: #0B1220;
+    --scopemail-secondary-fixed: #1E2A44;
+    --scopemail-on-secondary-fixed: #DBE1FF;
+    --scopemail-on-secondary-fixed-variant: #B6C8FF;
+    --scopemail-on-primary: #0B1220;
+    --scopemail-on-error: #0B1220;
+    --scopemail-on-error-container: #FCA5A5;
+    --scopemail-on-success-container: #A7F3D0;
+    --scopemail-on-warning-container: #FDE68A;
+
+    --scopemail-sidebar-active-bg: rgba(123, 170, 255, 0.16);
+    --scopemail-sidebar-active-color: #8DB6FF;
+    --scopemail-sidebar-hover-bg: #1B2433;
+    --scopemail-sidebar-text: #D1D5DB;
+    --scopemail-sidebar-text-muted: #9CA3AF;
+
+    --scopemail-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.4);
+    --scopemail-shadow-3: 0 8px 24px rgba(0, 0, 0, 0.55), 0 4px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* High contrast: black ground, white text and borders, yellow accent */
+html[data-scheme="contrast"] {
+    color-scheme: dark;
+
+    --scopemail-color-primary: #FFD400;
+    --scopemail-color-primary-hover: #FFE766;
+    --scopemail-color-primary-tint: #2B2400;
+    --scopemail-color-primary-subtle: #1A1600;
+    --scopemail-color-primary-rgb: 255, 212, 0;
+    --scopemail-color-brand: #FFFFFF;
+    --scopemail-band-bg: #000000;
+
+    --scopemail-color-text-primary: #FFFFFF;
+    --scopemail-color-text-secondary: #FFFFFF;
+    --scopemail-color-text-muted: #E5E5E5;
+
+    --scopemail-color-border: #FFFFFF;
+    --scopemail-color-border-light: #8C8C8C;
+    --scopemail-color-surface-2: #121212;
+    --scopemail-color-surface-1: #000000;
+    --scopemail-bg-grid-color: transparent;
+
+    --scopemail-color-danger: #FF7B7B;
+    --scopemail-color-danger-tint: #2D0A0A;
+    --scopemail-color-warning: #FFB020;
+    --scopemail-color-warning-tint: #2D1D00;
+    --scopemail-color-success: #4ADE80;
+    --scopemail-color-success-tint: #06260F;
+    --scopemail-color-success-text: #86EFAC;
+    --scopemail-color-warning-text: #FFD27A;
+    --scopemail-color-danger-text: #FFB3B3;
+    --scopemail-color-info: #5CC8FF;
+    --scopemail-color-info-tint: #031D2B;
+
+    --scopemail-overlay-scrim: rgba(0, 0, 0, 0.8);
+    --scopemail-surface-glass: #000000;
+    --scopemail-on-dark-muted: #FFFFFF;
+    --scopemail-sheen: rgba(255, 255, 255, 0.12);
+    --scopemail-spinner-track-on-light: rgba(255, 255, 255, 0.35);
+    --scopemail-focus-ring-danger: rgba(255, 123, 123, 0.5);
+    --scopemail-watermark: transparent;
+    --scopemail-chevron-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    --scopemail-surface-bright: #000000;
+    --scopemail-primary-container: #000000;
+    --scopemail-surface-container-lowest: #000000;
+    --scopemail-surface-container-high: #1F1F1F;
+    --scopemail-surface-container-highest: #333333;
+    --scopemail-surface-dim: #000000;
+    --scopemail-inverse-surface: #FFFFFF;
+    --scopemail-inverse-on-surface: #000000;
+
+    --scopemail-on-secondary: #000000;
+    --scopemail-secondary-fixed: #2B2400;
+    --scopemail-on-secondary-fixed: #FFFFFF;
+    --scopemail-on-secondary-fixed-variant: #FFE766;
+    --scopemail-on-primary: #000000;
+    --scopemail-on-error: #000000;
+    --scopemail-on-error-container: #FFB3B3;
+    --scopemail-on-success-container: #86EFAC;
+    --scopemail-on-warning-container: #FFD27A;
+
+    --scopemail-sidebar-active-bg: #2B2400;
+    --scopemail-sidebar-active-color: #FFD400;
+    --scopemail-sidebar-hover-bg: #1F1F1F;
+    --scopemail-sidebar-text: #FFFFFF;
+    --scopemail-sidebar-text-muted: #E5E5E5;
+
+    --scopemail-focus-ring-width: 3px;
+    --scopemail-shadow-2: 0 0 0 1px #FFFFFF;
+    --scopemail-shadow-3: 0 0 0 1px #FFFFFF;
+}

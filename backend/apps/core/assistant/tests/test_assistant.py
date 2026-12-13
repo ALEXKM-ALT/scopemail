@@ -38,7 +38,7 @@ from backend.apps.core.tests.mail_base import MailTablesTestCase
 from backend.apps.core.types import SettingKey
 
 KEY = 'sk-test-SECRET-0123456789abcdef'
-ADMIN = 'root@ifinmail.test'
+ADMIN = 'root@scopemail.test'
 
 LEAKY_HEALTH = HealthReport(
     checked_at=datetime(2026, 10, 12, tzinfo=UTC),
@@ -333,7 +333,7 @@ class AgentLoopTests(_Base):
         self.connect()
         self.fake.push(answer('ok'))
         conversation = self.ask()
-        self.assertIsNone(ConversationService.get('other@ifinmail.test', str(conversation.pk)))
+        self.assertIsNone(ConversationService.get('other@scopemail.test', str(conversation.pk)))
         self.assertIsNone(ConversationService.get(ADMIN, 'not-a-uuid'))
         AssistantConversation.objects.filter(pk=conversation.pk).update(
             updated_at=timezone.now() - timedelta(days=31)
@@ -367,7 +367,7 @@ class ProposalTests(_Base):
         with self.assertRaisesMessage(AssistantError, 'already applied'):
             ConversationService.apply_proposal(ADMIN, str(step.pk))
         with self.assertRaisesMessage(AssistantError, 'no proposal'):
-            ConversationService.apply_proposal('other@ifinmail.test', str(step.pk))
+            ConversationService.apply_proposal('other@scopemail.test', str(step.pk))
 
     def test_a_cleared_value_is_applied_as_cleared_not_as_the_default(self) -> None:
         """Regression (found live): a draft emptying Trash/Junk expiry applied the default."""
@@ -456,7 +456,7 @@ class ToolTests(_Base):
 
         Mailbox.objects.create(domain=self.make_domain(), local_part='alex')
         result = tools.get('mail_accounts').handler({}, tools.ToolContext(ADMIN))
-        self.assertEqual(result['mailboxes'][0]['address'], 'alex@ifinmail.test')
+        self.assertEqual(result['mailboxes'][0]['address'], 'alex@scopemail.test')
         self.assertNotIn('password', json.dumps(result).lower())
 
 
@@ -494,16 +494,16 @@ class BudgetAccountingTests(_Base):
         self.assertEqual(ConversationService.usage()['budget'], 200000)
 
 
-if os.environ.get('IFINMAIL_LIVE_MODEL_URL'):  # pragma: no cover - manual check against a real API
+if os.environ.get('SCOPEMAIL_LIVE_MODEL_URL'):  # pragma: no cover - manual check against a real API
 
     class LiveModelTests(_Base):
         def test_a_real_model(self) -> None:
             InstallationService.install(
                 'assistant',
                 {
-                    'base_url': os.environ['IFINMAIL_LIVE_MODEL_URL'],
-                    'model': os.environ['IFINMAIL_LIVE_MODEL'],
-                    'api_key': os.environ.get('IFINMAIL_LIVE_MODEL_KEY', ''),
+                    'base_url': os.environ['SCOPEMAIL_LIVE_MODEL_URL'],
+                    'model': os.environ['SCOPEMAIL_LIVE_MODEL'],
+                    'api_key': os.environ.get('SCOPEMAIL_LIVE_MODEL_KEY', ''),
                 },
                 ADMIN,
             )

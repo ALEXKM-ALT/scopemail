@@ -6,8 +6,8 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
     dependencies = [
         (
-            'ifinmail_storage',
-            '0002_rename_ifinmail_st_entity_93fa19_idx_ifinmail_st_entity__d2b0a7_idx',
+            'scopemail_storage',
+            '0002_rename_scopemail_st_entity_93fa19_idx_scopemail_st_entity__d2b0a7_idx',
         ),
     ]
 

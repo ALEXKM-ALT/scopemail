@@ -170,7 +170,7 @@ class ReleaseService:
             )
         ReleaseService._require_same_signer(platform, info.signing_cert_sha256)
 
-        upload.name = f'ifinmail-{info.version_code}.apk'
+        upload.name = f'scopemail-{info.version_code}.apk'
         upload.content_type = APK_CONTENT_TYPE
         upload.file.seek(0)
         stored = StorageService.upload(

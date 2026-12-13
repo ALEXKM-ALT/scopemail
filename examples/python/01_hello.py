@@ -3,7 +3,7 @@
     python 01_hello.py
 """
 
-from ifinmail_client import Client, IfinmailError
+from scopemail_client import Client, ScopemailError
 
 
 def main() -> None:
@@ -11,7 +11,7 @@ def main() -> None:
     print('liveness:', api.health())  # no key needed
     try:
         status = api.status()  # needs the key
-    except IfinmailError as exc:
+    except ScopemailError as exc:
         raise SystemExit(f'The key was refused: {exc}') from exc
     print(f"ok={status['ok']}  domains={status['domains']}  mailboxes={status['mailboxes']}")
 

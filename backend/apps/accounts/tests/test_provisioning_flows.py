@@ -29,7 +29,7 @@ _LOOKUP = 'backend.apps.domains.services.verification._lookup'
 
 
 class _Base(MailTablesTestCase):
-    def login_admin(self, email: str = 'root@ifinmail.test') -> MailUser:
+    def login_admin(self, email: str = 'root@scopemail.test') -> MailUser:
         admin = MailUser.objects.create_user(email, GOOD, is_staff=True, is_superuser=True)
         self.client.force_login(admin, backend=MODEL_BACKEND)
         from django.utils import timezone
@@ -58,14 +58,14 @@ class SetupWizardFlowTests(_Base):
         )
 
     def test_walking_the_whole_wizard_provisions_the_server_and_finishes_setup(self) -> None:
-        self.login_admin('admin@ifinmail.test')
+        self.login_admin('admin@scopemail.test')
         advance = reverse('accounts:setup_advance')
         with (
             patch(_LOOKUP, return_value=[]),
             patch('backend.apps.dns.services.DNSService.get_server_ip', return_value='203.0.113.5'),
         ):
-            self.client.post(advance, {'current_step': 'welcome', 'domain': 'ifinmail.test'})
-            self.assertTrue(Domain.objects.filter(name='ifinmail.test').exists())
+            self.client.post(advance, {'current_step': 'welcome', 'domain': 'scopemail.test'})
+            self.assertTrue(Domain.objects.filter(name='scopemail.test').exists())
             self.assertEqual(DKIMKey.objects.count(), 1)  # key exists before any DNS is shown
             self.client.post(advance, {'current_step': 'dns', 'skip': '1'})
             page = self.client.get(reverse('accounts:setup_step', kwargs={'step': 'dns-manual'}))
@@ -73,11 +73,11 @@ class SetupWizardFlowTests(_Base):
             self.assertIn(page.status_code, (200, 302))
             self.client.post(
                 advance,
-                {'current_step': 'account', 'email': 'admin@ifinmail.test', 'password': GOOD},
+                {'current_step': 'account', 'email': 'admin@scopemail.test', 'password': GOOD},
             )
         self.assertTrue(Mailbox.objects.filter(local_part='admin').exists())
-        self.assertEqual(MailUser.objects.filter(email='admin@ifinmail.test').count(), 1)
-        self.assertTrue(authenticate(username='admin@ifinmail.test', password=GOOD))
+        self.assertEqual(MailUser.objects.filter(email='admin@scopemail.test').count(), 1)
+        self.assertTrue(authenticate(username='admin@scopemail.test', password=GOOD))
         self.assertTrue(SetupState.is_complete())  # a mailbox now exists
         self.client.post(advance, {'current_step': 'done'})
         response = self.client.get(reverse('accounts:setup_wizard'))
@@ -86,10 +86,10 @@ class SetupWizardFlowTests(_Base):
     def test_a_bad_account_shows_the_reason_and_stays_on_the_step(self) -> None:
         self.login_admin()
         advance = reverse('accounts:setup_advance')
-        self.client.post(advance, {'current_step': 'welcome', 'domain': 'ifinmail.test'})
+        self.client.post(advance, {'current_step': 'welcome', 'domain': 'scopemail.test'})
         response = self.client.post(
             advance,
-            {'current_step': 'account', 'email': 'someone@ifinmail.test', 'password': 'short'},
+            {'current_step': 'account', 'email': 'someone@scopemail.test', 'password': 'short'},
             follow=True,
         )
         self.assertContains(response, 'at least 8 characters')
@@ -104,13 +104,13 @@ class SetupWizardFlowTests(_Base):
 class MailboxLoginTests(_Base):
     def test_a_plain_mailbox_login_gets_mail_settings_instead_of_a_silent_bounce(self) -> None:
         self.make_domain()
-        MailboxService.create('ifinmail.test', 'alice', GOOD)
+        MailboxService.create('scopemail.test', 'alice', GOOD)
         response = self.client.post(
-            reverse('accounts:login'), {'email': 'alice@ifinmail.test', 'password': GOOD}
+            reverse('accounts:login'), {'email': 'alice@scopemail.test', 'password': GOOD}
         )
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'alice@ifinmail.test is a mailbox')
-        self.assertContains(response, 'mail.ifinmail.test')
+        self.assertContains(response, 'alice@scopemail.test is a mailbox')
+        self.assertContains(response, 'mail.scopemail.test')
         self.assertNotIn('_auth_user_id', self.client.session)  # no console session was created
         self.assertEqual(self.client.get(reverse('accounts:mailboxes')).status_code, 302)
 
@@ -125,13 +125,13 @@ class MailboxPagesTests(_Base):
         self.client.logout()
         for name in ('accounts:mailboxes', 'accounts:aliases'):
             self.assertEqual(self.client.get(reverse(name)).status_code, 302)
-        plain = MailUser.objects.create_user('plain@ifinmail.test', GOOD)
+        plain = MailUser.objects.create_user('plain@scopemail.test', GOOD)
         self.client.force_login(plain, backend=MODEL_BACKEND)
         self.assertEqual(self.client.get(reverse('accounts:mailboxes')).status_code, 302)
         self.assertEqual(
             self.client.post(
                 reverse('accounts:mailboxes_create'),
-                {'local_part': 'x', 'domain': 'ifinmail.test', 'password': GOOD},
+                {'local_part': 'x', 'domain': 'scopemail.test', 'password': GOOD},
             ).status_code,
             302,
         )
@@ -144,21 +144,21 @@ class MailboxPagesTests(_Base):
     def test_create_change_and_remove_a_mailbox_from_the_console(self) -> None:
         response = self.client.post(
             reverse('accounts:mailboxes_create'),
-            {'local_part': 'Alice', 'domain': 'ifinmail.test', 'quota_mb': '50'},
+            {'local_part': 'Alice', 'domain': 'scopemail.test', 'quota_mb': '50'},
             follow=True,
         )
-        self.assertContains(response, 'Created alice@ifinmail.test')
+        self.assertContains(response, 'Created alice@scopemail.test')
         self.assertContains(response, 'setup link')
         self.assertEqual(Mailbox.objects.get().quota_bytes, 50 * 1024 * 1024)
         self.assertContains(response, '50 MB')
-        address = 'alice@ifinmail.test'
+        address = 'alice@scopemail.test'
         # Invite-pending: no usable password until the owner accepts the link.
         pending = MailboxService.list_rows()[0]
         self.assertTrue(pending.invite_pending)
         self.assertIsNone(authenticate(username=address, password='New-Pass-1234'))
         act = reverse('accounts:mailboxes_action')
         response = self.client.post(act, {'action': 'invite', 'address': address}, follow=True)
-        self.assertContains(response, 'Setup link for alice@ifinmail.test')
+        self.assertContains(response, 'Setup link for alice@scopemail.test')
         # Owner accepts the setup link (single-use).
         from backend.apps.mail.services import MailboxInviteService
 
@@ -182,16 +182,16 @@ class MailboxPagesTests(_Base):
         response = self.client.post(
             act, {'action': 'delete', 'address': address, 'confirm_password': GOOD}, follow=True
         )
-        self.assertContains(response, 'Removed alice@ifinmail.test')
+        self.assertContains(response, 'Removed alice@scopemail.test')
         self.assertFalse(Mailbox.objects.exists())
 
-    @patch.dict('os.environ', {'MAIL_HOSTNAME': 'mail.ifinmail.test'})
+    @patch.dict('os.environ', {'MAIL_HOSTNAME': 'mail.scopemail.test'})
     def test_the_setup_link_is_emailed_to_the_given_address(self) -> None:
         from django.core import mail
 
         response = self.client.post(
             reverse('accounts:mailboxes_create'),
-            {'local_part': 'dana', 'domain': 'ifinmail.test', 'send_to': 'Dana@Example.com'},
+            {'local_part': 'dana', 'domain': 'scopemail.test', 'send_to': 'Dana@Example.com'},
             follow=True,
         )
         self.assertContains(response, 'were sent to dana@example.com')
@@ -199,16 +199,16 @@ class MailboxPagesTests(_Base):
         self.assertEqual(len(mail.outbox), 1)
         sent = mail.outbox[0]
         self.assertEqual(sent.to, ['dana@example.com'])
-        self.assertEqual(sent.subject, 'Set up your mailbox dana@ifinmail.test')
+        self.assertEqual(sent.subject, 'Set up your mailbox dana@scopemail.test')
         html = sent.alternatives[0][0]
         for body in (sent.body, html):
             self.assertIn('/accounts/mailbox-setup/', body)
-            self.assertIn('mail.ifinmail.test, port 993', body)
+            self.assertIn('mail.scopemail.test, port 993', body)
             self.assertIn('expires in 3 days', body)
         # The emailed link works.
         link = sent.body.split('http://testserver', 1)[1].split()[0]
         self.assertContains(
-            self.client.get(link), 'Choose a password for <strong>dana@ifinmail.test'
+            self.client.get(link), 'Choose a password for <strong>dana@scopemail.test'
         )
 
     def test_the_setup_link_cannot_be_sent_to_the_new_mailbox_itself(self) -> None:
@@ -216,7 +216,7 @@ class MailboxPagesTests(_Base):
 
         response = self.client.post(
             reverse('accounts:mailboxes_create'),
-            {'local_part': 'dana', 'domain': 'ifinmail.test', 'send_to': 'dana@ifinmail.test'},
+            {'local_part': 'dana', 'domain': 'scopemail.test', 'send_to': 'dana@scopemail.test'},
             follow=True,
         )
         self.assertContains(response, 'already read')
@@ -229,7 +229,7 @@ class MailboxPagesTests(_Base):
         ):
             response = self.client.post(
                 reverse('accounts:mailboxes_create'),
-                {'local_part': 'dana', 'domain': 'ifinmail.test', 'send_to': 'dana@example.com'},
+                {'local_part': 'dana', 'domain': 'scopemail.test', 'send_to': 'dana@example.com'},
                 follow=True,
             )
         self.assertContains(response, 'could not be sent')
@@ -241,11 +241,11 @@ class MailboxPagesTests(_Base):
 
         self.client.post(
             reverse('accounts:mailboxes_create'),
-            {'local_part': 'dana', 'domain': 'ifinmail.test'},
+            {'local_part': 'dana', 'domain': 'scopemail.test'},
             follow=True,  # consume the create message, which shows a link
         )
         act = reverse('accounts:mailboxes_action')
-        payload = {'action': 'invite', 'address': 'dana@ifinmail.test'}
+        payload = {'action': 'invite', 'address': 'dana@scopemail.test'}
         response = self.client.post(act, {**payload, 'send_to': 'dana@example.com'}, follow=True)
         self.assertContains(response, 'were sent to dana@example.com')
         self.assertNotContains(response, '/accounts/mailbox-setup/')
@@ -253,7 +253,7 @@ class MailboxPagesTests(_Base):
         self.assertIn('/accounts/mailbox-setup/', mail.outbox[-1].body)
 
         # From the profile page: back to the profile, no copy panel.
-        mailbox_id = MailboxService.mailbox_id_for('dana@ifinmail.test')
+        mailbox_id = MailboxService.mailbox_id_for('dana@scopemail.test')
         response = self.client.post(
             act, {**payload, 'send_to': 'other@example.com', 'return_to': 'profile'}
         )
@@ -265,14 +265,14 @@ class MailboxPagesTests(_Base):
 
         # Not to the mailbox itself.
         sent = len(mail.outbox)
-        response = self.client.post(act, {**payload, 'send_to': 'dana@ifinmail.test'}, follow=True)
+        response = self.client.post(act, {**payload, 'send_to': 'dana@scopemail.test'}, follow=True)
         self.assertContains(response, 'already read')
         self.assertEqual(len(mail.outbox), sent)
 
     def test_errors_are_shown_and_nothing_is_created(self) -> None:
         response = self.client.post(
             reverse('accounts:mailboxes_create'),
-            {'local_part': 'bad..name', 'domain': 'ifinmail.test'},
+            {'local_part': 'bad..name', 'domain': 'scopemail.test'},
             follow=True,
         )
         self.assertContains(response, 'two dots')
@@ -284,8 +284,8 @@ class MailboxPagesTests(_Base):
         # No quota_mb field at all (older form posts) and a blank field both
         # mean "default", not "unlimited".
         for payload in (
-            {'local_part': 'bob', 'domain': 'ifinmail.test'},
-            {'local_part': 'carol', 'domain': 'ifinmail.test', 'quota_mb': ''},
+            {'local_part': 'bob', 'domain': 'scopemail.test'},
+            {'local_part': 'carol', 'domain': 'scopemail.test', 'quota_mb': ''},
         ):
             self.client.post(reverse('accounts:mailboxes_create'), payload, follow=True)
         quotas = set(Mailbox.objects.values_list('quota_bytes', flat=True))
@@ -315,7 +315,7 @@ class MailboxPagesTests(_Base):
         ):
             response = self.client.post(
                 reverse('accounts:mailboxes_create'),
-                {'local_part': 'big', 'domain': 'ifinmail.test', 'quota_mb': str(4 * 1024)},
+                {'local_part': 'big', 'domain': 'scopemail.test', 'quota_mb': str(4 * 1024)},
                 follow=True,
             )
         self.assertTrue(Mailbox.objects.filter(local_part='big').exists())
@@ -331,7 +331,7 @@ class MailboxPagesTests(_Base):
             Mailbox.objects.create(domain=Domain.objects.get(), local_part='a')
             response = self.client.post(
                 reverse('accounts:mailboxes_action'),
-                {'action': 'quota', 'address': 'a@ifinmail.test', 'quota_mb': '1024'},
+                {'action': 'quota', 'address': 'a@scopemail.test', 'quota_mb': '1024'},
                 follow=True,
             )
         self.assertNotContains(response, 'promise')
@@ -339,7 +339,7 @@ class MailboxPagesTests(_Base):
     def test_a_name_with_an_at_sign_is_rejected(self) -> None:
         response = self.client.post(
             reverse('accounts:mailboxes_create'),
-            {'local_part': 'hhh@jihu', 'domain': 'ifinmail.test'},
+            {'local_part': 'hhh@jihu', 'domain': 'scopemail.test'},
             follow=True,
         )
         self.assertContains(response, 'letters, numbers')
@@ -348,10 +348,10 @@ class MailboxPagesTests(_Base):
     def test_a_name_is_trimmed_and_lowercased(self) -> None:
         response = self.client.post(
             reverse('accounts:mailboxes_create'),
-            {'local_part': '  Alice  ', 'domain': 'IFINMAIL.TEST'},
+            {'local_part': '  Alice  ', 'domain': 'SCOPEMAIL.TEST'},
             follow=True,
         )
-        self.assertContains(response, 'Created alice@ifinmail.test')
+        self.assertContains(response, 'Created alice@scopemail.test')
         self.assertTrue(Mailbox.objects.filter(local_part='alice').exists())
 
     def test_you_cannot_delete_or_disable_yourself(self) -> None:
@@ -381,32 +381,32 @@ class MailboxPagesTests(_Base):
         self.assertTrue(authenticate(username=self.admin.email, password='Brand-New-Pass-5'))
 
     def test_an_invalid_setup_link_is_rejected(self) -> None:
-        MailboxService.create('ifinmail.test', 'alice', None)
+        MailboxService.create('scopemail.test', 'alice', None)
         bad = reverse('accounts:mailbox_setup', kwargs={'uidb64': 'bad', 'token': 'bad-token'})
         response = self.client.get(bad)
         self.assertContains(response, 'Invalid setup link')
-        self.assertIsNone(authenticate(username='alice@ifinmail.test', password='x'))
+        self.assertIsNone(authenticate(username='alice@scopemail.test', password='x'))
 
     def test_mailbox_page_lists_domains_and_rows(self) -> None:
-        MailboxService.create('ifinmail.test', 'alice', GOOD)
+        MailboxService.create('scopemail.test', 'alice', GOOD)
         html = self.client.get(reverse('accounts:mailboxes')).content.decode()
-        self.assertIn('alice@ifinmail.test', html)
-        self.assertIn('@ifinmail.test</option>', html)
+        self.assertIn('alice@scopemail.test', html)
+        self.assertIn('@scopemail.test</option>', html)
         self.assertIn('aria-current="page"', html)
 
     def test_manage_opens_a_modal_not_inline_forms(self) -> None:
-        MailboxService.create('ifinmail.test', 'alice', GOOD)
+        MailboxService.create('scopemail.test', 'alice', GOOD)
         html = self.client.get(reverse('accounts:mailboxes')).content.decode()
         self.assertIn('id="mailbox-manage-modal"', html)
         self.assertIn('data-action="open-manage-mailbox"', html)
-        self.assertIn('data-address="alice@ifinmail.test"', html)
+        self.assertIn('data-address="alice@scopemail.test"', html)
         self.assertNotIn('<details', html)
         self.assertNotIn('mailbox_row', html)
 
     def test_aliases_can_be_created_and_removed(self) -> None:
         response = self.client.post(
             reverse('accounts:aliases_create'),
-            {'local_part': 'sales', 'domain': 'ifinmail.test', 'destination': 'me@example.org'},
+            {'local_part': 'sales', 'domain': 'scopemail.test', 'destination': 'me@example.org'},
             follow=True,
         )
         self.assertContains(response, 'now forwards to me@example.org')
@@ -464,10 +464,10 @@ class RegistrationIdentityTests(_Base):
         )
         self._register('person@gmail.example', 'person')
         self.assertTrue(
-            Mailbox.objects.filter(local_part='person', domain__name='ifinmail.test').exists()
+            Mailbox.objects.filter(local_part='person', domain__name='scopemail.test').exists()
         )
         self.assertFalse(MailUser.objects.filter(email='person@gmail.example').exists())
-        user = authenticate(username='person@ifinmail.test', password=GOOD)
+        user = authenticate(username='person@scopemail.test', password=GOOD)
         self.assertIsNotNone(user)
         # Dovecot's passdb row matches the mailbox address and carries a usable hash.
         self.assertTrue(user.password_hash.startswith('$6$'))
@@ -482,14 +482,14 @@ class RegistrationIdentityTests(_Base):
             self.client.logout()
             self._register(f'{name}@ext.example', name)
             self.assertFalse(
-                MailUser.objects.filter(email=f'{name}@ifinmail.test').exists(), msg=name
+                MailUser.objects.filter(email=f'{name}@scopemail.test').exists(), msg=name
             )
         self.assertEqual(Mailbox.objects.count(), 1)
 
     @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
     def test_username_availability_uses_the_real_address_space(self) -> None:
         set_registration_open(True)
-        MailboxService.create('ifinmail.test', 'taken', GOOD)
+        MailboxService.create('scopemail.test', 'taken', GOOD)
         url = reverse('accounts:reg_check_username')
         self.assertFalse(
             json.loads(self.client.get(url, {'username': 'taken'}).content)['available']

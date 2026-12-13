@@ -1,5 +1,5 @@
 #!/bin/sh
-# ifinmail-log-rotate <log file>
+# scopemail-log-rotate <log file>
 # Keeps the Postfix log the console's threat digest reads from growing without bound: when it
 # passes MAIL_LOG_MAX_BYTES (default 16 MiB) it is moved to <file>.1 (replacing the previous one),
 # a fresh world-readable file takes its place and Postfix is told to reopen it. The digest reads

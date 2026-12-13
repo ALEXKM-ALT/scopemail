@@ -28,7 +28,7 @@ class Migration(migrations.Migration):
                 ('severity', models.CharField(default='info', max_length=32)),
             ],
             options={
-                'db_table': 'ifinmail_audit_event',
+                'db_table': 'scopemail_audit_event',
                 'ordering': ['-time'],
                 'managed': True,
             },

@@ -10,7 +10,7 @@
 # removes:
 #
 #   * images without a name (the ones each rebuild replaced);
-#   * ifinmail/* images with a tag other than "latest" that no container uses (test builds);
+#   * scopemail/* images with a tag other than "latest" that no container uses (test builds);
 #   * stopped containers of this stack that have been stopped for more than a day;
 #   * build cache unused for DOCKER_CLEAN_CACHE_DAYS days (default 7), and anything above
 #     DOCKER_CLEAN_CACHE_MAX (default 3GB), oldest first. When the disk is more than
@@ -60,7 +60,7 @@ while read -r ref id; do
     fi
     say "Removing unused image $ref"
     run docker image rm "$ref" >/dev/null
-done < <(docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}' | grep '^ifinmail/' || true)
+done < <(docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}' | grep '^scopemail/' || true)
 
 # Containers of this stack stopped for more than a day (compose recreates them when needed).
 run docker container prune -f --filter "label=com.docker.compose.project=$PROJECT" \

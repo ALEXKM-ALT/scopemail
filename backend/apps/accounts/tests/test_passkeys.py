@@ -329,7 +329,7 @@ class PolicyAndManagementTests(PasskeyBase):
         self.assertTrue(AuditEvent.objects.filter(action='passkey_removed').exists())
 
     def test_nobody_can_remove_someone_elses(self) -> None:
-        other = MailUser.objects.create_user('other@ifinmail.test', base.GOOD, is_staff=True)
+        other = MailUser.objects.create_user('other@scopemail.test', base.GOOD, is_staff=True)
         theirs = Passkey.objects.create(
             user=other, name='theirs', credential_id='abc', public_key='def'
         )
@@ -348,7 +348,7 @@ class PolicyAndManagementTests(PasskeyBase):
         self.client.logout()
         login = self.client.get(reverse('accounts:login'), **S)
         self.assertContains(login, 'Sign in with a passkey')
-        self.assertContains(login, 'ifinmail-passkeys.js')
+        self.assertContains(login, 'scopemail-passkeys.js')
 
     def test_it_is_in_the_settings_hub(self) -> None:
         self.assertIn(

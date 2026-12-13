@@ -1,5 +1,5 @@
 """
-Base Django settings for ifinmail.
+Base Django settings for scopemail.
 """
 
 import os
@@ -38,17 +38,17 @@ INSTALLED_APPS = [
     'corsheaders',
     'axes',
     'ninja',
-    # ifinmail core (cross-cutting foundation)
+    # scopemail core (cross-cutting foundation)
     'backend.apps.core.apps.CoreConfig',
     'backend.apps.core.storage.apps.StorageConfig',
     'backend.apps.core.telemetry.apps.TelemetryConfig',
-    # ifinmail platform services (audit trail, TLS, monitoring, runtime files)
+    # scopemail platform services (audit trail, TLS, monitoring, runtime files)
     'backend.apps.core.platform.apps.PlatformConfig',
     'backend.apps.core.plugins.apps.PluginsConfig',
     'backend.apps.core.releases.apps.ReleasesConfig',
     'backend.apps.core.assistant.apps.AssistantConfig',
     'backend.apps.core.website.apps.WebsiteConfig',
-    # ifinmail apps
+    # scopemail apps
     'backend.apps.accounts.apps.AccountsConfig',
     'backend.apps.devices.apps.DevicesConfig',
     'backend.apps.dns.apps.DNSConfig',
@@ -125,7 +125,7 @@ DATABASES: dict[str, dict[str, Any]] = {
         'CONN_HEALTH_CHECKS': True,
         'OPTIONS': {
             'sslmode': os.environ.get('DB_SSLMODE', 'prefer'),
-            'application_name': os.environ.get('DB_APPLICATION_NAME', 'ifinmail-api'),
+            'application_name': os.environ.get('DB_APPLICATION_NAME', 'scopemail-api'),
             'connect_timeout': int(os.environ.get('DB_CONNECT_TIMEOUT', '10')),
         },
     }
@@ -429,7 +429,7 @@ def check_critical_env_vars(app_configs, **kwargs) -> list[Error]:
                 Error(
                     f'Environment variable {var} is not set',
                     hint=hint,
-                    id='ifinmail.E001',
+                    id='scopemail.E001',
                 )
             )
 
@@ -448,7 +448,7 @@ def check_email_config(app_configs, **kwargs) -> list[Error]:
             Error(
                 'EMAIL_USE_TLS and EMAIL_USE_SSL cannot both be enabled',
                 hint='Set only one of EMAIL_USE_TLS or EMAIL_USE_SSL to True',
-                id='ifinmail.E002',
+                id='scopemail.E002',
             )
         )
 
@@ -462,7 +462,7 @@ def check_email_config(app_configs, **kwargs) -> list[Error]:
                     hint=(
                         'Set DEFAULT_FROM_EMAIL to a valid email address (e.g. noreply@example.com)'
                     ),
-                    id='ifinmail.E003',
+                    id='scopemail.E003',
                 )
             )
 
@@ -483,7 +483,7 @@ def check_password_hashing_backend(app_configs, **kwargs) -> list[Error]:
                     'or run the server from the project virtualenv; no mailbox '
                     'password can be set or changed without it'
                 ),
-                id='ifinmail.E004',
+                id='scopemail.E004',
             )
         ]
     return []

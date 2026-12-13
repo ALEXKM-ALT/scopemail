@@ -34,7 +34,7 @@ class GatewayBase(InboxBase):
         return token
 
     def gateway_on(self, **settings: object) -> None:
-        InstallationService.install('agent-gateway', settings, 'root@ifinmail.test')
+        InstallationService.install('agent-gateway', settings, 'root@scopemail.test')
 
     def rpc(self, payload: object, token: str | None = None, raw: bytes | None = None):  # noqa: ANN201
         headers = {'HTTP_AUTHORIZATION': f'Bearer {token or self.bearer}'} if token != '' else {}
@@ -66,7 +66,7 @@ class TransportTests(GatewayBase):
 
     def test_a_key_is_required(self) -> None:
         self.gateway_on()
-        for token in ('', 'ifm.nope.nope'):
+        for token in ('', 'spm.nope.nope'):
             with self.subTest(token=token):
                 response = self.rpc({'jsonrpc': '2.0', 'id': 1, 'method': 'ping'}, token)
                 self.assertEqual(response.status_code, 401)
@@ -98,7 +98,7 @@ class TransportTests(GatewayBase):
                 }).json()['result']  # fmt: skip
                 self.assertEqual(result['protocolVersion'], answered)
                 self.assertEqual(result['capabilities'], {'tools': {'listChanged': False}})
-                self.assertEqual(result['serverInfo']['name'], 'ifinmail')
+                self.assertEqual(result['serverInfo']['name'], 'scopemail')
                 self.assertIn('untrusted', result['instructions'])
 
     def test_notifications_errors_and_batches(self) -> None:
@@ -125,7 +125,7 @@ class ToolListTests(GatewayBase):
             {'create_inbox', 'list_inboxes', 'delete_inbox', 'list_messages', 'read_message',
              'get_code', 'wait_for_message'},
         )  # fmt: skip
-        sender = self.bearer_key(['mail.send'], allowed_senders=['bot@ifinmail.test'])
+        sender = self.bearer_key(['mail.send'], allowed_senders=['bot@scopemail.test'])
         self.assertEqual(self.tool_names(sender), {'send_email', 'approval_status'})
         self.assertEqual(
             self.tool_names(self.bearer_key(['audit.view', 'console.access'])),
@@ -134,11 +134,11 @@ class ToolListTests(GatewayBase):
 
     def test_send_can_be_switched_off(self) -> None:
         self.gateway_on(allow_send=False)
-        sender = self.bearer_key(['mail.send'], allowed_senders=['bot@ifinmail.test'])
+        sender = self.bearer_key(['mail.send'], allowed_senders=['bot@scopemail.test'])
         self.assertEqual(self.tool_names(sender), {'approval_status'})
         _result, error = self.tool(
             'send_email',
-            {'from': 'bot@ifinmail.test', 'to': ['a@example.org'], 'subject': 's', 'text': 't'},
+            {'from': 'bot@scopemail.test', 'to': ['a@example.org'], 'subject': 's', 'text': 't'},
             sender,
         )
         self.assertTrue(error)
@@ -172,7 +172,7 @@ class InboxToolTests(GatewayBase):
         return result['address']
 
     def test_needs_the_agent_inboxes_plugin(self) -> None:
-        InstallationService.uninstall('agent-inboxes', 'root@ifinmail.test')
+        InstallationService.uninstall('agent-inboxes', 'root@scopemail.test')
         result, error = self.tool('create_inbox')
         self.assertTrue(error)
         self.assertIn('Agent inboxes', result['error'])
@@ -215,7 +215,7 @@ class InboxToolTests(GatewayBase):
         self.assertIn('untrusted', found['note'])
 
     def test_a_held_message_is_not_shown(self) -> None:
-        InstallationService.install('injection-shield', {'action': 'hold'}, 'root@ifinmail.test')
+        InstallationService.install('injection-shield', {'action': 'hold'}, 'root@scopemail.test')
         address = self.make_inbox()
         uid = self.store.deliver(address, message(to=address, html=HIDDEN))
         found, _ = self.tool('read_message', {'address': address, 'uid': uid})
@@ -243,7 +243,7 @@ class InboxToolTests(GatewayBase):
     def test_a_revoked_permission_removes_the_tools(self) -> None:
         from backend.apps.accounts.models import MailUser
 
-        person = MailUser.objects.create_user('ops@ifinmail.test', base.GOOD, is_staff=True)
+        person = MailUser.objects.create_user('ops@scopemail.test', base.GOOD, is_staff=True)
         _row, token = TokenService.create(person, 'agent', ['agents.manage'], expires_in_days=30)
         self.assertIn('create_inbox', self.tool_names(token))
         MailUser.objects.filter(pk=person.pk).update(is_staff=False)  # the person lost the rights
@@ -254,7 +254,7 @@ class InboxToolTests(GatewayBase):
 
 class SendToolTests(GatewayBase):
     BODY = {
-        'from': 'bot@ifinmail.test',
+        'from': 'bot@scopemail.test',
         'to': ['ana@example.org'],
         'subject': 'Hello',
         'text': 'Hi Ana',
@@ -264,7 +264,7 @@ class SendToolTests(GatewayBase):
         super().setUp()
         self.gateway_on()
         self.sender = self.bearer_key(
-            ['mail.send', 'agents.manage'], allowed_senders=['bot@ifinmail.test']
+            ['mail.send', 'agents.manage'], allowed_senders=['bot@scopemail.test']
         )
 
     def test_sends_plain_text_like_the_api(self) -> None:
@@ -280,7 +280,7 @@ class SendToolTests(GatewayBase):
 
     def test_the_send_rules_apply(self) -> None:
         result, error = self.tool(
-            'send_email', {**self.BODY, 'from': 'ceo@ifinmail.test'}, self.sender
+            'send_email', {**self.BODY, 'from': 'ceo@scopemail.test'}, self.sender
         )
         self.assertTrue(error)
         self.assertEqual(len(mail.outbox), 0)
@@ -288,7 +288,7 @@ class SendToolTests(GatewayBase):
         self.assertTrue(error)  # not a property of the tool
 
     def test_held_for_approval(self) -> None:
-        InstallationService.install('human-approval', {'rule': 'all'}, 'root@ifinmail.test')
+        InstallationService.install('human-approval', {'rule': 'all'}, 'root@scopemail.test')
         result, _ = self.tool('send_email', self.BODY, self.sender)
         self.assertEqual(result['status'], 'pending_approval')
         self.assertEqual([m for m in mail.outbox if m.subject == 'Hello'], [])
@@ -297,15 +297,15 @@ class SendToolTests(GatewayBase):
         )
         self.assertFalse(error)
         self.assertEqual(status['status'], PendingMessage.PENDING)
-        other = self.bearer_key(['mail.send'], allowed_senders=['bot@ifinmail.test'])
+        other = self.bearer_key(['mail.send'], allowed_senders=['bot@scopemail.test'])
         _status, error = self.tool('approval_status', {'approval_id': result['approval_id']}, other)
         self.assertTrue(error)
 
     def test_suppressed_recipients_are_left_out(self) -> None:
         from backend.apps.mail.services import compliance
 
-        InstallationService.install('sender-compliance', {}, 'root@ifinmail.test')
-        compliance.suppress('ifinmail.test', 'ana@example.org', 'manual')
+        InstallationService.install('sender-compliance', {}, 'root@scopemail.test')
+        compliance.suppress('scopemail.test', 'ana@example.org', 'manual')
         result, error = self.tool(
             'send_email', {**self.BODY, 'to': ['ana@example.org', 'bo@example.org']}, self.sender
         )

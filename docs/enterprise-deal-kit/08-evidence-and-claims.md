@@ -1,7 +1,7 @@
 # 08 — Evidence and claims
 
 **Purpose:** make every customer-facing claim traceable, and make the gaps impossible to forget.
-**Baseline:** release candidate `v0.1.0` (untagged) · **Verified locally:** 2026-12-10 · **Owner:** `[SIGNATORY]`
+**Baseline:** release candidate `v0.1.0` (untagged) · **Verified locally:** 2026-12-11 · **Owner:** `[SIGNATORY]`
 
 > A claim without a command, a document or a dated record is marketing. This file is how ScopeMail
 > keeps the difference.
@@ -69,12 +69,12 @@ Do not round up. "Almost 4" is 3.5. "Enterprise-grade" is not a level.
 |---|---|---|
 | Test suite | **2,277 passed, 64 skipped** in 684 s | Local `pytest --reuse-db -n auto -q --cov=backend` |
 | Coverage gate | **70% required**; measured **85.52%** on 2026-12-10 | `pyproject.toml`; local run and CI step |
-| Ruff lint | **Clean** (746 backend files) | Local + CI |
+| Ruff lint | **Clean** (748 backend files) | Local + CI |
 | Ruff format | **Clean** | Local + CI |
 | Strict mypy | **Clean** (API/storage scope) | Local + CI |
 | Django deploy check | **Exit 0**, 5 warnings under `testing` settings | Local + CI |
 | Webmail build | **Succeeds** | Local `npm run build` |
-| `pip-audit` | **Not run locally** | CI on change + weekly |
+| `pip-audit` | **Clean** — no known vulnerabilities (2026-12-11) | Local `pip-audit -r requirements/prod.lock --disable-pip`; CI on change + weekly |
 | gitleaks | **Not run locally** | CI |
 | Compose validation | **Not run locally** (no Docker) | CI |
 | shellcheck | **Not run locally** | CI |

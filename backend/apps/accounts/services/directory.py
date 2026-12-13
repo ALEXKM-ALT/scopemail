@@ -78,7 +78,7 @@ class Entry:
 
     @property
     def uid(self) -> str:
-        return f'ifinmail-{self.user_id}'
+        return f'scopemail-{self.user_id}'
 
     @property
     def filename(self) -> str:

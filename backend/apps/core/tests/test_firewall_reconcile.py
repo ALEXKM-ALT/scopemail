@@ -38,7 +38,7 @@ class ReconcileTests(MailTablesTestCase):
         self.assertTrue(EntryPointService.reconcile())
         text = read_runtime_file(RULES_FILE)
         assert text is not None
-        self.assertIn('table inet ifinmail', text)
+        self.assertIn('table inet scopemail', text)
         self.assertIn('limit rate over 120/minute', text)  # the default cap is in the rules
         self.assertEqual(text, EntryPointService.render())
 

@@ -162,7 +162,7 @@ DNS_NS_HOSTS=ns1.$MAIL_HOSTNAME,ns2.$MAIL_HOSTNAME
 
 BACKUP_RETENTION_DAYS=30
 BACKUP_ENCRYPT=true
-BACKUP_GPG_RECIPIENT=${BACKUP_GPG_RECIPIENT:-ifinmail-backup@$DOMAIN}
+BACKUP_GPG_RECIPIENT=${BACKUP_GPG_RECIPIENT:-scopemail-backup@$DOMAIN}
 BACKUP_GPG_PASSPHRASE=$(rand_b64 32)
 
 # --- Console security ---
@@ -205,10 +205,10 @@ record_install_dir() {
     # The console's first sign-in hint names the file that holds the installer's password.
     local dir
     dir="$(cd "$PROVISIONING_DIR/.." && pwd)"
-    if grep -q '^IFINMAIL_INSTALL_DIR=' "$ENV_FILE"; then
-        sed -i "s|^IFINMAIL_INSTALL_DIR=.*|IFINMAIL_INSTALL_DIR=$dir|" "$ENV_FILE"
+    if grep -q '^SCOPEMAIL_INSTALL_DIR=' "$ENV_FILE"; then
+        sed -i "s|^SCOPEMAIL_INSTALL_DIR=.*|SCOPEMAIL_INSTALL_DIR=$dir|" "$ENV_FILE"
     else
-        echo "IFINMAIL_INSTALL_DIR=$dir" >> "$ENV_FILE"
+        echo "SCOPEMAIL_INSTALL_DIR=$dir" >> "$ENV_FILE"
     fi
 }
 
@@ -299,7 +299,7 @@ ensure_dkim() {
 }
 
 ensure_backup_gpg_key() {
-    local gpg_key_id="${BACKUP_GPG_RECIPIENT:-ifinmail-backup@$DOMAIN}"
+    local gpg_key_id="${BACKUP_GPG_RECIPIENT:-scopemail-backup@$DOMAIN}"
     local gpg_pass="${BACKUP_GPG_PASSPHRASE:-}"
 
     if gpg --list-keys "$gpg_key_id" >/dev/null 2>&1; then
@@ -315,11 +315,11 @@ ensure_backup_gpg_key() {
 
     echo "Generating GPG backup key ($gpg_key_id)..."
     cat > /tmp/gpg-batch.txt << GPGBATCH
-%echo Generating ifinmail backup GPG key
+%echo Generating scopemail backup GPG key
 Key-Type: RSA
 Key-Length: 4096
 Key-Usage: encrypt
-Name-Real: ifinmail Backup
+Name-Real: scopemail Backup
 Name-Email: $gpg_key_id
 Expire-Date: 0
 Passphrase: $gpg_pass
@@ -477,7 +477,7 @@ ensure_db_grants() {
 
 ensure_backup_schedule() {
     # Daily encrypted backup via cron; the console shows when it last succeeded.
-    local cron_file="/etc/cron.d/ifinmail-backup"
+    local cron_file="/etc/cron.d/scopemail-backup"
     local repo_root
     repo_root="$(cd "$PROVISIONING_DIR/.." && pwd)"
     if [ ! -d /etc/cron.d ] || [ ! -w /etc/cron.d ]; then
@@ -489,18 +489,18 @@ ensure_backup_schedule() {
 # Installed by ScopeMail provision.sh. Runs a full backup every day.
 SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-15 3 * * * root cd $repo_root && set -a && . provisioning/.env && set +a && BACKUP_ENCRYPT=true make backup >> /var/log/ifinmail-backup.log 2>&1
+15 3 * * * root cd $repo_root && set -a && . provisioning/.env && set +a && BACKUP_ENCRYPT=true make backup >> /var/log/scopemail-backup.log 2>&1
 # Weekly restore drill: proves the latest backup actually restores (non-destructive).
-30 4 * * 0 root cd $repo_root && set -a && . provisioning/.env && set +a && bash provisioning/scripts/restore_test.sh >> /var/log/ifinmail-restore-test.log 2>&1
+30 4 * * 0 root cd $repo_root && set -a && . provisioning/.env && set +a && bash provisioning/scripts/restore_test.sh >> /var/log/scopemail-restore-test.log 2>&1
 # Daily Docker clean-up: old build cache and replaced images, so updates never fill the disk.
-50 4 * * * root cd $repo_root && bash provisioning/scripts/docker_clean.sh >> /var/log/ifinmail-docker-clean.log 2>&1
+50 4 * * * root cd $repo_root && bash provisioning/scripts/docker_clean.sh >> /var/log/scopemail-docker-clean.log 2>&1
 CRON
     chmod 644 "$cron_file"
     echo "Daily backup scheduled in $cron_file (03:15); weekly restore drill on Sundays (04:30);"
     echo "daily Docker clean-up (04:50)."
 }
 
-MANIFEST_DIR="${IFINMAIL_STATE_DIR:-/var/lib/ifinmail}"
+MANIFEST_DIR="${SCOPEMAIL_STATE_DIR:-/var/lib/scopemail}"
 MANIFEST="$MANIFEST_DIR/manifest"
 
 manifest_note() { # "created <path>" | "installed <package>": what uninstall.sh may undo
@@ -588,8 +588,8 @@ ensure_kernel_settings() {
     fi
 
     if [ -d /etc/sysctl.d ] && [ -w /etc/sysctl.d ]; then
-        manifest_note "created /etc/sysctl.d/99-ifinmail.conf"
-        cat > /etc/sysctl.d/99-ifinmail.conf <<EOF
+        manifest_note "created /etc/sysctl.d/99-scopemail.conf"
+        cat > /etc/sysctl.d/99-scopemail.conf <<EOF
 vm.overcommit_memory = 1
 EOF
     fi

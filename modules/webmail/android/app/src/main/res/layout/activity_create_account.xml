@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ifm_bg"
+    android:background="@color/spm_bg"
     android:fillViewport="true">
 
 <LinearLayout
@@ -26,7 +26,7 @@
         android:layout_marginTop="16dp"
         android:text="Create account"
         android:textSize="22sp"
-        android:textColor="@color/ifm_text_primary"
+        android:textColor="@color/spm_text_primary"
         android:fontFamily="sans-serif-medium"/>
 
     <TextView
@@ -35,7 +35,7 @@
         android:layout_marginTop="4dp"
         android:text="Join ScopeMail today"
         android:textSize="14sp"
-        android:textColor="@color/ifm_text_secondary"/>
+        android:textColor="@color/spm_text_secondary"/>
 
     <com.google.android.material.textfield.TextInputLayout
         style="@style/IfmTextInput"
@@ -105,7 +105,7 @@
         android:layout_marginTop="16dp"
         android:gravity="center"
         android:textSize="12sp"
-        android:textColor="@color/ifm_text_secondary"
+        android:textColor="@color/spm_text_secondary"
         android:text="By creating an account you agree to our Terms &amp; Privacy Policy."/>
 
     <TextView
@@ -116,7 +116,7 @@
         android:layout_marginBottom="16dp"
         android:gravity="center"
         android:text="Already have an account? Sign in"
-        android:textColor="@color/ifm_primary"
+        android:textColor="@color/spm_primary"
         android:textSize="13sp"/>
 
 </LinearLayout>

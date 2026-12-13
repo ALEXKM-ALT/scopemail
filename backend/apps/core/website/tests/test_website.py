@@ -170,7 +170,7 @@ class PublicPagesTests(MailTablesTestCase):
         self.assertNotIn('Everything a mail server needs', html)
         self.assertIn('<title>Contoso features', html)
         self.assertIn('content="About Contoso mail"', html)
-        self.assertIn('ifinmail-site-header', html)  # same chrome
+        self.assertIn('scopemail-site-header', html)  # same chrome
 
     def test_custom_with_no_text_shows_the_standard_page(self) -> None:
         self.install(**modes(features='custom'))
@@ -210,7 +210,9 @@ class PublicPagesTests(MailTablesTestCase):
         content.save('about', {'heading': 'Us', 'body': 'x'}, 'a@x.test')
         self.install(**modes(about='off'))
         self.assertEqual(self.client.get(PAGE_URLS['about'] + '?preview=custom').status_code, 404)
-        admin = MailUser.objects.create_user('root@ifinmail.test', 'Correct-Horse-9', is_staff=True)
+        admin = MailUser.objects.create_user(
+            'root@scopemail.test', 'Correct-Horse-9', is_staff=True
+        )
         self.client.force_login(admin, backend=MODEL_BACKEND)
         session = self.client.session
         session['mfa_verified_at'] = timezone.now().isoformat()
@@ -256,7 +258,9 @@ class StarterTests(MailTablesTestCase):
 class EditorTests(MailTablesTestCase):
     def setUp(self) -> None:
         super().setUp()
-        admin = MailUser.objects.create_user('root@ifinmail.test', 'Correct-Horse-9', is_staff=True)
+        admin = MailUser.objects.create_user(
+            'root@scopemail.test', 'Correct-Horse-9', is_staff=True
+        )
         self.client.force_login(admin, backend=MODEL_BACKEND)
         session = self.client.session
         session['mfa_verified_at'] = timezone.now().isoformat()

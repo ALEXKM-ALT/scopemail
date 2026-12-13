@@ -65,7 +65,7 @@ class ParseTests(SimpleTestCase):
     def test_a_local_delivery_failure_has_no_destination(self) -> None:
         event = self.parse(
             pf(
-                'postfix/lmtp[91]: CCC333: to=<alex@ifinmail.test>, relay=dovecot[/run/lmtp], '
+                'postfix/lmtp[91]: CCC333: to=<alex@scopemail.test>, relay=dovecot[/run/lmtp], '
                 'delay=0.1, dsn=4.2.0, status=deferred (451 4.2.0 mailbox busy)'
             )
         )
@@ -75,12 +75,12 @@ class ParseTests(SimpleTestCase):
     def test_the_sending_mailbox_is_read_from_the_queue_line(self) -> None:
         event = self.parse(
             pf(
-                'postfix/qmgr[88]: DDD444: from=<Alex@IfinMail.test>, size=2048, nrcpt=1 '
+                'postfix/qmgr[88]: DDD444: from=<Alex@ScopeMail.test>, size=2048, nrcpt=1 '
                 '(queue active)'
             )
         )
         assert event is not None
-        self.assertEqual((event.kind, event.sender), ('received', 'alex@ifinmail.test'))
+        self.assertEqual((event.kind, event.sender), ('received', 'alex@scopemail.test'))
 
     def test_a_status_line_without_a_dsn_still_parses(self) -> None:
         event = self.parse(
@@ -151,8 +151,8 @@ def ev(
 class AggregateTests(SimpleTestCase):
     def test_counts_reasons_destinations_and_senders(self) -> None:
         events = [
-            ev('received', domain='', ref='Q1', sender='alex@ifinmail.test'),
-            ev('received', domain='', ref='Q2', sender='sam@ifinmail.test'),
+            ev('received', domain='', ref='Q1', sender='alex@scopemail.test'),
+            ev('received', domain='', ref='Q2', sender='sam@scopemail.test'),
             ev('sent', 'gmail.com', 'Q1'),
             ev('bounced', 'example.com', 'Q2', '5.1.1', 'User unknown'),
             ev('deferred', 'outlook.com', 'Q3', '4.7.0', 'rate limited, try again later'),
@@ -162,8 +162,8 @@ class AggregateTests(SimpleTestCase):
         self.assertEqual(data['reasons']['bounced'], {'unknown_recipient': 1})
         self.assertEqual(data['reasons']['deferred'], {'rate_limited': 1})
         self.assertEqual(data['domains']['gmail.com'], [1, 0, 0])
-        self.assertEqual(data['senders']['alex@ifinmail.test'], [1, 0, 0])
-        self.assertEqual(data['senders']['sam@ifinmail.test'], [0, 0, 1])
+        self.assertEqual(data['senders']['alex@scopemail.test'], [1, 0, 0])
+        self.assertEqual(data['senders']['sam@scopemail.test'], [0, 0, 1])
         self.assertIn('unknown_recipient', data['examples'])
 
     def test_local_delivery_failures_are_counted_apart(self) -> None:
@@ -317,7 +317,7 @@ class IntegrationTests(base.AssistantBase):
             patch('backend.apps.core.telemetry.threats.digest.access_log.read_window') as win,
             patch('backend.apps.core.telemetry.threats.digest.mail_log.read_window_with_stats', return_value=([], {})),
             patch('backend.apps.core.telemetry.threats.digest.send_mail') as mail,
-            patch('backend.apps.mail.services.containment._recipients_of_alerts', return_value=['owner@ifinmail.test']),
+            patch('backend.apps.mail.services.containment._recipients_of_alerts', return_value=['owner@scopemail.test']),
         ):  # fmt: skip
             win.return_value = type(
                 'R', (), {'requests': [], 'skipped_bytes': 0, 'available': True}
@@ -358,7 +358,7 @@ class IntegrationTests(base.AssistantBase):
         )
         dash = self.client.get(reverse('accounts:dashboard'))
         self.assertContains(dash, 'Outgoing mail delivery')
-        self.assertContains(dash, 'ifinmail-delivery--bad')
+        self.assertContains(dash, 'scopemail-delivery--bad')
         page = self.client.get(reverse('accounts:logs_report'), {'period': 'day'})
         self.assertContains(page, 'Why they failed')
         self.assertContains(page, 'Blocked for reputation')

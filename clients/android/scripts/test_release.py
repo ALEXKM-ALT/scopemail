@@ -39,10 +39,10 @@ class PropertiesTests(unittest.TestCase):
         self.addCleanup(patcher.stop)
 
     def test_a_value_is_replaced_and_everything_else_is_kept(self) -> None:
-        self.path.write_bytes(b'# note\r\nifinmail.versionCode=1\r\nother=x\r\nifinmail.versionName=1.0\r\n')
-        release.set_prop('ifinmail.versionCode', '10100')
+        self.path.write_bytes(b'# note\r\nscopemail.versionCode=1\r\nother=x\r\nscopemail.versionName=1.0\r\n')
+        release.set_prop('scopemail.versionCode', '10100')
         text = self.path.read_bytes().decode()
-        self.assertEqual(text, '# note\r\nifinmail.versionCode=10100\r\nother=x\r\nifinmail.versionName=1.0\r\n')
+        self.assertEqual(text, '# note\r\nscopemail.versionCode=10100\r\nother=x\r\nscopemail.versionName=1.0\r\n')
 
     def test_a_missing_value_is_appended(self) -> None:
         self.path.write_text('a=1\n', encoding='utf-8')

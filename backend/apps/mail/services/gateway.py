@@ -44,7 +44,7 @@ class Caller:
 
     @property
     def actor(self) -> str:
-        return f'mcp:ifm_{self.key_prefix} ({self.user_email})'
+        return f'mcp:spm_{self.key_prefix} ({self.user_email})'
 
 
 @dataclass(frozen=True)
@@ -251,7 +251,7 @@ def _send_email(caller: Caller, args: dict) -> dict:
         html=None,  # agents write plain text; no HTML from a model reaches a recipient
     )
     key = SendingKey(
-        key_id=f'ifm_{caller.key_prefix}',
+        key_id=f'spm_{caller.key_prefix}',
         allowed_senders=caller.allowed_senders,
         daily_recipients=caller.send_limit_per_day,
         sandbox=caller.sandbox,

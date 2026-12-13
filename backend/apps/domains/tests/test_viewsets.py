@@ -37,7 +37,7 @@ class DomainViewsetTests(MailTablesTestCase):
 
     def test_get_domain_known_and_unknown(self) -> None:
         self.make_domain()
-        self.assertEqual(get_domain('ifinmail.test').name, 'ifinmail.test')
+        self.assertEqual(get_domain('scopemail.test').name, 'scopemail.test')
         self.assertIsNone(get_domain('nope.test'))
 
     def test_get_stats_counts(self) -> None:
@@ -48,7 +48,7 @@ class DomainViewsetTests(MailTablesTestCase):
 
     def test_list_dkim_keys_never_exposes_private_keys(self) -> None:
         DKIMService.ensure(self.make_domain())
-        keys = list_dkim_keys('ifinmail.test')
+        keys = list_dkim_keys('scopemail.test')
         self.assertEqual(len(keys), 1)
         self.assertEqual(keys[0].selector, 'default')
         self.assertFalse(hasattr(keys[0], 'private_key'))
@@ -62,9 +62,9 @@ class VerificationViewsetTests(MailTablesTestCase):
     def test_verify_shapes_service_result(self) -> None:
         self.make_domain()
         with patch(_LOOKUP, return_value=[]):
-            out = verify_domain('ifinmail.test')
+            out = verify_domain('scopemail.test')
         self.assertIsInstance(out, VerificationOut)
-        self.assertEqual(out.domain, 'ifinmail.test')
+        self.assertEqual(out.domain, 'scopemail.test')
         self.assertEqual(set(out.checks), {'mx', 'spf', 'dkim', 'dmarc'})
         self.assertFalse(out.accepts_mail)
 
@@ -78,7 +78,7 @@ class ProvisioningViewsetTests(MailTablesTestCase):
                 return_value='203.0.113.5',
             ),
         ):
-            out = provision_domain('ifinmail.test')
+            out = provision_domain('scopemail.test')
         self.assertIsInstance(out, ProvisionResultOut)
         self.assertTrue(out.created)
         self.assertTrue([s for s in out.steps if s.name == 'DKIM key'])
@@ -94,13 +94,13 @@ class ProvisioningViewsetTests(MailTablesTestCase):
         domain = self.make_domain()
         Mailbox.objects.create(domain=domain, local_part='alice')
         with self.assertRaises(DomainProvisioningError):
-            remove_domain('ifinmail.test')
+            remove_domain('scopemail.test')
 
 
 class SerializerUnitTests(MailTablesTestCase):
     def test_verification_out_from_result(self) -> None:
         result = VerificationResult(
-            domain='ifinmail.test',
+            domain='scopemail.test',
             mx=DNSCheck(CheckStatus.PASS),
             spf=DNSCheck(CheckStatus.FAIL, 'no spf'),
             dkim=DNSCheck(CheckStatus.ERROR),
@@ -113,7 +113,7 @@ class SerializerUnitTests(MailTablesTestCase):
         self.assertEqual(out.checks['spf']['detail'], 'no spf')
 
     def test_provision_result_out_from_result(self) -> None:
-        result = ProvisionResult(domain='ifinmail.test', created=True)
+        result = ProvisionResult(domain='scopemail.test', created=True)
         result.steps.append(ProvisionStep('DKIM key', StepStatus.OK, 'done'))
         out = ProvisionResultOut.from_result(result)
         self.assertTrue(out.ok)

@@ -26,7 +26,7 @@ class MFASnoozeTests(MailTablesTestCase):
         from backend.apps.accounts.services.setup_state import SetupState
 
         SetupState.mark_complete()
-        self.user = MailUser.objects.create_user('admin@ifinmail.test', GOOD, is_staff=True)
+        self.user = MailUser.objects.create_user('admin@scopemail.test', GOOD, is_staff=True)
         self.client.force_login(self.user)
 
     def test_without_a_snooze_console_pages_offer_enrollment(self) -> None:

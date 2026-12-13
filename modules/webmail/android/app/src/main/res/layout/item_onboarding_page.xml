@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/ifm_primary"
+    android:background="@color/spm_primary"
     android:padding="32dp"
     android:gravity="center_horizontal">
 
@@ -67,6 +67,6 @@
         android:layout_height="wrap_content"
         android:text="Next"
         android:backgroundTint="#FFFFFF"
-        android:textColor="@color/ifm_primary"/>
+        android:textColor="@color/spm_primary"/>
 
 </LinearLayout>

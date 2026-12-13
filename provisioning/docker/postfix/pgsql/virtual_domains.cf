@@ -2,5 +2,5 @@
 user = postfix
 password = __POSTFIX_DB_PASSWORD__
 hosts = postgres
-dbname = ifinmail
+dbname = scopemail
 query = SELECT name FROM domains WHERE name = '%s' AND verified = TRUE

@@ -4,43 +4,43 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Request Error — ifinmail</title>
+<title>Request Error — scopemail</title>
 <style>
 /*
- * ifinmail static error page — 40x
+ * scopemail static error page — 40x
  * Self-contained (served directly by nginx when Django is down).
- * Inline design tokens synced with ifinmail-variables.css v2.0.
+ * Inline design tokens synced with scopemail-variables.css v2.0.
  * Update this file when the design system changes.
  */
 :root {
-  --ifinmail-color-primary: #1A56DB;
-  --ifinmail-color-primary-hover: #1648c0;
-  --ifinmail-color-primary-tint: #E8F0FE;
-  --ifinmail-color-brand: #0F2B5B;
-  --ifinmail-color-text-primary: #111827;
-  --ifinmail-color-text-secondary: #374151;
-  --ifinmail-color-text-muted: #656d7a;
-  --ifinmail-color-border: #D1D5DB;
-  --ifinmail-color-border-light: #E5E7EB;
-  --ifinmail-color-surface-1: #F9FAFB;
-  --ifinmail-color-surface-2: #F3F4F6;
-  --ifinmail-color-white: #FFFFFF;
-  --ifinmail-on-primary: #FFFFFF;
-  --ifinmail-color-danger: #DC2626;
-  --ifinmail-color-danger-tint: #FEE2E2;
-  --ifinmail-font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
-  --ifinmail-radius: 0.5rem;        /* 8px — buttons, cards */
-  --ifinmail-radius-dialog: 0.75rem; /* 12px — auth cards */
-  --ifinmail-space-4: 1rem;
-  --ifinmail-space-6: 1.5rem;
+  --scopemail-color-primary: #1A56DB;
+  --scopemail-color-primary-hover: #1648c0;
+  --scopemail-color-primary-tint: #E8F0FE;
+  --scopemail-color-brand: #0F2B5B;
+  --scopemail-color-text-primary: #111827;
+  --scopemail-color-text-secondary: #374151;
+  --scopemail-color-text-muted: #656d7a;
+  --scopemail-color-border: #D1D5DB;
+  --scopemail-color-border-light: #E5E7EB;
+  --scopemail-color-surface-1: #F9FAFB;
+  --scopemail-color-surface-2: #F3F4F6;
+  --scopemail-color-white: #FFFFFF;
+  --scopemail-on-primary: #FFFFFF;
+  --scopemail-color-danger: #DC2626;
+  --scopemail-color-danger-tint: #FEE2E2;
+  --scopemail-font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --scopemail-radius: 0.5rem;        /* 8px — buttons, cards */
+  --scopemail-radius-dialog: 0.75rem; /* 12px — auth cards */
+  --scopemail-space-4: 1rem;
+  --scopemail-space-6: 1.5rem;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
-  font-family: var(--ifinmail-font-ui);
-  background: var(--ifinmail-color-surface-1);
-  color: var(--ifinmail-color-text-primary);
+  font-family: var(--scopemail-font-ui);
+  background: var(--scopemail-color-surface-1);
+  color: var(--scopemail-color-text-primary);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -55,7 +55,7 @@ body {
 .error-code {
   font-size: 5rem;
   font-weight: 700;
-  color: var(--ifinmail-color-border);
+  color: var(--scopemail-color-border);
   line-height: 1;
   margin-bottom: 0.75rem;
   letter-spacing: -0.03em;
@@ -65,7 +65,7 @@ h1 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }
 
 p {
   font-size: 0.9375rem;
-  color: var(--ifinmail-color-text-muted);
+  color: var(--scopemail-color-text-muted);
   margin-bottom: 0.5rem;
   max-width: 420px;
   line-height: 1.6;
@@ -73,12 +73,12 @@ p {
 
 p.sub {
   font-size: 0.8125rem;
-  color: var(--ifinmail-color-text-muted);
+  color: var(--scopemail-color-text-muted);
   margin-bottom: 2rem;
 }
 
 p.sub a {
-  color: var(--ifinmail-color-primary);
+  color: var(--scopemail-color-primary);
   text-decoration: underline;
 }
 
@@ -89,46 +89,46 @@ p.sub a {
   justify-content: center;
 }
 
-/* Buttons — matches .ifinmail-btn spec */
+/* Buttons — matches .scopemail-btn spec */
 a.btn {
   display: inline-flex;
   align-items: center;
   height: 40px;
   padding: 0 1.25rem;
-  border-radius: var(--ifinmail-radius);
+  border-radius: var(--scopemail-radius);
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
   transition: background 0.15s, box-shadow 0.15s;
   cursor: pointer;
-  font-family: var(--ifinmail-font-ui);
+  font-family: var(--scopemail-font-ui);
 }
 
 a.btn-primary {
-  background: var(--ifinmail-color-primary);
-  color: var(--ifinmail-on-primary);
+  background: var(--scopemail-color-primary);
+  color: var(--scopemail-on-primary);
 }
 
 a.btn-primary:hover {
-  background: var(--ifinmail-color-primary-hover);
+  background: var(--scopemail-color-primary-hover);
 }
 
 a.btn-secondary {
-  background: var(--ifinmail-color-white);
-  color: var(--ifinmail-color-text-secondary);
-  border: 1px solid var(--ifinmail-color-border);
+  background: var(--scopemail-color-white);
+  color: var(--scopemail-color-text-secondary);
+  border: 1px solid var(--scopemail-color-border);
 }
 
 a.btn-secondary:hover {
-  background: var(--ifinmail-color-surface-2);
-  border-color: var(--ifinmail-color-text-muted);
+  background: var(--scopemail-color-surface-2);
+  border-color: var(--scopemail-color-text-muted);
 }
 
 .brand {
   position: fixed;
   bottom: 1.5rem;
   font-size: 0.75rem;
-  color: var(--ifinmail-color-text-muted);
+  color: var(--scopemail-color-text-muted);
 }
 </style>
 </head>
@@ -140,6 +140,6 @@ a.btn-secondary:hover {
 <div class="actions">
   <a href="/" class="btn btn-primary">Return Home</a>
 </div>
-<div class="brand">ifinmail</div>
+<div class="brand">scopemail</div>
 </body>
 </html>

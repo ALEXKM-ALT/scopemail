@@ -20,7 +20,7 @@ DEFAULT_CHANNEL: str = Channel.STABLE.value
 
 # The application id every uploaded Android build must carry, unless the install overrides it
 # with ``RELEASES_ANDROID_PACKAGE`` (a white-label build of the client).
-DEFAULT_ANDROID_PACKAGE = 'com.ifinmail'
+DEFAULT_ANDROID_PACKAGE = 'com.scopemail'
 
 APK_CONTENT_TYPE = 'application/vnd.android.package-archive'
 

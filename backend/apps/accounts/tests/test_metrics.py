@@ -22,8 +22,8 @@ class MetricsTests(MailTablesTestCase):
         super().setUp()
         cache.clear()
         RoleService.ensure_seed()
-        Domain.objects.create(name='ifinmail.test')
-        self.user = MailUser.objects.create_user('api@ifinmail.test', GOOD, is_staff=True)
+        Domain.objects.create(name='scopemail.test')
+        self.user = MailUser.objects.create_user('api@scopemail.test', GOOD, is_staff=True)
         _, self.plain = TokenService.create(
             self.user, 'scraper', ['audit.view'], expires_in_days=30
         )
@@ -44,16 +44,16 @@ class MetricsTests(MailTablesTestCase):
         self.assertTrue(response['Content-Type'].startswith('text/plain; version=0.0.4'))
         body = response.content.decode()
         for series in (
-            'ifinmail_up 1',
-            'ifinmail_audit_chain_ok 1',
-            'ifinmail_domains 1',
-            'ifinmail_mailboxes ',
-            '# TYPE ifinmail_health_check_status gauge',
-            'ifinmail_health_check_status{check="',
-            'ifinmail_health_checked_timestamp_seconds ',
+            'scopemail_up 1',
+            'scopemail_audit_chain_ok 1',
+            'scopemail_domains 1',
+            'scopemail_mailboxes ',
+            '# TYPE scopemail_health_check_status gauge',
+            'scopemail_health_check_status{check="',
+            'scopemail_health_checked_timestamp_seconds ',
         ):
             self.assertIn(series, body)
-        self.assertRegex(body, r'ifinmail_audit_events [1-9]')
+        self.assertRegex(body, r'scopemail_audit_events [1-9]')
         # Every non-comment line is "name{labels} number".
         for line in body.splitlines():
             if line and not line.startswith('#'):
@@ -66,10 +66,10 @@ class MetricsTests(MailTablesTestCase):
         AuditService.record(action='b', user='x')
         AuditEvent.objects.filter(seq=1).update(detail='forged')
         cache.clear()
-        self.assertIn('ifinmail_audit_chain_ok 0', self._get(self.plain).content.decode())
+        self.assertIn('scopemail_audit_chain_ok 0', self._get(self.plain).content.decode())
 
     def test_leaks_no_addresses_or_secrets(self) -> None:
         body = self._get(self.plain).content.decode()
         # check names such as 'installer-password' are fine; values and identities are not
-        for forbidden in ('@', 'ifm.', GOOD, self.plain, 'api@ifinmail.test'):
+        for forbidden in ('@', 'spm.', GOOD, self.plain, 'api@scopemail.test'):
             self.assertNotIn(forbidden, body)

@@ -5,5 +5,5 @@
 user = postfix
 password = __POSTFIX_DB_PASSWORD__
 hosts = postgres
-dbname = ifinmail
+dbname = scopemail
 query = SELECT '%s' WHERE EXISTS (SELECT 1 FROM domains WHERE name = '%d') UNION SELECT destination FROM aliases WHERE source = '%s'

@@ -31,12 +31,12 @@ class ScheduleTests(MailTablesTestCase):
         DKIMService.key_path(domain.name, 'default').unlink()
         self.assertEqual(sync_dkim_files(), 1)
         self.assertEqual(sync_certificate_hosts(), 5)
-        self.assertIn('mta-sts.ifinmail.test', read_runtime_file('cert-hosts.txt'))
+        self.assertIn('mta-sts.scopemail.test', read_runtime_file('cert-hosts.txt'))
         with patch(
             'backend.apps.domains.services.verification._lookup',
-            return_value=['10 mail.ifinmail.test'],
+            return_value=['10 mail.scopemail.test'],
         ):
-            self.assertEqual(verify_all_domains(), {'ifinmail.test': True})
+            self.assertEqual(verify_all_domains(), {'scopemail.test': True})
         self.assertTrue(apply_postfix_overrides() >= 3)
         self.assertIn('hopcount_limit', read_runtime_file('postfix-overrides.conf'))
 

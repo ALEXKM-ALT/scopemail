@@ -25,14 +25,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Account settings"
-            android:textColor="@color/ifm_text_primary"
+            android:textColor="@color/spm_text_primary"
             android:textSize="15sp"/>
         <TextView
             android:id="@+id/tvRowSubtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text=""
-            android:textColor="@color/ifm_text_secondary"
+            android:textColor="@color/spm_text_secondary"
             android:textSize="12sp"
             android:visibility="gone"/>
     </LinearLayout>

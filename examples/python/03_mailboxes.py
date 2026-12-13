@@ -11,7 +11,7 @@
 
 import argparse
 
-from ifinmail_client import Client, IfinmailError
+from scopemail_client import Client, ScopemailError
 
 MB = 1024 * 1024
 
@@ -52,7 +52,7 @@ def main() -> None:
         elif args.command == 'delete':
             api.delete_mailbox(args.address)
             print('deleted', args.address)
-    except IfinmailError as exc:
+    except ScopemailError as exc:
         # 404 no such mailbox, 409 it already exists, 422 the value is not acceptable.
         raise SystemExit(f'{args.command} failed: {exc}') from exc
 

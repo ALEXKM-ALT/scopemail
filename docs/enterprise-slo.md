@@ -26,7 +26,7 @@ of measured restore drills (proposal §G.1).
 
 The audit trail is hash-chained and removed only by age, never by row count. The dashboard "log
 purge" can only remove entries past retention. `manage.py verify_audit_chain` checks the chain; a
-daily job does the same and raises `audit_chain_broken`. The metric `ifinmail_audit_chain_ok`
+daily job does the same and raises `audit_chain_broken`. The metric `scopemail_audit_chain_ok`
 exposes it.
 
 ## Quality gates
@@ -51,7 +51,7 @@ exposes it.
 ## Monitoring
 
 `GET /api/metrics` (Bearer token with the `audit.view` scope) returns Prometheus text: every System
-health check as `ifinmail_health_check_status{check,group}` (alert on 2 or more), the audit chain,
+health check as `scopemail_health_check_status{check,group}` (alert on 2 or more), the audit chain,
 and domain and mailbox counts. No client library, no addresses, no secrets.
 
 ## Measurement

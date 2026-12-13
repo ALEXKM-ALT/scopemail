@@ -24,10 +24,10 @@ class QuotaServiceTests(MailTablesTestCase):
         super().setUp()
         self.make_domain()
         # An isolated mail volume so tests never touch a real one.
-        self.mail_root = tempfile.mkdtemp(prefix='ifinmail-vhosts-')
+        self.mail_root = tempfile.mkdtemp(prefix='scopemail-vhosts-')
         self.addCleanup(shutil.rmtree, self.mail_root, True)
 
-    def _store(self, local_part: str, size: int, domain: str = 'ifinmail.test') -> None:
+    def _store(self, local_part: str, size: int, domain: str = 'scopemail.test') -> None:
         path = os.path.join(self.mail_root, domain, local_part, 'Maildir', 'cur')
         os.makedirs(path, exist_ok=True)
         with open(os.path.join(path, 'msg'), 'wb') as handle:
@@ -36,9 +36,9 @@ class QuotaServiceTests(MailTablesTestCase):
             handle.truncate(size)
 
     def test_counts_finite_quotas_and_unlimited_separately(self) -> None:
-        MailboxService.create('ifinmail.test', 'one', GOOD, quota_bytes=GB)
-        MailboxService.create('ifinmail.test', 'two', GOOD, quota_bytes=2 * GB)
-        MailboxService.create('ifinmail.test', 'free', GOOD, quota_bytes=0)
+        MailboxService.create('scopemail.test', 'one', GOOD, quota_bytes=GB)
+        MailboxService.create('scopemail.test', 'two', GOOD, quota_bytes=2 * GB)
+        MailboxService.create('scopemail.test', 'free', GOOD, quota_bytes=0)
         with _usage(10 * GB, 7 * GB), patch(_QUOTA_DIR, self.mail_root):
             budget = QuotaService.get_budget()
         self.assertEqual(budget.allocated_bytes, 3 * GB)
@@ -52,7 +52,7 @@ class QuotaServiceTests(MailTablesTestCase):
         self.assertEqual(budget.disk_free_bytes, 7 * GB)
 
     def test_stored_mail_shrinks_the_promiseable_room(self) -> None:
-        MailboxService.create('ifinmail.test', 'one', GOOD, quota_bytes=GB)
+        MailboxService.create('scopemail.test', 'one', GOOD, quota_bytes=GB)
         self._store('one', GB // 2)
         with _usage(10 * GB, 4 * GB), patch(_QUOTA_DIR, self.mail_root):
             budget = QuotaService.get_budget()
@@ -65,7 +65,7 @@ class QuotaServiceTests(MailTablesTestCase):
     def test_stored_mail_counts_towards_available_space(self) -> None:
         """disk free already excludes stored mail; adding it back avoids
         double-counting it against the promises."""
-        MailboxService.create('ifinmail.test', 'one', GOOD, quota_bytes=2 * GB)
+        MailboxService.create('scopemail.test', 'one', GOOD, quota_bytes=2 * GB)
         self._store('one', 2 * GB)
         with _usage(10 * GB, 1 * GB), patch(_QUOTA_DIR, self.mail_root):
             budget = QuotaService.get_budget()
@@ -74,7 +74,7 @@ class QuotaServiceTests(MailTablesTestCase):
         self.assertEqual(budget.headroom_bytes, 1 * GB)
 
     def test_overquota_stored_mail_does_not_inflate_the_unfilled(self) -> None:
-        MailboxService.create('ifinmail.test', 'one', GOOD, quota_bytes=GB)
+        MailboxService.create('scopemail.test', 'one', GOOD, quota_bytes=GB)
         self._store('one', 2 * GB)  # already beyond its quota
         with _usage(10 * GB, 1 * GB), patch(_QUOTA_DIR, self.mail_root):
             budget = QuotaService.get_budget()
@@ -83,7 +83,7 @@ class QuotaServiceTests(MailTablesTestCase):
         self.assertEqual(budget.headroom_bytes, 1 * GB)
 
     def test_unlimited_mailbox_bytes_are_not_counted(self) -> None:
-        MailboxService.create('ifinmail.test', 'free', GOOD, quota_bytes=0)
+        MailboxService.create('scopemail.test', 'free', GOOD, quota_bytes=0)
         self._store('free', 3 * GB)
         with _usage(10 * GB, 2 * GB), patch(_QUOTA_DIR, self.mail_root):
             budget = QuotaService.get_budget()
@@ -92,14 +92,14 @@ class QuotaServiceTests(MailTablesTestCase):
         self.assertEqual(budget.headroom_bytes, 2 * GB)
 
     def test_missing_mailbox_directory_counts_as_empty(self) -> None:
-        MailboxService.create('ifinmail.test', 'one', GOOD, quota_bytes=GB)
+        MailboxService.create('scopemail.test', 'one', GOOD, quota_bytes=GB)
         with _usage(10 * GB, 4 * GB), patch(_QUOTA_DIR, self.mail_root):
             budget = QuotaService.get_budget()
         self.assertEqual(budget.stored_bytes, 0)
         self.assertEqual(budget.unfilled_bytes, GB)
 
     def test_overcommit_is_detected(self) -> None:
-        MailboxService.create('ifinmail.test', 'big', GOOD, quota_bytes=4 * GB)
+        MailboxService.create('scopemail.test', 'big', GOOD, quota_bytes=4 * GB)
         with _usage(2 * GB, 1 * GB), patch(_QUOTA_DIR, self.mail_root):
             budget = QuotaService.get_budget()
         self.assertTrue(budget.overcommitted)
@@ -107,7 +107,7 @@ class QuotaServiceTests(MailTablesTestCase):
         self.assertEqual(budget.headroom_bytes, -3 * GB)
 
     def test_unknown_disk_leaves_headroom_none(self) -> None:
-        MailboxService.create('ifinmail.test', 'one', GOOD, quota_bytes=GB)
+        MailboxService.create('scopemail.test', 'one', GOOD, quota_bytes=GB)
         with _usage(None, None), patch(_QUOTA_DIR, self.mail_root):
             budget = QuotaService.get_budget()
         self.assertIsNone(budget.disk_total_bytes)
@@ -122,7 +122,7 @@ class QuotaServiceTests(MailTablesTestCase):
 
     def test_mail_volume_hidden_still_uses_disk_numbers(self) -> None:
         """No mail volume (dev machine): everything counts as unstored."""
-        MailboxService.create('ifinmail.test', 'one', GOOD, quota_bytes=GB)
+        MailboxService.create('scopemail.test', 'one', GOOD, quota_bytes=GB)
         with _usage(10 * GB, 5 * GB), patch(_QUOTA_DIR, '/nonexistent/vhosts'):
             budget = QuotaService.get_budget()
         self.assertEqual(budget.stored_bytes, 0)

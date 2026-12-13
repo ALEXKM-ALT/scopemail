@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ifm_bg"
+    android:background="@color/spm_bg"
     android:fillViewport="true">
 
 <LinearLayout
@@ -19,7 +19,7 @@
         android:layout_marginTop="24dp"
         android:background="@drawable/bg_avatar_circle"
         android:padding="16dp"
-        android:src="@drawable/ic_ifinmail_logo"/>
+        android:src="@drawable/ic_scopemail_logo"/>
 
     <TextView
         android:layout_width="wrap_content"
@@ -27,7 +27,7 @@
         android:layout_marginTop="16dp"
         android:text="Welcome back"
         android:textSize="22sp"
-        android:textColor="@color/ifm_text_primary"
+        android:textColor="@color/spm_text_primary"
         android:fontFamily="sans-serif-medium"/>
 
     <TextView
@@ -36,7 +36,7 @@
         android:layout_marginTop="4dp"
         android:text="Sign in to your account"
         android:textSize="14sp"
-        android:textColor="@color/ifm_text_secondary"/>
+        android:textColor="@color/spm_text_secondary"/>
 
     <com.google.android.material.textfield.TextInputLayout
         style="@style/IfmTextInput"
@@ -89,7 +89,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Forgot password?"
-            android:textColor="@color/ifm_primary"
+            android:textColor="@color/spm_primary"
             android:textSize="13sp"/>
     </LinearLayout>
 
@@ -107,9 +107,9 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:layout_marginTop="20dp">
-        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:background="@color/ifm_divider"/>
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="  Or continue with  " android:textColor="@color/ifm_text_secondary" android:textSize="12sp"/>
-        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:background="@color/ifm_divider"/>
+        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:background="@color/spm_divider"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="  Or continue with  " android:textColor="@color/spm_text_secondary" android:textSize="12sp"/>
+        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:background="@color/spm_divider"/>
     </LinearLayout>
 
     <LinearLayout
@@ -151,7 +151,7 @@
         android:layout_marginBottom="16dp"
         android:gravity="center"
         android:text="Don't have an account? Create one"
-        android:textColor="@color/ifm_text_secondary"
+        android:textColor="@color/spm_text_secondary"
         android:textSize="13sp"/>
 
 </LinearLayout>
